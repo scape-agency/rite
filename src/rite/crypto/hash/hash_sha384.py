@@ -6,13 +6,13 @@
 SHA-384 Hash
 ============
 
-Compute SHA-384 hash.
+Compute a SHA-384 hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_sha384
->>> len(hash_sha384("hello"))
-96
+>>> hash_sha384("hello")[:16]
+'59e1748777448c69'
 
 """
 
@@ -31,31 +31,44 @@ import hashlib
 # =============================================================================
 
 
-def hash_sha384(data: str | bytes, encoding: str = "utf-8") -> str:
-    """
-    Compute SHA-384 hash of data.
+def hash_sha384(
+    data: str | bytes | bytearray | memoryview,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+) -> str:
+    r"""
+    Compute a SHA-384 hash.
 
     Args:
-        data: String or bytes to hash.
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal SHA-384 hash string (96 characters).
+        Lower-case hexadecimal digest (96 characters).
 
-    Examples:
-        >>> hash_sha384("hello")[:32]
-        '59e1748777448c69de6b800d7a33'
-        >>> len(hash_sha384("test"))
-        96
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
+
+    Example:
+        >>> hash_sha384("hello")[:16]
+        '59e1748777448c69'
+        >>> hash_sha384(b"hello") == hash_sha384("hello")
+        True
+        >>> hash_sha384("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.sha384(data).hexdigest()
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["hash_sha384"]
+__all__: list[str] = [
+    "hash_sha384",
+]

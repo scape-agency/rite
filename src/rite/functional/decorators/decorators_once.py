@@ -27,6 +27,7 @@ from __future__ import annotations
 # Import | Standard Library
 from collections.abc import Callable
 from functools import wraps
+import threading
 from typing import Any, TypeVar
 
 # =============================================================================
@@ -59,23 +60,26 @@ def decorators_once() -> Callable[[Callable[..., T]], Callable[..., T]]:
         'configured'
 
     Notes:
-        Result is cached regardless of arguments.
+        Result is cached regardless of arguments. Thread-safe: concurrent
+        first calls run the function once. If it raises, the next call
+        tries again.
         For argument-sensitive caching, use memoization.
     """
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        lock = threading.Lock()
         called: bool = False
         result: T | None = None
 
         @wraps(func)
         def wrapped(*args: Any, **kwargs: Any) -> T:
             nonlocal called, result
-
             if not called:
-                result = func(*args, **kwargs)
-                called = True
-
-            return result  # type: ignore
+                with lock:
+                    if not called:
+                        result = func(*args, **kwargs)
+                        called = True
+            return result  # type: ignore[return-value]
 
         return wrapped
 

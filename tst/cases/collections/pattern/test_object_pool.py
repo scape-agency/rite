@@ -158,7 +158,7 @@ class TestObjectPool:
         pool = ObjectPool(make_poolable, max_size=5)
 
         obj1 = pool.acquire()
-        obj2 = pool.acquire()
+        pool.acquire()
         pool.release(obj1)
 
         # 1 available + 1 in use = 2 total
@@ -171,7 +171,7 @@ class TestObjectPool:
         assert pool.in_use_count() == 0
 
         obj1 = pool.acquire()
-        obj2 = pool.acquire()
+        pool.acquire()
         assert pool.in_use_count() == 2
 
         pool.release(obj1)
@@ -186,3 +186,37 @@ class TestObjectPool:
             ValueError, match="Object was not acquired from this pool"
         ):
             pool.release(invalid_obj)
+
+
+class TestObjectPoolIdentity:
+    """Identity tracking and thread safety."""
+
+    def test_equal_objects_are_not_confused(self):
+        """Releasing an equal but different object is refused."""
+        pool = ObjectPool(factory=list, max_size=2)
+        first = pool.acquire()
+        with pytest.raises(ValueError):
+            pool.release([])  # equal to first, not the same object
+        pool.release(first)
+        assert pool.available_count() == 1
+        with pytest.raises(ValueError):
+            pool.release(first)  # released twice
+
+    def test_concurrent_acquire_release(self):
+        """Many threads acquire and release without losing objects."""
+        # Import | Standard Library
+        import threading
+
+        pool = ObjectPool(factory=object, max_size=50)
+
+        def worker() -> None:
+            for _ in range(200):
+                pool.release(pool.acquire())
+
+        threads = [threading.Thread(target=worker) for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        assert pool.in_use_count() == 0
+        assert 1 <= pool.available_count() <= 8

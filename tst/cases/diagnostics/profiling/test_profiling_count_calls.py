@@ -92,3 +92,33 @@ def test_profiling_count_calls() -> None:
     result = returns_tuple()
     assert result == (123, "result")
     assert returns_tuple.call_count == 1  # type: ignore[attr-defined]
+
+
+def test_profiling_count_calls_rejects_negative() -> None:
+    """A negative print_every is refused."""
+    # Import | Libraries
+    import pytest
+
+    with pytest.raises(ValueError):
+        profiling_count_calls(print_every=-1)
+
+
+def test_profiling_count_calls_threads_and_print(capsys) -> None:  # type: ignore[no-untyped-def]
+    """Counts from many threads are exact; printing every N works."""
+    # Import | Standard Library
+    import threading
+
+    @profiling_count_calls(print_every=1000)
+    def hit() -> None:
+        """Do nothing."""
+
+    threads = [
+        threading.Thread(target=lambda: [hit() for _ in range(500)])
+        for _ in range(8)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert hit.call_count == 4000  # type: ignore[attr-defined]
+    assert capsys.readouterr().out.count("called") == 4

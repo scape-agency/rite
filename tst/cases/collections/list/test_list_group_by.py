@@ -67,3 +67,13 @@ def test_list_group_by() -> None:
     # Test with single item
     result = list_group_by([{"type": "fruit"}], key="type")
     assert len(result["fruit"]) == 1
+
+
+def test_list_group_by_any_mapping() -> None:
+    """String keys read any Mapping; a missing key groups under None."""
+    # Import | Standard Library
+    from types import MappingProxyType
+
+    rows = [MappingProxyType({"t": "a"}), {"t": "b"}, {}]
+    grouped = list_group_by(iter(rows), key="t")
+    assert list(grouped) == ["a", "b", None]

@@ -13,57 +13,63 @@ Tests for rite.crypto.hash.hash_sha512.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import hashlib
+
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
-from rite.crypto.hash.hash_sha512 import (
-    hash_sha512,
-    hash_sha512_hmac,
-)
+from rite.crypto.hash import hash_sha512 as exported
+from rite.crypto.hash.hash_sha512 import hash_sha512
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_hash_sha512() -> None:
-    """Test hash_sha512() function."""
-    # Test with string input
-    result = hash_sha512("hello")
-    assert len(result) == 128
-    assert isinstance(result, str)
-    assert (
-        result
-        == "9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7"
+def test_known_vector() -> None:
+    """The digest of "hello" matches hashlib."""
+    expected = (
+        "9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7"
         "2323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043"
     )
-
-    # Test with bytes input
-    result_bytes = hash_sha512(b"hello")
-    assert result_bytes == result
-
-    # Test empty string
-    empty_result = hash_sha512("")
-    assert len(empty_result) == 128
-
-    # Test different inputs produce different hashes
-    result2 = hash_sha512("world")
-    assert result != result2
+    assert hash_sha512("hello") == expected
 
 
-def test_hash_sha512_hmac() -> None:
-    """Test hash_sha512_hmac() function."""
-    # Test HMAC generation
-    result = hash_sha512_hmac("secret", "message")
-    assert len(result) == 128
-    assert isinstance(result, str)
+def test_empty_input() -> None:
+    """The empty string hashes like empty bytes."""
+    assert hash_sha512("") == hashlib.sha512(b"").hexdigest()
 
-    # Test with bytes
-    result_bytes = hash_sha512_hmac(b"secret", b"message")
-    assert result_bytes == result
 
-    # Different keys produce different HMACs
-    result2 = hash_sha512_hmac("different", "message")
-    assert result != result2
+@pytest.mark.parametrize(
+    "data",
+    [b"hello", bytearray(b"hello"), memoryview(b"hello")],
+)
+def test_bytes_like_input(data: bytes | bytearray | memoryview) -> None:
+    """Bytes-like input hashes like the equivalent text."""
+    assert hash_sha512(data) == hash_sha512("hello")
 
-    # Same key and message produce same HMAC (deterministic)
-    result3 = hash_sha512_hmac("secret", "message")
-    assert result == result3
+
+def test_unicode_and_encoding() -> None:
+    """Text is encoded with the given encoding."""
+    assert hash_sha512("café") == hashlib.sha512("café".encode()).hexdigest()
+    assert (
+        hash_sha512("café", encoding="latin-1")
+        == hashlib.sha512("café".encode("latin-1")).hexdigest()
+    )
+
+
+def test_lone_surrogate_needs_errors() -> None:
+    """A lone surrogate raises unless an error handler allows it."""
+    with pytest.raises(UnicodeEncodeError):
+        hash_sha512("\ud800")
+    expected = hashlib.sha512(
+        "\ud800".encode("utf-8", "surrogatepass")
+    ).hexdigest()
+    assert hash_sha512("\ud800", errors="surrogatepass") == expected
+
+
+def test_exported() -> None:
+    """The function is exported from the hash package."""
+    assert exported is hash_sha512

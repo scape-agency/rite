@@ -27,8 +27,8 @@ def test_debugging_locals_captures_variables(capsys) -> None:
     """Test debugging_locals captures local variables."""
 
     def test_func():
-        var_x = 42  # pylint: disable=unused-variable
-        var_y = "hello"  # pylint: disable=unused-variable
+        var_x = 42  # noqa: F841 # pylint: disable=unused-variable
+        var_y = "hello"  # noqa: F841 # pylint: disable=unused-variable
         result = debugging_locals()
         assert "var_x" in result
         assert "var_y" in result
@@ -46,8 +46,8 @@ def test_debugging_locals_excludes_private(capsys) -> None:
     """Test debugging_locals excludes private by default."""
 
     def test_func():
-        var_x = 1  # pylint: disable=unused-variable
-        _private = 2  # pylint: disable=unused-variable
+        var_x = 1  # noqa: F841 # pylint: disable=unused-variable
+        _private = 2  # noqa: F841 # pylint: disable=unused-variable
         result = debugging_locals(show_private=False)
         assert "var_x" in result
         assert "_private" not in result
@@ -61,8 +61,8 @@ def test_debugging_locals_includes_private(capsys) -> None:
     """Test debugging_locals includes private when requested."""
 
     def test_func():
-        var_x = 1  # pylint: disable=unused-variable
-        _private = 2  # pylint: disable=unused-variable
+        var_x = 1  # noqa: F841 # pylint: disable=unused-variable
+        _private = 2  # noqa: F841 # pylint: disable=unused-variable
         result = debugging_locals(show_private=True)
         assert "var_x" in result
         assert "_private" in result

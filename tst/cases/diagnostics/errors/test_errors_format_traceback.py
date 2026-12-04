@@ -83,3 +83,21 @@ def test_errors_format_traceback_nested() -> None:
     except KeyError as e:
         result = errors_format_traceback(e)
         assert "KeyError" in result
+
+
+def test_errors_format_traceback_broken_repr_local() -> None:
+    """A local whose __repr__ raises any error is shown as unrepresentable."""
+
+    class Broken:
+        def __repr__(self) -> str:
+            raise KeyError("no repr")
+
+    def explode() -> None:
+        thing = Broken()  # noqa: F841 - inspected through the frame
+        raise RuntimeError("x")
+
+    try:
+        explode()
+    except RuntimeError as exc:
+        text = errors_format_traceback(exc, include_locals=True)
+    assert "thing = <unrepresentable>" in text

@@ -24,6 +24,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+import copy
 import logging
 
 # =============================================================================
@@ -98,8 +99,13 @@ class _ColorFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         """Format with color codes."""
         color = self.COLORS.get(record.levelname, "")
-        record.levelname = f"{color}{record.levelname}{self.RESET}"
-        return super().format(record)
+        if not color:
+            return super().format(record)
+        # Colour a copy: the record is shared with every other handler,
+        # which must not receive the escape codes.
+        tinted = copy.copy(record)
+        tinted.levelname = f"{color}{record.levelname}{self.RESET}"
+        return super().format(tinted)
 
 
 # =============================================================================

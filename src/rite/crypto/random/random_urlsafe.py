@@ -47,8 +47,8 @@ def random_urlsafe(nbytes: int = 32) -> str:
         >>> token = random_urlsafe()
         >>> len(token) > 40
         True
-        >>> token = random_urlsafe(16)
-        >>> '-' not in token or '_' not in token
+        >>> import re
+        >>> bool(re.fullmatch(r"[A-Za-z0-9_-]+", random_urlsafe(16)))
         True
 
     Notes:

@@ -13,6 +13,9 @@ Tests for rite.crypto.random.random_int.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.crypto.random.random_int import (
     random_int,
@@ -62,3 +65,9 @@ def test_random_int_edge_cases() -> None:
     # Test single value range at boundary
     result = random_int(1, 1)
     assert result == 1
+
+
+def test_random_int_reversed_bounds() -> None:
+    """a greater than b raises a clear ValueError."""
+    with pytest.raises(ValueError, match="greater"):
+        random_int(10, 1)

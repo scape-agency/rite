@@ -149,3 +149,54 @@ class TestBoundedBuffer:
         items = buffer.get_all()
         assert items == [1, 2, 3]
         assert isinstance(items, list)
+
+
+class TestBoundedBufferBlocking:
+    """The block strategy, pop and the lock."""
+
+    def test_block_times_out(self):
+        """A full blocking buffer refuses after the timeout."""
+        buffer = BoundedBuffer(1, overflow_strategy="block")
+        buffer.append("a")
+        assert buffer.append("b", timeout=0.01) is False
+        assert buffer.get_all() == ["a"]
+
+    def test_block_waits_for_pop(self):
+        """A blocked writer continues once a reader pops."""
+        # Import | Standard Library
+        import threading
+
+        buffer = BoundedBuffer(1, overflow_strategy="block")
+        buffer.append("a")
+        result: list[bool] = []
+        writer = threading.Thread(
+            target=lambda: result.append(buffer.append("b", timeout=5.0))
+        )
+        writer.start()
+        assert buffer.pop() == "a"
+        writer.join(5.0)
+        assert result == [True]
+        assert buffer.get_all() == ["b"]
+
+    def test_clear_wakes_writer(self):
+        """clear makes room for a blocked writer."""
+        # Import | Standard Library
+        import threading
+
+        buffer = BoundedBuffer(1, overflow_strategy="block")
+        buffer.append("a")
+        writer = threading.Thread(target=lambda: buffer.append("b"))
+        writer.start()
+        buffer.clear()
+        writer.join(5.0)
+        assert not writer.is_alive()
+        assert buffer.get_all() == ["b"]
+
+    def test_pop_and_drop_oldest(self):
+        """pop returns the oldest; drop_oldest keeps the newest."""
+        buffer = BoundedBuffer(2)
+        assert buffer.pop() is None
+        buffer.extend(iter([1, 2, 3]))
+        assert buffer.get_all() == [2, 3]
+        assert buffer.pop() == 2
+        assert list(buffer) == [3]

@@ -10,7 +10,6 @@ Generic tree node implementation with children and parent tracking.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -19,6 +18,7 @@ Generic tree node implementation with children and parent tracking.
 from __future__ import annotations
 
 # Import | Standard Library
+from collections import deque
 from typing import Any, Self
 
 # =============================================================================
@@ -51,28 +51,36 @@ class TreeNode:
         Initialize a tree node.
 
         Args:
-        ----
             value: The value to store in this node.
             children: Optional list of child nodes.
 
         """
         self.value = value
-        self.children: list[Self] = children if children else []
+        self.children: list[Self] = []
         self.parent: Self | None = None
 
-        # Set parent references for children
-        for child in self.children:
-            child.parent = self
+        # Copy the list and set parent references (via add_child)
+        for child in children or []:
+            self.add_child(child)
 
     def add_child(self, child: Self) -> None:
         """
         Add a child node.
 
         Args:
-        ----
-            child: The child node to add.
+            child: The child node to add. A child that already has a
+                parent is moved (removed from its old parent first).
+
+        Raises:
+        ------
+            ValueError: If ``child`` is this node or one of its
+                ancestors (that would make a cycle).
 
         """
+        if child is self or any(child is a for a in self.get_ancestors()):
+            raise ValueError("A node cannot be its own descendant")
+        if child.parent is not None:
+            child.parent.remove_child(child)
         self.children.append(child)
         child.parent = self
 
@@ -81,7 +89,6 @@ class TreeNode:
         Remove a child node.
 
         Args:
-        ----
             child: The child node to remove.
 
         Returns:
@@ -89,12 +96,12 @@ class TreeNode:
             bool: True if child was removed, False if not found.
 
         """
-        try:
-            self.children.remove(child)
-            child.parent = None
-            return True
-        except ValueError:
-            return False
+        for index, existing in enumerate(self.children):
+            if existing is child:
+                del self.children[index]
+                child.parent = None
+                return True
+        return False
 
     def is_leaf(self) -> bool:
         """
@@ -215,9 +222,9 @@ class TreeNode:
 
         """
         result: list[Self] = []
-        queue = [self]
+        queue: deque[Self] = deque([self])
         while queue:
-            node = queue.pop(0)
+            node = queue.popleft()
             result.append(node)
             queue.extend(node.children)
         return result

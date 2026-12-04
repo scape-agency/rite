@@ -15,7 +15,8 @@ This module provides four main categories:
    - MD5, SHA-1, SHA-2 (256, 384, 512)
    - SHA-3 (256, 512)
    - BLAKE2b, BLAKE2s
-   - HMAC message authentication
+   - HMAC with any algorithm, constant-time compare and verify
+   - Digests of JSON values, record parts and files
 
 2. **Ciphers** (cipher submodule)
    - Classical ciphers: Caesar, Vigenère, Atbash, ROT13
@@ -24,7 +25,7 @@ This module provides four main categories:
    - Modern: XOR, Autokey
 
 3. **Random** (random submodule)
-   - Cryptographically secure random bytes, hex, strings
+   - Cryptographically secure random bytes, hex, strings, codes
    - Random integers and choices
 
 4. **UUID** (uuid submodule)
@@ -82,15 +83,21 @@ from .cipher import (
 from .hash import (
     hash_blake2b,
     hash_blake2s,
+    hash_compare,
+    hash_file,
+    hash_hmac,
+    hash_json,
     hash_md5,
+    hash_new,
+    hash_parts,
     hash_sha1,
     hash_sha3_256,
     hash_sha3_512,
     hash_sha256,
-    hash_sha256_hmac,
     hash_sha384,
     hash_sha512,
-    hash_sha512_hmac,
+    hash_unit_interval,
+    hash_verify,
 )
 
 # Import | Local Modules - Random
@@ -99,16 +106,17 @@ from .random import (
     random_choice,
     random_hex,
     random_int,
+    random_string,
     random_urlsafe,
 )
 
 # Import | Local Modules - UUID
 from .uuid import (
-    is_valid_uuid,
     uuid_from_name,
     uuid_get_version,
     uuid_hex,
     uuid_is_random,
+    uuid_is_valid,
     uuid_random,
     uuid_string,
 )
@@ -118,71 +126,59 @@ from .uuid import (
 # =============================================================================
 
 __all__: list[str] = [
-    # Hashing - MD5
-    "hash_md5",
-    # Hashing - SHA-1
-    "hash_sha1",
-    # Hashing - SHA-2
-    "hash_sha256",
-    "hash_sha256_hmac",
-    "hash_sha384",
-    "hash_sha512",
-    "hash_sha512_hmac",
-    # Hashing - SHA-3
-    "hash_sha3_256",
-    "hash_sha3_512",
-    # Hashing - BLAKE2
+    "decode_atbash_cipher",
+    "decode_autokey_cipher",
+    "decode_baconian_cipher",
+    "decode_caesar_cipher",
+    "decode_four_square_cipher",
+    "decode_playfair_cipher",
+    "decode_rail_fence_cipher",
+    "decode_rot13_cipher",
+    "decode_scytale_cipher",
+    "decode_transposition_cipher",
+    "decode_vigenere_cipher",
+    "decode_xor_cipher",
+    "encode_atbash_cipher",
+    "encode_autokey_cipher",
+    "encode_baconian_cipher",
+    "encode_caesar_cipher",
+    "encode_four_square_cipher",
+    "encode_playfair_cipher",
+    "encode_rail_fence_cipher",
+    "encode_rot13_cipher",
+    "encode_scytale_cipher",
+    "encode_transposition_cipher",
+    "encode_vigenere_cipher",
+    "encode_xor_cipher",
+    "four_square_cipher_pair",
     "hash_blake2b",
     "hash_blake2s",
-    # Random
+    "hash_compare",
+    "hash_file",
+    "hash_hmac",
+    "hash_json",
+    "hash_md5",
+    "hash_new",
+    "hash_parts",
+    "hash_sha1",
+    "hash_sha256",
+    "hash_sha384",
+    "hash_sha3_256",
+    "hash_sha3_512",
+    "hash_sha512",
+    "hash_unit_interval",
+    "hash_verify",
     "random_bytes",
-    "random_hex",
-    "random_urlsafe",
-    "random_int",
     "random_choice",
-    # UUID
-    "uuid_random",
-    "uuid_hex",
-    "uuid_string",
+    "random_hex",
+    "random_int",
+    "random_string",
+    "random_urlsafe",
     "uuid_from_name",
     "uuid_get_version",
+    "uuid_hex",
     "uuid_is_random",
-    "is_valid_uuid",
-    # Ciphers - Atbash
-    "decode_atbash_cipher",
-    "encode_atbash_cipher",
-    # Ciphers - Autokey
-    "decode_autokey_cipher",
-    "encode_autokey_cipher",
-    # Ciphers - Baconian
-    "decode_baconian_cipher",
-    "encode_baconian_cipher",
-    # Ciphers - Caesar
-    "decode_caesar_cipher",
-    "encode_caesar_cipher",
-    # Ciphers - Four Square
-    "decode_four_square_cipher",
-    "encode_four_square_cipher",
-    "four_square_cipher_pair",
-    # Ciphers - Playfair
-    "decode_playfair_cipher",
-    "encode_playfair_cipher",
-    # Ciphers - Rail Fence
-    "decode_rail_fence_cipher",
-    "encode_rail_fence_cipher",
-    # Ciphers - ROT13
-    "decode_rot13_cipher",
-    "encode_rot13_cipher",
-    # Ciphers - Scytale
-    "decode_scytale_cipher",
-    "encode_scytale_cipher",
-    # Ciphers - Transposition
-    "decode_transposition_cipher",
-    "encode_transposition_cipher",
-    # Ciphers - Vigenère
-    "decode_vigenere_cipher",
-    "encode_vigenere_cipher",
-    # Ciphers - XOR
-    "decode_xor_cipher",
-    "encode_xor_cipher",
+    "uuid_is_valid",
+    "uuid_random",
+    "uuid_string",
 ]

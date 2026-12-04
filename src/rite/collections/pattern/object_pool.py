@@ -10,7 +10,6 @@ Implementation of the Object Pool design pattern for resource management.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -20,6 +19,7 @@ from __future__ import annotations
 
 # Import | Standard Library
 from collections.abc import Callable
+import threading
 from typing import Any
 
 # =============================================================================
@@ -32,7 +32,11 @@ class ObjectPool:
     ObjectPool Class
     ================
 
-    A generic object pool for managing reusable objects.
+    A thread-safe object pool for managing reusable objects.
+
+    Objects are tracked by identity, so two equal objects are never
+    confused. ``max_size`` caps the idle objects kept for reuse; a
+    released object beyond it is dropped.
 
     Parameters
     ----------
@@ -55,10 +59,9 @@ class ObjectPool:
         Initialize an object pool.
 
         Args:
-        ----
             factory: Function to create new objects.
             max_size: Maximum pool size.
-            reset_func: Optional function to reset objects.
+            reset: Optional function to reset objects.
 
         """
         if max_size < 1:
@@ -68,7 +71,9 @@ class ObjectPool:
         self.max_size = max_size
         self.reset_func = reset
         self._available: list[Any] = []
-        self._in_use: list[Any] = []
+        # Keyed by id(): objects are tracked by identity, not equality.
+        self._in_use: dict[int, Any] = {}
+        self._lock = threading.Lock()
 
     def acquire(self) -> Any:
         """
@@ -79,12 +84,14 @@ class ObjectPool:
             Any: An object from the pool or newly created.
 
         """
-        if self._available:
-            obj = self._available.pop()
-        else:
-            obj = self.factory()
-
-        self._in_use.append(obj)
+        with self._lock:
+            if self._available:
+                obj = self._available.pop()
+                self._in_use[id(obj)] = obj
+                return obj
+        obj = self.factory()
+        with self._lock:
+            self._in_use[id(obj)] = obj
         return obj
 
     def release(self, obj: Any) -> None:
@@ -92,7 +99,6 @@ class ObjectPool:
         Release an object back to the pool.
 
         Args:
-        ----
             obj: The object to release.
 
         Raises:
@@ -100,19 +106,21 @@ class ObjectPool:
             ValueError: If object was not acquired from this pool.
 
         """
-        if obj not in self._in_use:
-            raise ValueError("Object was not acquired from this pool")
-
-        self._in_use.remove(obj)
-
-        if len(self._available) < self.max_size:
+        with self._lock:
+            if self._in_use.get(id(obj)) is not obj:
+                raise ValueError("Object was not acquired from this pool")
+            del self._in_use[id(obj)]
+            keep = len(self._available) < self.max_size
+        if keep:
             if self.reset_func:
                 self.reset_func(obj)
-            self._available.append(obj)
+            with self._lock:
+                self._available.append(obj)
 
     def clear(self) -> None:
         """Clear all available objects from the pool."""
-        self._available.clear()
+        with self._lock:
+            self._available.clear()
 
     def size(self) -> int:
         """

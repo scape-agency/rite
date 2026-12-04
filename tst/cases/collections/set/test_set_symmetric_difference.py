@@ -2,9 +2,7 @@
 # Test: Set Symmetric Difference
 # =============================================================================
 
-"""Tests for rite.collections.set.set_symmetric_difference.
-"""
-
+"""Tests for rite.collections.set.set_symmetric_difference."""
 
 # =============================================================================
 # Imports
@@ -93,3 +91,10 @@ class TestSetSymmetricDifferenceEdgeCases:
         """Test symmetric difference of set with itself."""
         result = set_symmetric_difference({1, 2, 3}, {1, 2, 3})
         assert result == set()
+
+
+def test_set_symmetric_difference_any_set_returns_set() -> None:
+    """frozensets are accepted; the result is a plain set."""
+    result = set_symmetric_difference(frozenset({1, 2}), frozenset({2, 3}))
+    assert result == {1, 3}
+    assert type(result) is set

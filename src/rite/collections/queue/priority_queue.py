@@ -10,7 +10,6 @@ A priority queue implementation using heapq.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -46,7 +45,6 @@ class PriorityQueue:
         Add an item with a given priority.
 
         Args:
-        ----
             item: The item to add.
             priority: Priority value (lower = higher priority).
 

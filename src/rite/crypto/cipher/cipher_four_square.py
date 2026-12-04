@@ -17,7 +17,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -28,6 +27,20 @@ from __future__ import annotations
 # =============================================================================
 # Functions
 # =============================================================================
+
+
+def _is_ascii_letter(char: str) -> bool:
+    """
+    Return whether ``char`` is an ASCII letter (A-Z, a-z).
+
+    Args:
+        char: A single character.
+
+    Returns:
+        ``True`` for an ASCII letter; ``str.isalpha`` would also accept
+        letters such as ``"É"`` that are not in the 5x5 square.
+    """
+    return char.isascii() and char.isalpha()
 
 
 def generate_square(key: str) -> list[list[str]]:
@@ -130,7 +143,7 @@ def encode_four_square_cipher(
         The encoded ciphertext.
     """
     text = text.upper().replace("J", "I")
-    text = "".join(filter(str.isalpha, text))
+    text = "".join(filter(_is_ascii_letter, text))
     if len(text) % 2 != 0:
         text += "X"  # Pad odd length with X
 
@@ -173,7 +186,7 @@ def decode_four_square_cipher(
         The decoded plaintext.
     """
     encoded_text = encoded_text.upper().replace("J", "I")
-    encoded_text = "".join(filter(str.isalpha, encoded_text))
+    encoded_text = "".join(filter(_is_ascii_letter, encoded_text))
 
     square_tl = generate_square("")  # Standard square
     square_tr = generate_square(key1)

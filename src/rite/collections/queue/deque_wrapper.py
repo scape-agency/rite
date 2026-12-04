@@ -10,7 +10,6 @@ Enhanced deque wrapper with additional functionality.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -41,7 +40,6 @@ class DequeWrapper:
         Initialize a deque wrapper.
 
         Args:
-        ----
             max_size: Maximum length of the deque.
 
         """
@@ -85,7 +83,6 @@ class DequeWrapper:
         Rotate deque n steps to the right.
 
         Args:
-        ----
             n: Number of steps to rotate (negative for left rotation).
 
         """

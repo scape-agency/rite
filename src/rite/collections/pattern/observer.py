@@ -10,7 +10,6 @@ Implementation of the Observer design pattern for event-driven programming.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -65,7 +64,6 @@ class Observable:
         Attach an observer.
 
         Args:
-        ----
             observer: The observer to attach.
 
         """
@@ -77,7 +75,6 @@ class Observable:
         Detach an observer.
 
         Args:
-        ----
             observer: The observer to detach.
 
         """
@@ -91,12 +88,14 @@ class Observable:
         Notify all observers of a change.
 
         Args:
-        ----
             *args: Positional arguments to pass to observers.
             **kwargs: Keyword arguments to pass to observers.
 
+        Observers attached or detached during the round take effect on
+        the next ``notify``.
+
         """
-        for observer in self._observers:
+        for observer in tuple(self._observers):
             observer.update(self, *args, **kwargs)
 
     def get_observer_count(self) -> int:

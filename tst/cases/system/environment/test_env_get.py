@@ -45,3 +45,18 @@ def test_env_get() -> None:
 
     # Cleanup
     del os.environ["TEST_VAR"]
+
+
+def test_env_get_strips_and_blank_is_unset(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Values are stripped; blank counts as unset unless strip=False."""
+    monkeypatch.setenv("RITE_T_NAME", "  web \n")
+    assert env_get("RITE_T_NAME") == "web"
+    assert env_get("RITE_T_NAME", strip=False) == "  web \n"
+    monkeypatch.setenv("RITE_T_NAME", "   ")
+    assert env_get("RITE_T_NAME") is None
+    assert env_get("RITE_T_NAME", "fallback") == "fallback"
+    assert env_get("RITE_T_NAME", "fallback", strip=False) == "   "
+    monkeypatch.setenv("RITE_T_NAME", "")
+    assert env_get("RITE_T_NAME", "d") == "d"
+    monkeypatch.setenv("RITE_T_NAME", "zoë")
+    assert env_get("RITE_T_NAME") == "zoë"

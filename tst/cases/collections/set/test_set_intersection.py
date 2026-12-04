@@ -2,9 +2,7 @@
 # Test: Set Intersection
 # =============================================================================
 
-"""Tests for rite.collections.set.set_intersection.
-"""
-
+"""Tests for rite.collections.set.set_intersection."""
 
 # =============================================================================
 # Imports
@@ -96,3 +94,12 @@ class TestSetIntersectionEdgeCases:
         """Test intersection including zero."""
         result = set_intersection({0, 1, 2}, {0, 2, 3})
         assert result == {0, 2}
+
+
+def test_set_intersection_any_set_returns_set() -> None:
+    """frozensets are accepted; the result is a new plain set."""
+    first = frozenset({1, 2, 3})
+    result = set_intersection(first, {2, 3})
+    assert result == {2, 3}
+    assert type(result) is set
+    assert set_intersection() == set()

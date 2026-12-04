@@ -3,12 +3,18 @@
 # =============================================================================
 
 """
-Rite - UUID Module
-==================
+UUID Get Version
+================
 
+Read the version number of a UUID.
+
+Examples
+--------
+>>> from rite.crypto.uuid import uuid_get_version
+>>> uuid_get_version("550e8400-e29b-41d4-a716-446655440000")
+4
 
 """
-
 
 # =============================================================================
 # Imports
@@ -17,20 +23,49 @@ Rite - UUID Module
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import uuid
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def get_version(uuid_obj):
+def uuid_get_version(value: uuid.UUID | str) -> int | None:
     """
-    Extracts the version of a UUID.
+    Return the version of ``value``.
 
-    Parameters:
-        uuid_obj (uuid.UUID): The UUID object.
+    Args:
+        value: A ``UUID`` or any string form ``uuid.UUID`` parses.
 
-    Returns
-    -------
-        int: The version number of the UUID.
+    Returns:
+        The version number, or ``None`` for a UUID outside the RFC 4122
+        variant (such as the nil UUID).
+
+    Raises:
+        ValueError: ``value`` is a string that is not a UUID.
+        TypeError: ``value`` is neither a ``UUID`` nor a string.
+
+    Example:
+        >>> import uuid
+        >>> uuid_get_version(uuid.uuid4())
+        4
+        >>> uuid_get_version(uuid.UUID(int=0)) is None
+        True
     """
-    return uuid_obj.version
+    if isinstance(value, str):
+        value = uuid.UUID(value)
+    if not isinstance(value, uuid.UUID):
+        raise TypeError(
+            f"value must be a UUID or string, got {type(value).__name__}"
+        )
+    return value.version
+
+
+# =============================================================================
+# Module Exports
+# =============================================================================
+
+__all__: list[str] = [
+    "uuid_get_version",
+]

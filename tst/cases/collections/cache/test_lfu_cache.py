@@ -148,3 +148,92 @@ class TestLFUCache:
 
         assert len(cache) == 2
         # Either key1 or key2 should be evicted (implementation dependent)
+
+
+# =============================================================================
+# Default, ordering and O(1) bookkeeping tests
+# =============================================================================
+
+
+class TestLFUCacheExtras:
+    """LFUCache defaults, tie-breaking and bucket bookkeeping."""
+
+    def test_get_default_and_stored_none(self):
+        """default tells a miss from a stored None."""
+        cache = LFUCache(2)
+        cache.put("n", None)
+        assert cache.get("n", "miss") is None
+        assert cache.get("x", "miss") == "miss"
+        assert cache.frequency("n") == 2
+        assert cache.frequency("x") == 0
+
+    def test_tie_breaks_on_least_recent(self):
+        """Among equal counts the least recently used key goes."""
+        cache = LFUCache(2)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.get("a")
+        cache.get("b")
+        cache.put("c", 3)  # a and b both at 2; a is older
+        assert "a" not in cache
+        assert "b" in cache and "c" in cache
+
+    def test_delete_min_bucket_then_evict(self):
+        """Deleting the only least-used key keeps eviction correct."""
+        cache = LFUCache(3)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("c", 3)
+        cache.get("b")
+        cache.get("c")
+        assert cache.delete("a") is True
+        assert cache.delete("a") is False
+        cache.get("b")
+        cache.put("d", 4)  # count 1
+        cache.put("e", 5)  # evicts d (count 1)
+        assert "d" not in cache
+        assert {"b", "c", "e"} == {k for k in ("b", "c", "e") if k in cache}
+
+    def test_delete_last_key_resets_minimum(self):
+        """Deleting the last key leaves an empty, usable cache."""
+        cache = LFUCache(1)
+        cache.put("a", 1)
+        cache.get("a")
+        cache.delete("a")
+        assert len(cache) == 0
+        cache.put("b", 2)
+        cache.put("c", 3)
+        assert "c" in cache and "b" not in cache
+
+    def test_delete_non_minimum_bucket(self):
+        """Deleting a key in a higher bucket keeps the minimum."""
+        cache = LFUCache(3)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.get("b")
+        cache.delete("b")
+        cache.put("c", 3)
+        cache.put("d", 4)
+        cache.put("e", 5)  # evicts a (oldest at count 1)
+        assert "a" not in cache
+
+    def test_clear_resets(self):
+        """clear empties everything."""
+        cache = LFUCache(2)
+        cache.put("a", 1)
+        cache.get("a")
+        cache.clear()
+        assert len(cache) == 0
+        cache.put("b", 2)
+        assert cache.get("b") == 2
+
+    def test_delete_from_shared_bucket(self):
+        """Deleting one of several keys with the same count."""
+        cache = LFUCache(3)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        assert cache.delete("a") is True
+        cache.put("c", 3)
+        cache.put("d", 4)
+        cache.put("e", 5)  # evicts b, the oldest at count 1
+        assert "b" not in cache and len(cache) == 3

@@ -1,18 +1,14 @@
-# -*- coding: utf-8 -*-
-
-
 # =============================================================================
 # Docstring
 # =============================================================================
 
 """
-Remove None Utility
-===================
+Dict Remove None
+================
 
-This module provides a utility function to filter None values from dictionaries.
+Filter None values from a mapping.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -22,6 +18,7 @@ This module provides a utility function to filter None values from dictionaries.
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Mapping
 from typing import Any
 
 # =============================================================================
@@ -29,15 +26,22 @@ from typing import Any
 # =============================================================================
 
 
-def dict_remove_none(d: dict[str, Any]) -> dict[str, Any]:
+def dict_remove_none(d: Mapping[Any, Any]) -> dict[Any, Any]:
     """
     Return a new dict omitting all keys with None values.
 
+    Only top-level values are checked; falsy values such as ``0``,
+    ``""`` and ``[]`` are kept.
+
     Args:
-        d: Dictionary to filter.
+        d: Mapping to filter.
 
     Returns:
         New dictionary with None values removed.
+
+    Example:
+        >>> dict_remove_none({"a": 1, "b": None, "c": 0})
+        {'a': 1, 'c': 0}
     """
     return {k: v for k, v in d.items() if v is not None}
 

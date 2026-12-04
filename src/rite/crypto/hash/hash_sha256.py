@@ -6,15 +6,13 @@
 SHA-256 Hash
 ============
 
-Compute SHA-256 hash and HMAC.
+Compute a SHA-256 hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_sha256
->>> len(hash_sha256("hello"))
-64
->>> hash_sha256_hmac("key", "message")[:16]
-'6e40a5e7a8b7'
+>>> hash_sha256("hello")[:16]
+'2cf24dba5fb0a30e'
 
 """
 
@@ -27,70 +25,50 @@ from __future__ import annotations
 
 # Import | Standard Library
 import hashlib
-import hmac
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def hash_sha256(data: str | bytes, encoding: str = "utf-8") -> str:
-    """
-    Compute SHA-256 hash of data.
+def hash_sha256(
+    data: str | bytes | bytearray | memoryview,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+) -> str:
+    r"""
+    Compute a SHA-256 hash.
 
     Args:
-        data: String or bytes to hash.
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal SHA-256 hash string (64 characters).
+        Lower-case hexadecimal digest (64 characters).
 
-    Examples:
-        >>> len(hash_sha256("hello"))
-        64
-        >>> hash_sha256(b"hello")[:16]
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
+
+    Example:
+        >>> hash_sha256("hello")[:16]
         '2cf24dba5fb0a30e'
+        >>> hash_sha256(b"hello") == hash_sha256("hello")
+        True
+        >>> hash_sha256("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.sha256(data).hexdigest()
 
 
-def hash_sha256_hmac(
-    key: str | bytes,
-    msg: str | bytes,
-    encoding: str = "utf-8",
-) -> str:
-    """
-    Compute SHA-256 HMAC of message with key.
-
-    Args:
-        key: Secret key for HMAC.
-        msg: Message to authenticate.
-        encoding: Text encoding if inputs are strings.
-
-    Returns:
-        Hexadecimal HMAC-SHA-256 string.
-
-    Examples:
-        >>> hmac_result = hash_sha256_hmac("secret", "message")
-        >>> len(hmac_result)
-        64
-    """
-    if isinstance(key, str):
-        key = key.encode(encoding)
-    if isinstance(msg, str):
-        msg = msg.encode(encoding)
-
-    return hmac.new(key=key, msg=msg, digestmod=hashlib.sha256).hexdigest()
-
-
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [
     "hash_sha256",
-    "hash_sha256_hmac",
 ]

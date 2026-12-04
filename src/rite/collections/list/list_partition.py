@@ -27,7 +27,8 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from typing import Callable, TypeVar
+from collections.abc import Callable, Iterable
+from typing import TypeVar
 
 # =============================================================================
 # Type Variables
@@ -41,7 +42,7 @@ T = TypeVar("T")
 
 
 def list_partition(
-    items: list[T],
+    items: Iterable[T],
     predicate: Callable[[T], bool],
 ) -> tuple[list[T], list[T]]:
     """

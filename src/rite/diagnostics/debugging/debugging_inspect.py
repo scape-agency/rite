@@ -72,7 +72,7 @@ def debugging_inspect(
                 result["methods"].append(name)
             else:
                 result["attributes"][name] = attr
-        except (AttributeError, TypeError):
+        except Exception:  # noqa: BLE001 - any failing property or getter
             result["attributes"][name] = "<unavailable>"
 
     return result

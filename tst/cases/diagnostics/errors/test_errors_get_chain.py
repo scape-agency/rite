@@ -58,3 +58,37 @@ def test_errors_get_chain_with_context() -> None:
         chain = errors_get_chain(e)
         assert len(chain) >= 1
         assert isinstance(chain[-1], ValueError)
+
+
+def test_errors_get_chain_suppressed_context() -> None:
+    """raise ... from None hides the context, as tracebacks do."""
+    try:
+        try:
+            raise ValueError("hidden")
+        except ValueError:
+            raise KeyError("shown") from None
+    except KeyError as exc:
+        chain = errors_get_chain(exc)
+    assert [type(e) for e in chain] == [KeyError]
+
+
+def test_errors_get_chain_cycle_terminates() -> None:
+    """A hand-built context cycle does not loop forever."""
+    first = ValueError("a")
+    second = KeyError("b")
+    first.__context__ = second
+    second.__context__ = first
+    chain = errors_get_chain(first)
+    assert chain == [second, first]
+
+
+def test_errors_get_chain_falsy_exception() -> None:
+    """An exception whose __bool__ is False is still followed."""
+
+    class Falsy(Exception):
+        def __bool__(self) -> bool:
+            return False
+
+    outer = Falsy("outer")
+    outer.__cause__ = ValueError("root")
+    assert [type(e) for e in errors_get_chain(outer)] == [ValueError, Falsy]

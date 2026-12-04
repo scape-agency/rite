@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Command Argument Escaping
-=========================
+Dict Omit
+=========
 
-Escape command line arguments for safe shell usage.
+Drop selected keys from a mapping.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -19,30 +18,35 @@ Escape command line arguments for safe shell usage.
 from __future__ import annotations
 
 # Import | Standard Library
-from shlex import quote
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def get_escaped_command_arg(arg: str) -> str:
-    """Escapes a command line argument to make it safe for shell usage.
+def dict_omit(d: Mapping[Any, Any], keys: Iterable[Any]) -> dict[Any, Any]:
+    """
+    Return a new dict without ``keys``.
 
     Args:
-        arg: The argument to escape.
+        d: Mapping to copy.
+        keys: Keys to leave out (missing keys are ignored).
 
     Returns:
-        str: The escaped argument.
+        New dictionary.
 
+    Example:
+        >>> dict_omit({"a": 1, "b": 2, "c": 3}, ["b", "x"])
+        {'a': 1, 'c': 3}
     """
-    return quote(arg)
+    unwanted = set(keys)
+    return {k: v for k, v in d.items() if k not in unwanted}
 
 
 # =============================================================================
 # Exports
 # =============================================================================
 
-__all__: list[str] = [
-    "get_escaped_command_arg",
-]
+__all__: list[str] = ["dict_omit"]

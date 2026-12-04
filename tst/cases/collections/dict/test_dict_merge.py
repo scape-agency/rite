@@ -135,3 +135,18 @@ def test_dict_merge_edge_cases() -> None:
     assert len(result) == 750
     assert result["key_100"] == 100
     assert result["key_600"] == 1200
+
+
+def test_dict_merge_any_mapping_and_no_mutation() -> None:
+    """Mappings of any kind merge deeply without changing inputs."""
+    # Import | Standard Library
+    from types import MappingProxyType
+
+    base = {"a": {"x": 1, "deep": {"k": 1}}, "keep": [1]}
+    override = MappingProxyType({"a": MappingProxyType({"deep": {"j": 2}})})
+    merged = dict_merge(base, override, deep=True)
+    assert merged == {"a": {"x": 1, "deep": {"k": 1, "j": 2}}, "keep": [1]}
+    assert base == {"a": {"x": 1, "deep": {"k": 1}}, "keep": [1]}
+    assert dict_merge(base, {"a": 5}, deep=True)["a"] == 5
+    assert dict_merge() == {}
+    assert dict_merge(MappingProxyType({"a": 1})) == {"a": 1}

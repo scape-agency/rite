@@ -40,3 +40,11 @@ def test_decode_xor_cipher() -> None:
     result = decode_xor_cipher(encoded, "KEY")
     assert result == "HELLO"
     assert isinstance(result, str)
+
+
+def test_xor_empty_key() -> None:
+    """An empty key raises ValueError instead of ZeroDivisionError."""
+    with pytest.raises(ValueError):
+        encode_xor_cipher("text", "")
+    with pytest.raises(ValueError):
+        decode_xor_cipher("text", "")

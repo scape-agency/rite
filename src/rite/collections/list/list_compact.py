@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-Path Is Directory
-=================
+List Compact
+============
 
-Check if path is a directory.
-
-Examples
---------
->>> from rite.system.path import path_is_dir
->>> path_is_dir("/tmp")
-True
+Drop None items from an iterable.
 
 """
 
@@ -24,37 +18,41 @@ True
 from __future__ import annotations
 
 # Import | Standard Library
-from pathlib import Path
+from collections.abc import Iterable
+from typing import TypeVar
+
+# =============================================================================
+# Type Variables
+# =============================================================================
+
+T = TypeVar("T")
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def path_is_dir(path: str | Path) -> bool:
+def list_compact(items: Iterable[T | None]) -> list[T]:
     """
-    Check if path is a directory.
+    Return the items that are not None, in order.
+
+    Falsy values such as ``0``, ``""`` and ``False`` are kept.
 
     Args:
-        path: Path to check.
+        items: Iterable that may contain None.
 
     Returns:
-        True if directory, False otherwise.
+        New list without None.
 
-    Examples:
-        >>> path_is_dir("/tmp")
-        True
-        >>> path_is_dir("/etc/hosts")
-        False
-
-    Notes:
-        Returns False if path doesn't exist.
+    Example:
+        >>> list_compact([1, None, 0, "", None, 2])
+        [1, 0, '', 2]
     """
-    return Path(path).is_dir()
+    return [item for item in items if item is not None]
 
 
 # =============================================================================
 # Exports
 # =============================================================================
 
-__all__: list[str] = ["path_is_dir"]
+__all__: list[str] = ["list_compact"]

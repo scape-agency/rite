@@ -42,3 +42,16 @@ def test_dict_deep_set() -> None:
     d3 = {"user": {"profile": {"name": "John"}}}
     dict_deep_set(d3, ["user", "profile", "age"], 30)
     assert d3 == {"user": {"profile": {"name": "John", "age": 30}}}
+
+
+def test_dict_deep_set_string_path_and_empty() -> None:
+    """Dotted paths work; an empty path raises; non-dicts are replaced."""
+    target: dict[str, object] = {"a": 5}
+    dict_deep_set(target, "a.b.c", 1)
+    assert target == {"a": {"b": {"c": 1}}}
+    dict_deep_set(target, "a/x", 2, sep="/")
+    assert target["a"] == {"b": {"c": 1}, "x": 2}
+    dict_deep_set(target, iter(["z"]), 3)
+    assert target["z"] == 3
+    with pytest.raises(ValueError):
+        dict_deep_set(target, [], 1)

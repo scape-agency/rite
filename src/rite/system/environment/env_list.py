@@ -43,6 +43,8 @@ def env_list() -> dict[str, str]:
 
     Notes:
         Returns a copy, modifications don't affect environment.
+        To split one variable into items (``A,B,C``), use
+        :func:`env_split`.
     """
     return dict(os.environ)
 

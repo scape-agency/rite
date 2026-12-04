@@ -29,56 +29,57 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from typing import Any, TypeVar
-
-# =============================================================================
-# Type Variables
-# =============================================================================
-
-T = TypeVar("T")
+from collections.abc import Iterable
+from typing import Any
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def list_flatten(items: list[Any], depth: int | None = None) -> list[Any]:
+def list_flatten(items: Iterable[Any], depth: int | None = None) -> list[Any]:
     """
-    Flatten nested lists recursively.
+    Flatten nested lists and tuples.
+
+    Only ``list`` and ``tuple`` items are expanded; strings, bytes, sets,
+    dicts and other iterables stay as single items.
 
     Args:
-        items: List that may contain nested lists.
-        depth: Maximum depth to flatten. None for full recursion.
+        items: Iterable that may contain nested lists or tuples.
+        depth: Maximum depth to flatten. None for full recursion; 0 keeps
+            the items as they are.
 
     Returns:
         Flattened list.
 
+    Raises:
+        ValueError: If ``depth`` is negative.
+
     Examples:
         >>> list_flatten([[1, 2], [3, 4], [5]])
         [1, 2, 3, 4, 5]
-        >>> list_flatten([[1, [2, 3]], [4, 5]])
+        >>> list_flatten([[1, [2, 3]], (4, 5)])
         [1, 2, 3, 4, 5]
         >>> list_flatten([[1, [2, [3]]], [4]], depth=1)
         [1, [2, [3]], 4]
         >>> list_flatten([])
         []
     """
+    if depth is not None and depth < 0:
+        raise ValueError("depth must not be negative")
     result: list[Any] = []
-    current_depth = 0 if depth is not None else None
 
-    def _flatten(lst: list[Any], current: int | None) -> None:
-        """Recursive helper to flatten lists."""
-        for item in lst:
-            if isinstance(item, list):
-                if current is None or current < (depth or 0):
-                    next_depth = None if current is None else current + 1
-                    _flatten(item, next_depth)
-                else:
-                    result.append(item)
+    def _flatten(sequence: Iterable[Any], level: int) -> None:
+        """Append the items of ``sequence``, expanding up to ``depth``."""
+        for item in sequence:
+            if isinstance(item, (list, tuple)) and (
+                depth is None or level < depth
+            ):
+                _flatten(item, level + 1)
             else:
                 result.append(item)
 
-    _flatten(items, current_depth)
+    _flatten(items, 0)
     return result
 
 

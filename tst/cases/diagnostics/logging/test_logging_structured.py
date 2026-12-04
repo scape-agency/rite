@@ -19,59 +19,9 @@ import logging
 
 # Import | Local Modules
 from rite.diagnostics.logging.logging_structured import (
-    _JSONFormatter,
     _KeyValueFormatter,
     logging_structured,
 )
-
-# =============================================================================
-# Test Class: _JSONFormatter
-# =============================================================================
-
-
-class Test_JSONFormatter:
-    """Tests for _JSONFormatter class."""
-
-    def test_instantiation(self) -> None:
-        """Test _JSONFormatter can be instantiated."""
-        instance = _JSONFormatter()
-        assert instance is not None
-
-    def test_format_json(self) -> None:
-        """Test _JSONFormatter formats as JSON."""
-        formatter = _JSONFormatter()
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="test.py",
-            lineno=1,
-            msg="Test message",
-            args=(),
-            exc_info=None,
-        )
-        result = formatter.format(record)
-        parsed = json.loads(result)
-        assert parsed["message"] == "Test message"
-        assert parsed["level"] == "INFO"
-        assert parsed["logger"] == "test"
-
-    def test_format_json_with_extras(self) -> None:
-        """Test _JSONFormatter includes extra fields."""
-        formatter = _JSONFormatter()
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="test.py",
-            lineno=1,
-            msg="Test",
-            args=(),
-            exc_info=None,
-        )
-        record.user_id = 123  # type: ignore
-        result = formatter.format(record)
-        parsed = json.loads(result)
-        assert parsed["user_id"] == 123
-
 
 # =============================================================================
 # Test Class: _KeyValueFormatter
@@ -195,3 +145,83 @@ def test_logging_structured_keyvalue_formatter() -> None:
     # The formatter should be _KeyValueFormatter
     handler = logger.handlers[0]
     assert handler.formatter is not None
+
+
+def _record(msg: str = "Test", **extra: object) -> logging.LogRecord:
+    """Build a record with extras."""
+    record = logging.LogRecord("test", logging.INFO, "t.py", 1, msg, (), None)
+    record.__dict__.update(extra)
+    return record
+
+
+def test_key_value_escapes_quotes_and_newlines() -> None:
+    """Quotes and newlines in values cannot break the line."""
+    line = _KeyValueFormatter().format(_record('say "hi"\nnext', note="a=b c"))
+    assert "\n" not in line
+    assert 'message="say \\"hi\\"\\nnext"' in line
+    assert 'note="a=b c"' in line
+
+
+def test_key_value_quotes_odd_logger_name_and_skips_private() -> None:
+    """A logger name with spaces is quoted; private extras are left out."""
+    record = _record(_secret="x")
+    record.name = "my app"
+    line = _KeyValueFormatter().format(record)
+    assert 'logger="my app"' in line
+    assert "_secret" not in line
+    assert "taskName" not in line
+
+
+def test_key_value_exception_and_stack() -> None:
+    """exc_info and stack_info are written as quoted values."""
+    try:
+        raise ValueError("boom")
+    except ValueError:
+        # Import | Standard Library
+        import sys
+
+        record = logging.LogRecord(
+            "t", logging.ERROR, "t.py", 1, "m", (), sys.exc_info()
+        )
+    record.stack_info = "Stack (most recent call last):\n  here"
+    line = _KeyValueFormatter().format(record)
+    assert "exception=" in line and "ValueError: boom" in line
+    assert "stack=" in line
+
+
+def test_key_value_timestamp_is_utc() -> None:
+    """The line starts with an ISO-8601 UTC timestamp."""
+    record = _record()
+    record.created, record.msecs = 0.0, 5.0
+    assert (
+        _KeyValueFormatter()
+        .format(record)
+        .startswith("1970-01-01T00:00:00.005Z ")
+    )
+
+
+def test_key_value_broken_str() -> None:
+    """A value whose __str__ raises is written with repr."""
+
+    class Broken:
+        def __str__(self) -> str:
+            raise RuntimeError("no")
+
+        def __repr__(self) -> str:
+            return "<Broken>"
+
+    assert 'thing="<Broken>"' in _KeyValueFormatter().format(
+        _record(thing=Broken())
+    )
+
+
+def test_logging_structured_json_uses_public_formatter() -> None:
+    """The JSON variant uses LoggingJSONFormatter."""
+    # Import | Standard Library
+    import uuid
+
+    # Import | Local Modules
+    from rite.diagnostics.logging import LoggingJSONFormatter
+
+    logger = logging_structured(f"test_json_{uuid.uuid4().hex[:8]}")
+    assert isinstance(logger.handlers[0].formatter, LoggingJSONFormatter)

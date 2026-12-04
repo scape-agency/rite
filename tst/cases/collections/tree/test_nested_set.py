@@ -109,3 +109,40 @@ class TestNestedSetStructure:
         assert "a" in items
         assert "b" in items
         assert "c" in items
+
+
+class TestNestedSetStructureFixes:
+    """Parent-before-child order, nested output and copies."""
+
+    def test_child_added_before_parent(self) -> None:
+        """An unknown parent becomes a root and keeps the child."""
+        instance = NestedSetStructure()
+        instance.add("child", parent="parent")
+        instance.add("parent")  # already present: stays a root
+        assert "parent" in instance and "child" in instance
+        assert len(instance) == 2
+        assert list(instance) == ["parent", "child"]
+        assert instance.nested_items() == ["parent", "child"]
+        assert instance.parent("child") == "parent"
+
+    def test_nested_shape(self) -> None:
+        """nested=True gives the unordered_list shape."""
+        instance = NestedSetStructure()
+        instance.add("one")
+        instance.add("one2", parent="one")
+        instance.add("deep", parent="one2")
+        instance.add("two")
+        assert instance.nested_items(nested=True) == [
+            "one",
+            ["one2", ["deep"]],
+            "two",
+        ]
+        assert instance.nested_items() == ["one", "one2", "deep", "two"]
+
+    def test_children_returns_copy(self) -> None:
+        """Changing the returned list does not change the structure."""
+        instance = NestedSetStructure()
+        instance.add("root")
+        instance.add("leaf", parent="root")
+        instance.children("root").append("intruder")
+        assert instance.children("root") == ["leaf"]

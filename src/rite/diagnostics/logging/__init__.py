@@ -33,6 +33,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .logging_json_formatter import LoggingJSONFormatter
 from .logging_structured import logging_structured
 from .logging_to_console import logging_to_console
 from .logging_to_file import logging_to_file
@@ -43,8 +44,9 @@ from .logging_with_context import logging_with_context
 # =============================================================================
 
 __all__: list[str] = [
-    "logging_to_file",
-    "logging_to_console",
+    "LoggingJSONFormatter",
     "logging_structured",
+    "logging_to_console",
+    "logging_to_file",
     "logging_with_context",
 ]

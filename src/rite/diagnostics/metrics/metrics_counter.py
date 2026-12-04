@@ -25,6 +25,10 @@ Examples
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import math
+import threading
+
 # =============================================================================
 # Classes
 # =============================================================================
@@ -43,7 +47,7 @@ class metrics_counter:
         >>> counter.increment()
         >>> counter.increment(5)
         >>> counter.value
-        6
+        6.0
     """
 
     def __init__(self, name: str) -> None:
@@ -55,6 +59,7 @@ class metrics_counter:
         """
         self.name = name
         self._value: float = 0.0
+        self._lock = threading.Lock()
 
     @property
     def value(self) -> float:
@@ -66,10 +71,10 @@ class metrics_counter:
         Increment counter.
 
         Args:
-            amount: Amount to add (must be non-negative).
+            amount: Amount to add (must be finite and non-negative).
 
         Raises:
-            ValueError: If amount is negative.
+            ValueError: If amount is negative, NaN or infinite.
 
         Examples:
             >>> counter = metrics_counter("requests")
@@ -78,13 +83,17 @@ class metrics_counter:
             >>> counter.value
             11.0
         """
-        if amount < 0:
-            raise ValueError("Counter can only increase")
-        self._value += amount
+        if not math.isfinite(amount) or amount < 0:
+            raise ValueError(
+                f"Counter can only increase by a finite amount, got {amount!r}"
+            )
+        with self._lock:
+            self._value += amount
 
     def reset(self) -> None:
         """Reset counter to zero."""
-        self._value = 0.0
+        with self._lock:
+            self._value = 0.0
 
     def __repr__(self) -> str:
         """Return string representation."""

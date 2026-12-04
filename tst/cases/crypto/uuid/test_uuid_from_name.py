@@ -13,34 +13,51 @@ Tests for rite.crypto.uuid.uuid_from_name.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import uuid
+
 # Import | Libraries
 import pytest
 
 # Import | Local Modules
-from rite.crypto.uuid.uuid_from_name import (
-    from_name,
-)
+from rite.crypto.uuid.uuid_from_name import uuid_from_name
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_from_name() -> None:
-    """Test from_name() function."""
-    # Import | Standard Library
-    import uuid as stdlib_uuid
+def test_known_value() -> None:
+    """Matches uuid.uuid5 for the DNS namespace."""
+    result = uuid_from_name(uuid.NAMESPACE_DNS, "example.com")
+    assert str(result) == "cfbff0d1-9375-5685-968c-48ce8b15ae17"
+    assert result.version == 5
 
-    # Test basic generation with DNS namespace
-    result = from_name(stdlib_uuid.NAMESPACE_DNS, "example.com")
-    assert isinstance(result, stdlib_uuid.UUID)
-    assert result.version == 5  # UUID v5 uses SHA-1
 
-    # Test deterministic behavior (same input = same output)
-    result1 = from_name(stdlib_uuid.NAMESPACE_DNS, "example.com")
-    result2 = from_name(stdlib_uuid.NAMESPACE_DNS, "example.com")
-    assert result1 == result2
+def test_deterministic_and_distinct() -> None:
+    """Same input gives the same UUID; different names differ."""
+    first = uuid_from_name(uuid.NAMESPACE_URL, "a")
+    assert first == uuid_from_name(uuid.NAMESPACE_URL, "a")
+    assert first != uuid_from_name(uuid.NAMESPACE_URL, "b")
+    assert first != uuid_from_name(uuid.NAMESPACE_DNS, "a")
 
-    # Test different names produce different UUIDs
-    result3 = from_name(stdlib_uuid.NAMESPACE_DNS, "different.com")
-    assert result1 != result3
+
+def test_string_namespace() -> None:
+    """A namespace may be given as a string."""
+    assert uuid_from_name(str(uuid.NAMESPACE_DNS), "é") == uuid.uuid5(
+        uuid.NAMESPACE_DNS, "é"
+    )
+
+
+def test_bad_namespace() -> None:
+    """A malformed or wrong-typed namespace raises."""
+    with pytest.raises(ValueError):
+        uuid_from_name("not-a-uuid", "x")
+    with pytest.raises(TypeError):
+        uuid_from_name(None, "x")  # type: ignore[arg-type]
+
+
+def test_bad_name() -> None:
+    """A non-string name raises TypeError."""
+    with pytest.raises(TypeError):
+        uuid_from_name(uuid.NAMESPACE_DNS, None)  # type: ignore[arg-type]

@@ -18,7 +18,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -47,7 +46,12 @@ def encode_xor_cipher(
     Returns:
         A string with the result of XOR encryption/decryption.
         Note: Non-printable characters may be present in the result.
+
+    Raises:
+        ValueError: ``key`` is empty.
     """
+    if not key:
+        raise ValueError("Key must not be empty.")
     return "".join(
         chr(ord(char) ^ ord(key[i % len(key)])) for i, char in enumerate(text)
     )

@@ -34,7 +34,6 @@ Usage:
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -200,26 +199,3 @@ __all__: list[str] = [
 # =============================================================================
 # Example Usage
 # =============================================================================
-
-if __name__ == "__main__":
-    # Create a circular buffer with a size of 5
-    buffer = CircularBuffer(size=5)
-
-    # Append values and display the buffer contents
-    buffer.append(1)
-    buffer.append(2)
-    print(buffer.get_all())  # Outputs: [1, 2]
-
-    buffer.append(3)
-    buffer.append(4)
-    buffer.append(5)
-    print(buffer.get_all())  # Outputs: [1, 2, 3, 4, 5]
-
-    # Overwrite the oldest values
-    buffer.append(6)
-    buffer.append(7)
-    print(buffer.get_all())  # Outputs: [6, 7, 3, 4, 5]
-
-    # Check buffer state
-    print("Is buffer full?", buffer.is_full())  # Outputs: True
-    print("Is buffer empty?", buffer.is_empty())  # Outputs: False

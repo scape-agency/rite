@@ -2,9 +2,7 @@
 # Test: Set Union
 # =============================================================================
 
-"""Tests for rite.collections.set.set_union.
-"""
-
+"""Tests for rite.collections.set.set_union."""
 
 # =============================================================================
 # Imports
@@ -91,3 +89,11 @@ class TestSetUnionEdgeCases:
         sets = [{i} for i in range(10)]
         result = set_union(*sets)
         assert result == set(range(10))
+
+
+def test_set_union_any_set_returns_set() -> None:
+    """frozensets and key views are accepted; the result is a set."""
+    result = set_union(frozenset({1}), {"a": 0}.keys(), {2})
+    assert result == {1, "a", 2}
+    assert type(result) is set
+    assert set_union() == set()

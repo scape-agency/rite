@@ -12,8 +12,9 @@ Examples
 --------
 >>> from rite.reflection.attributes import attributes_del_attr
 >>> class MyClass:
-...     value = 42
+...     pass
 >>> obj = MyClass()
+>>> obj.value = 42
 >>> attributes_del_attr(obj, "value")
 
 """
@@ -49,8 +50,9 @@ def attributes_del_attr(obj: Any, name: str) -> None:
 
     Examples:
         >>> class MyClass:
-        ...     value = 42
+        ...     pass
         >>> obj = MyClass()
+        >>> obj.value = 42
         >>> attributes_del_attr(obj, "value")
         >>> hasattr(obj, "value")
         False

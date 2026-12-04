@@ -63,3 +63,31 @@ class Testmetrics_counter:
         instance = metrics_counter("test_counter")
         with pytest.raises(ValueError, match="can only increase"):
             instance.increment(-5)
+
+
+@pytest.mark.parametrize("amount", [-1.0, float("nan"), float("inf")])
+def test_counter_rejects_bad_amounts(amount: float) -> None:
+    """Negative, NaN and infinite increments raise."""
+    counter = metrics_counter("c")
+    with pytest.raises(ValueError):
+        counter.increment(amount)
+    assert counter.value == 0.0
+
+
+def test_counter_thread_safe() -> None:
+    """Concurrent increments are not lost."""
+    # Import | Standard Library
+    import threading
+
+    counter = metrics_counter("c")
+
+    def work() -> None:
+        for _ in range(2000):
+            counter.increment()
+
+    threads = [threading.Thread(target=work) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert counter.value == 16000.0

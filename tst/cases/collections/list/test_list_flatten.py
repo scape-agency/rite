@@ -110,3 +110,13 @@ def test_list_flatten_preserves_non_list_structure() -> None:
     assert len(result) == 5
     assert result[0] is obj
     assert result[4] is obj
+
+
+def test_list_flatten_tuples_and_leaves() -> None:
+    """Tuples expand; strings, sets and dicts stay whole."""
+    assert list_flatten([(1, 2), [3, (4, [5])]]) == [1, 2, 3, 4, 5]
+    assert list_flatten(["ab", {1}, {"k": 1}]) == ["ab", {1}, {"k": 1}]
+    assert list_flatten(iter([[1], (2,)])) == [1, 2]
+    assert list_flatten([[1, [2]]], depth=0) == [[1, [2]]]
+    with pytest.raises(ValueError):
+        list_flatten([1], depth=-1)

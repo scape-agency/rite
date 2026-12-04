@@ -44,6 +44,9 @@ def random_int(a: int, b: int) -> int:
     Returns:
         Random integer between a and b (inclusive).
 
+    Raises:
+        ValueError: ``a`` is greater than ``b``.
+
     Examples:
         >>> n = random_int(1, 10)
         >>> 1 <= n <= 10
@@ -54,6 +57,8 @@ def random_int(a: int, b: int) -> int:
         >>> 100 <= n <= 200
         True
     """
+    if a > b:
+        raise ValueError(f"a must not be greater than b, got {a} > {b}")
     return secrets.randbelow(b - a + 1) + a
 
 

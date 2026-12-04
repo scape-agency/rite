@@ -27,6 +27,7 @@ from __future__ import annotations
 # Import | Standard Library
 from collections.abc import Callable
 from functools import wraps
+import threading
 import time
 from typing import Any, TypeVar
 
@@ -45,15 +46,21 @@ def decorators_throttle(
     interval: float,
 ) -> Callable[[Callable[..., T]], Callable[..., T | None]]:
     """
-    Decorator to throttle function calls.
+    Decorator to throttle function calls (leading edge).
 
-    Ensures function is not called more frequently than interval.
+    The first call runs; calls within ``interval`` seconds of the last
+    call that ran are skipped and return None. Time is measured with
+    ``time.monotonic`` and the check is thread-safe, so concurrent
+    callers cannot both pass in one interval.
 
     Args:
-        interval: Minimum time between calls in seconds.
+        interval: Minimum time between calls in seconds (zero or more).
 
     Returns:
         Decorated function with throttling.
+
+    Raises:
+        ValueError: If ``interval`` is negative or not a number.
 
     Examples:
         >>> @decorators_throttle(1.0)
@@ -61,25 +68,25 @@ def decorators_throttle(
         ...     return "done"
         >>> process()  # First call executes immediately
         'done'
-        >>> process()  # Subsequent calls within 1s are skipped
-
-    Notes:
-        Returns None if called within throttle interval.
+        >>> process() is None  # Calls within 1s are skipped
+        True
     """
+    if not interval >= 0:
+        raise ValueError("interval must be zero or more")
 
     def decorator(func: Callable[..., T]) -> Callable[..., T | None]:
-        last_called: float = 0.0
+        lock = threading.Lock()
+        last_called: float | None = None
 
         @wraps(func)
         def wrapped(*args: Any, **kwargs: Any) -> T | None:
             nonlocal last_called
-            now = time.time()
-
-            if now - last_called >= interval:
+            with lock:
+                now = time.monotonic()
+                if last_called is not None and now - last_called < interval:
+                    return None
                 last_called = now
-                return func(*args, **kwargs)
-
-            return None
+            return func(*args, **kwargs)
 
         return wrapped
 

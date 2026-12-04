@@ -29,7 +29,8 @@ from __future__ import annotations
 
 # Import | Standard Library
 from collections import defaultdict
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any, TypeVar
 
 # =============================================================================
 # Type Variables
@@ -44,7 +45,7 @@ K = TypeVar("K")
 
 
 def list_group_by(
-    items: list[T],
+    items: Iterable[T],
     key: str | Callable[[T], K],
 ) -> dict[Any, list[T]]:
     """
@@ -52,7 +53,8 @@ def list_group_by(
 
     Args:
         items: List of items to group.
-        key: Either attribute name (str) or function to extract key.
+        key: Either a mapping key / attribute name (str; missing gives
+            the group None) or a function to extract the key.
 
     Returns:
         Dictionary mapping keys to lists of items.
@@ -73,7 +75,7 @@ def list_group_by(
     if isinstance(key, str):
         # Key is attribute/dict key name
         for item in items:
-            if isinstance(item, dict):
+            if isinstance(item, Mapping):
                 group_key = item.get(key)
             else:
                 group_key = getattr(item, key, None)

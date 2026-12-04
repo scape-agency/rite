@@ -68,7 +68,9 @@ def process_run(
 
     Notes:
         Uses subprocess.run for execution.
-        Output is text mode with UTF-8 encoding.
+        Output is decoded as UTF-8; undecodable bytes become U+FFFD
+        instead of raising UnicodeDecodeError. Leading and trailing
+        whitespace is stripped from both streams.
     """
     work_dir = str(cwd) if cwd else None
 
@@ -76,7 +78,8 @@ def process_run(
         cmd,
         cwd=work_dir,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         check=check,
         timeout=timeout,
         env=env,

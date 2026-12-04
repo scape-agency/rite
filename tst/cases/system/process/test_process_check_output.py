@@ -97,3 +97,18 @@ def test_process_check_output() -> None:
     else:
         output = process_check_output(["echo", "test"])
     assert "test" in output
+
+
+def test_process_check_output_undecodable_output_is_replaced() -> None:
+    """Bytes that are not UTF-8 become U+FFFD instead of raising."""
+    # Import | Standard Library
+    import sys
+
+    out = process_check_output(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.buffer.write(b'\\xfe ok ')",
+        ]
+    )
+    assert out == "� ok"

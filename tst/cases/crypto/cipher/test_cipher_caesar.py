@@ -13,6 +13,9 @@ Tests for rite.crypto.cipher.cipher_caesar.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.crypto.cipher.cipher_caesar import (
     decode_caesar_cipher,
@@ -46,3 +49,9 @@ def test_encode_caesar_cipher_with_non_alpha() -> None:
     assert "," in result
     assert " " in result
     assert "123" in result
+
+
+def test_caesar_non_ascii_letters_unchanged() -> None:
+    """Only ASCII letters shift; é, ß and Cyrillic stay as they are."""
+    assert encode_caesar_cipher("é ß Ж abc", 3) == "é ß Ж def"
+    assert decode_caesar_cipher("é ß Ж def", 3) == "é ß Ж abc"

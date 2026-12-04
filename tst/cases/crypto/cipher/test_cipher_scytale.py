@@ -67,3 +67,9 @@ def test_encode_scytale_no_padding() -> None:
     # Text length 6 with diameter 3 = exactly 2 rows, no padding
     result = encode_scytale_cipher("HELLOO", 3)
     assert len(result) == 6
+
+
+def test_scytale_decode_bad_length() -> None:
+    """Ciphertext whose length is not a multiple of diameter raises."""
+    with pytest.raises(ValueError, match="multiple"):
+        decode_scytale_cipher("abcde", 2)

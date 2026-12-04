@@ -26,7 +26,9 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+import math
 import statistics
+import threading
 
 # =============================================================================
 # Classes
@@ -60,6 +62,7 @@ class metrics_histogram:
         """
         self.name = name
         self._values: list[float] = []
+        self._lock = threading.Lock()
 
     @property
     def count(self) -> int:
@@ -90,7 +93,10 @@ class metrics_histogram:
         Record observation.
 
         Args:
-            value: Value to observe.
+            value: Value to observe (not NaN).
+
+        Raises:
+            ValueError: If value is NaN.
 
         Examples:
             >>> hist = metrics_histogram("size")
@@ -99,34 +105,57 @@ class metrics_histogram:
             >>> hist.count
             2
         """
-        self._values.append(value)
+        if math.isnan(value):
+            raise ValueError("Histogram cannot observe NaN")
+        with self._lock:
+            self._values.append(value)
 
     def percentile(self, p: float) -> float:
         """
-        Calculate percentile.
+        Calculate a percentile with linear interpolation.
+
+        Uses the same method as NumPy's default (``linear``): the value at
+        rank ``p / 100 * (n - 1)`` of the sorted observations,
+        interpolated between neighbours. ``0`` is the minimum and ``100``
+        the maximum.
 
         Args:
-            p: Percentile (0-100).
+            p: Percentile in ``[0, 100]``.
 
         Returns:
-            Value at percentile.
+            Value at percentile, or 0.0 without observations.
+
+        Raises:
+            ValueError: If ``p`` is outside ``[0, 100]`` or NaN.
 
         Examples:
             >>> hist = metrics_histogram("values")
-            >>> for i in range(100):
+            >>> for i in range(1, 101):
             ...     hist.observe(i)
-            >>> hist.percentile(50)  # doctest: +SKIP
-            49.5
+            >>> hist.percentile(50)
+            50.5
+            >>> hist.percentile(100)
+            100.0
         """
-        if not self._values:
+        if not 0 <= p <= 100:
+            raise ValueError(f"percentile must be within [0, 100], got {p!r}")
+        with self._lock:
+            ordered = sorted(self._values)
+        if not ordered:
             return 0.0
-        if len(self._values) == 1:
-            return self._values[0]
-        return statistics.quantiles(self._values, n=100)[int(p) - 1]
+        rank = p / 100 * (len(ordered) - 1)
+        low = math.floor(rank)
+        high = min(low + 1, len(ordered) - 1)
+        fraction = rank - low
+        if fraction == 0 or ordered[low] == ordered[high]:
+            # Also keeps two equal infinities from giving inf - inf = NaN.
+            return float(ordered[low])
+        return float(ordered[low] + (ordered[high] - ordered[low]) * fraction)
 
     def reset(self) -> None:
         """Clear all observations."""
-        self._values.clear()
+        with self._lock:
+            self._values.clear()
 
     def __repr__(self) -> str:
         """Return string representation."""

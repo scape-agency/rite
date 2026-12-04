@@ -150,3 +150,117 @@ class TestLRUCache:
         assert "LRUCache" in repr_str
         assert "capacity=10" in repr_str
         assert "size=1" in repr_str
+
+
+# =============================================================================
+# Default, TTL, stats and thread-safety tests
+# =============================================================================
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
+    """Replace the module's monotonic clock with a settable one."""
+    # Import | Standard Library
+    import importlib
+
+    module = importlib.import_module("src.rite.collections.cache.lru_cache")
+    now = {"t": 50.0}
+
+    class FakeTime:
+        @staticmethod
+        def monotonic() -> float:
+            return now["t"]
+
+    monkeypatch.setattr(module, "time", FakeTime)
+    return now
+
+
+class TestLRUCacheExtras:
+    """LRUCache defaults, TTL, counters and locking."""
+
+    def test_get_default_and_stored_none(self):
+        """default tells a miss from a stored None."""
+        cache = LRUCache(2)
+        cache.put("n", None)
+        assert cache.get("n", "miss") is None
+        assert cache.get("x", "miss") == "miss"
+        assert "n" in cache
+        assert (cache.hits, cache.misses) == (1, 1)
+
+    def test_eviction_counter(self):
+        """Evictions are counted."""
+        cache = LRUCache(1)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("b", 3)
+        assert cache.evictions == 1
+        assert cache.items() == [("b", 3)]
+
+    def test_ttl_instance_and_per_put(self, clock):
+        """Instance and per-entry TTLs expire entries."""
+        cache = LRUCache(5, ttl=10.0)
+        cache.put("a", 1)
+        cache.put("b", 2, ttl=1.0)
+        clock["t"] += 1.0
+        assert cache.get("b") is None
+        assert cache.keys() == ["a"]
+        assert cache.values() == [1]
+        assert len(cache) == 1
+        clock["t"] += 9.0
+        assert "a" not in cache
+        assert cache.delete("a") is False
+
+    def test_per_put_ttl_without_default(self, clock):
+        """A per-entry TTL works on a cache without a default TTL."""
+        cache = LRUCache(5)
+        cache.put("a", 1, ttl=2.0)
+        cache.put("b", 2)
+        clock["t"] += 3.0
+        assert cache.keys() == ["b"]
+
+    def test_non_positive_ttl_removes(self):
+        """ttl <= 0 removes the key instead of storing it."""
+        cache = LRUCache(5)
+        cache.put("a", 1)
+        cache.put("a", 2, ttl=0)
+        assert "a" not in cache
+
+    def test_invalid_ttl(self):
+        """A non-positive or NaN default TTL is rejected."""
+        for bad in (0, -1, float("nan")):
+            with pytest.raises(ValueError):
+                LRUCache(2, ttl=bad)
+
+    def test_get_or_set(self):
+        """The factory runs only on a miss."""
+        cache = LRUCache(2)
+        calls: list[int] = []
+
+        def factory() -> int:
+            calls.append(1)
+            return 42
+
+        assert cache.get_or_set("k", factory) == 42
+        assert cache.get_or_set("k", factory) == 42
+        assert calls == [1]
+
+    def test_thread_safety(self):
+        """Concurrent writers keep the capacity bound."""
+        # Import | Standard Library
+        import threading
+
+        cache = LRUCache(64)
+
+        def writer(base: int) -> None:
+            for i in range(300):
+                cache.put((base, i), i)
+                cache.get((base, i // 2))
+
+        threads = [
+            threading.Thread(target=writer, args=(n,)) for n in range(8)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        assert len(cache) == 64

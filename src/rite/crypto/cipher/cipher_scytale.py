@@ -16,7 +16,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -74,10 +73,19 @@ def decode_scytale_cipher(
         diameter: Number of columns used during encoding.
 
     Returns:
-        Decoded plaintext string.
+        Decoded plaintext string (trailing spaces removed, as encoding
+        pads with spaces).
+
+    Raises:
+        ValueError: ``diameter`` is not positive, or the ciphertext
+            length is not a multiple of it.
     """
     if diameter < 1:
         raise ValueError("Diameter must be a positive integer")
+    if len(encoded_text) % diameter:
+        # Encoding always pads to full rows; anything else would lose
+        # the trailing characters silently.
+        raise ValueError("Ciphertext length must be a multiple of diameter")
 
     rows = len(encoded_text) // diameter
     decoded = [""] * (rows * diameter)

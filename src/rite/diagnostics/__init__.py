@@ -23,7 +23,8 @@ Examples
 --------
 Logging:
     >>> from rite.diagnostics import logging_structured
-    >>> logging_structured("INFO", "Application started", user="admin")
+    >>> logger = logging_structured("app")
+    >>> logger.info("Application started", extra={"user": "admin"})
 
 Error Handling:
     >>> from rite.diagnostics import errors_retry
@@ -50,7 +51,6 @@ Metrics:
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -65,19 +65,19 @@ from .debugging import (
     debugging_locals,
     debugging_trace,
 )
-from .error_handler import ErrorHandler
 from .errors import (
+    errors_backoff_delay,
     errors_catch,
     errors_format_traceback,
     errors_get_chain,
     errors_retry,
 )
-from .logger import Logger
 from .logging import (
     logging_structured,
     logging_to_console,
     logging_to_file,
     logging_with_context,
+    LoggingJSONFormatter,
 )
 from .metrics import (
     metrics_counter,
@@ -97,32 +97,31 @@ from .profiling import (
 # =============================================================================
 
 __all__: list[str] = [
-    # Legacy classes
-    "Logger",
-    "ErrorHandler",
-    # Logging utilities
-    "logging_structured",
-    "logging_to_file",
-    "logging_to_console",
-    "logging_with_context",
+    # Debugging utilities
+    "debugging_dump",
+    "debugging_inspect",
+    "debugging_locals",
+    "debugging_trace",
     # Error handling utilities
-    "errors_retry",
+    "errors_backoff_delay",
     "errors_catch",
     "errors_format_traceback",
     "errors_get_chain",
-    # Profiling utilities
-    "profiling_timer",
-    "profiling_stopwatch",
-    "profiling_memory",
-    "profiling_count_calls",
-    # Debugging utilities
-    "debugging_inspect",
-    "debugging_trace",
-    "debugging_dump",
-    "debugging_locals",
+    "errors_retry",
+    # Logging utilities
+    "LoggingJSONFormatter",
+    "logging_structured",
+    "logging_to_console",
+    "logging_to_file",
+    "logging_with_context",
     # Metrics
     "metrics_counter",
     "metrics_gauge",
     "metrics_histogram",
     "metrics_timer",
+    # Profiling utilities
+    "profiling_count_calls",
+    "profiling_memory",
+    "profiling_stopwatch",
+    "profiling_timer",
 ]

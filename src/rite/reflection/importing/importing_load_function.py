@@ -25,48 +25,53 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from importlib import import_module
-from typing import Callable
+from collections.abc import Callable
+from typing import Any
+
+# Import | Local Modules
+from ._importing_resolve import _importing_resolve
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def importing_load_function(path: str) -> Callable:
+def importing_load_function(
+    path: str, *, require_callable: bool = True
+) -> Callable[..., Any]:
     """
-    Dynamically load function from module path.
+    Dynamically load a function (or other attribute) from a module path.
 
     Args:
         path: Fully qualified path (e.g., "module.function").
+        require_callable: Raise when the attribute is not callable
+            (default). Pass False to load any object, e.g. a settings
+            value.
 
     Returns:
-        Loaded function object.
+        The loaded attribute.
 
     Raises:
-        ImportError: If module cannot be imported.
-        AttributeError: If function not found.
+        ImportError: If the path is malformed, the module or attribute
+            cannot be imported, or (with ``require_callable``) the
+            attribute is not callable. The original error is chained.
+        TypeError: If ``path`` is not a string.
 
     Examples:
-        >>> importing_load_function("json.dumps")
+        >>> importing_load_function("json.dumps")  # doctest: +ELLIPSIS
         <function dumps at 0x...>
-        >>> importing_load_function("os.path.join")
+        >>> importing_load_function("os.path.join")  # doctest: +ELLIPSIS
         <function join at 0x...>
+        >>> importing_load_function("math.pi", require_callable=False)
+        3.141592653589793
 
     Notes:
         Path format: "module.submodule.function_name".
     """
-    try:
-        module_path, func_name = path.rsplit(".", 1)
-    except ValueError as exc:
-        raise ImportError(
-            f"Invalid path format: '{path}'. " f"Expected 'module.function'."
-        ) from exc
-
-    module = import_module(module_path)
-    func = getattr(module, func_name)
-
-    result: Callable = func
+    obj = _importing_resolve(path, ImportError, "function")
+    if require_callable and not callable(obj):
+        raise ImportError(f"{path!r} is not callable.")
+    result: Callable[..., Any] = obj
     return result
 
 

@@ -117,3 +117,16 @@ def test_prepare_text_single_char_end() -> None:
     result = prepare_text("ABC")
     # AB + CX (padded)
     assert len(result) % 2 == 0
+
+
+def test_playfair_decode_odd_length() -> None:
+    """Ciphertext with an odd letter count raises ValueError."""
+    with pytest.raises(ValueError, match="even"):
+        decode_playfair_cipher("ABC", "key")
+
+
+def test_playfair_non_ascii_letters_dropped() -> None:
+    """Letters outside A-Z are dropped instead of failing the lookup."""
+    assert encode_playfair_cipher("héllo", "key") == (
+        encode_playfair_cipher("hllo", "key")
+    )

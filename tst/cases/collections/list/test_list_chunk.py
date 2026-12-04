@@ -51,3 +51,9 @@ def test_list_chunk_invalid_size() -> None:
         list_chunk([1, 2, 3], -1)
     with pytest.raises(ValueError):
         list_chunk([1, 2, 3], -100)
+
+
+def test_list_chunk_tuple_gives_lists() -> None:
+    """Any sequence is accepted; chunks are lists."""
+    assert list_chunk((1, 2, 3), size=2) == [[1, 2], [3]]
+    assert list_chunk("abc", size=2) == [["a", "b"], ["c"]]

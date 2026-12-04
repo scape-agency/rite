@@ -18,7 +18,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -38,7 +37,7 @@ def encode_caesar_cipher(
     """
     Encode text using the Caesar cipher.
 
-    Only alphabetic characters are shifted. Case is preserved. Other characters remain unchanged.
+    Only ASCII letters are shifted. Case is preserved. Other characters remain unchanged.
 
     Args:
         text: The plaintext string to encode.
@@ -49,7 +48,7 @@ def encode_caesar_cipher(
     """
     result = []
     for char in text:
-        if char.isalpha():
+        if char.isascii() and char.isalpha():
             base = ord("A") if char.isupper() else ord("a")
             shifted = chr((ord(char) - base + shift) % 26 + base)
             result.append(shifted)

@@ -17,7 +17,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -28,6 +27,20 @@ from __future__ import annotations
 # =============================================================================
 # Functions
 # =============================================================================
+
+
+def _is_ascii_letter(char: str) -> bool:
+    """
+    Return whether ``char`` is an ASCII letter (A-Z, a-z).
+
+    Args:
+        char: A single character.
+
+    Returns:
+        ``True`` for an ASCII letter; ``str.isalpha`` would also accept
+        letters such as ``"É"`` that are not in the 5x5 square.
+    """
+    return char.isascii() and char.isalpha()
 
 
 def create_playfair_square(key: str) -> list[list[str]]:
@@ -122,7 +135,7 @@ def prepare_text(text: str) -> str:
         Cleaned and paired text ready for encoding.
     """
     text = "".join(
-        filter(str.isalpha, text.upper()),
+        filter(_is_ascii_letter, text.upper()),
     ).replace(
         "J",
         "I",
@@ -181,10 +194,15 @@ def decode_playfair_cipher(encoded_text: str, key: str) -> str:
 
     Returns:
         Decoded plaintext (not automatically de-padded).
+
+    Raises:
+        ValueError: The ciphertext has an odd number of letters.
     """
     encoded_text = "".join(
-        filter(str.isalpha, encoded_text.upper()),
+        filter(_is_ascii_letter, encoded_text.upper()),
     ).replace("J", "I")
+    if len(encoded_text) % 2:
+        raise ValueError("Playfair ciphertext must have an even letter count.")
     square = create_playfair_square(key)
     return "".join(
         playfair_cipher_pair(

@@ -29,6 +29,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Callable, Hashable, Iterable
 from typing import TypeVar
 
 # =============================================================================
@@ -42,15 +43,20 @@ T = TypeVar("T")
 # =============================================================================
 
 
-def list_unique(items: list[T]) -> list[T]:
+def list_unique(
+    items: Iterable[T],
+    key: Callable[[T], Hashable] | None = None,
+) -> list[T]:
     """
     Remove duplicate elements while preserving order.
 
-    Uses a set to track seen elements and preserves first occurrence
-    of each unique element.
+    The first occurrence of each element (or of each ``key(element)``)
+    is kept.
 
     Args:
-        items: List that may contain duplicates.
+        items: Iterable that may contain duplicates. Items (or keys)
+            must be hashable.
+        key: Optional function giving the value to compare by.
 
     Returns:
         New list with duplicates removed, order preserved.
@@ -60,17 +66,18 @@ def list_unique(items: list[T]) -> list[T]:
         [1, 2, 3]
         >>> list_unique(['a', 'b', 'a', 'c'])
         ['a', 'b', 'c']
+        >>> list_unique(["a", "A", "b"], key=str.lower)
+        ['a', 'b']
         >>> list_unique([])
         []
     """
-    seen: set[T] = set()
+    seen: set[Hashable] = set()
     result: list[T] = []
-
     for item in items:
-        if item not in seen:
-            seen.add(item)
+        marker = item if key is None else key(item)
+        if marker not in seen:
+            seen.add(marker)
             result.append(item)
-
     return result
 
 

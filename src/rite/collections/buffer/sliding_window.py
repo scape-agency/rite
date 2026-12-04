@@ -10,7 +10,6 @@ A sliding window data structure for stream processing and moving calculations.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -54,7 +53,6 @@ class SlidingWindow:
         Initialize the sliding window.
 
         Args:
-        ----
             size: Window size (number of elements).
             aggregation_func: Optional function to aggregate window data.
 
@@ -71,7 +69,6 @@ class SlidingWindow:
         Add a value to the window and return aggregated result.
 
         Args:
-        ----
             value: The value to add to the window.
 
         Returns:

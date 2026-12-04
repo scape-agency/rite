@@ -3,12 +3,19 @@
 # =============================================================================
 
 """
-Rite - UUID Module
-==================
+UUID Is Random
+==============
 
+Check whether a value is a random (version 4) UUID.
+
+Examples
+--------
+>>> import uuid
+>>> from rite.crypto.uuid import uuid_is_random
+>>> uuid_is_random(uuid.uuid4())
+True
 
 """
-
 
 # =============================================================================
 # Imports
@@ -17,21 +24,41 @@ Rite - UUID Module
 # Import | Future
 from __future__ import annotations
 
+# Import | Local Modules
+from .uuid_is_valid import uuid_is_valid
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def is_random_uuid(uuid_obj):
+def uuid_is_random(value: object) -> bool:
     """
-    Checks if the UUID is randomly generated (UUID4).
+    Return whether ``value`` is a version-4 (random) UUID.
 
-    Parameters:
-        uuid_obj (uuid.UUID): The UUID object.
+    Accepts a ``UUID`` or any string form ``uuid.UUID`` parses; anything
+    else, including ``None`` and malformed strings, gives ``False``.
 
-    Returns
-    -------
-        bool: True if the UUID is a random UUID, False otherwise.
+    Args:
+        value: The value to check.
+
+    Returns:
+        ``True`` for a version-4 UUID, ``False`` otherwise.
+
+    Example:
+        >>> import uuid
+        >>> uuid_is_random(uuid.uuid1())
+        False
+        >>> uuid_is_random("not a uuid")
+        False
     """
+    return uuid_is_valid(value, version=4, strict=False)
 
-    return uuid_obj.version == 4
+
+# =============================================================================
+# Module Exports
+# =============================================================================
+
+__all__: list[str] = [
+    "uuid_is_random",
+]

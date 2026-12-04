@@ -27,14 +27,8 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from typing import cast, TypeVar
-
-# =============================================================================
-# Type Variables
-# =============================================================================
-
-K = TypeVar("K")
-V = TypeVar("V")
+from collections.abc import Mapping
+from typing import Any
 
 # =============================================================================
 # Functions
@@ -42,17 +36,20 @@ V = TypeVar("V")
 
 
 def dict_merge(
-    *dicts: dict[K, V],
+    *dicts: Mapping[Any, Any],
     deep: bool = False,
-) -> dict[K, V]:
+) -> dict[Any, Any]:
     """
-    Merge multiple dictionaries.
+    Merge multiple mappings into a new dict.
 
-    Later dictionaries override earlier ones for duplicate keys.
+    Later mappings override earlier ones for duplicate keys. With
+    ``deep=True``, values that are mappings on both sides are merged
+    recursively (into new dicts, so no input is changed); any other value
+    replaces the earlier one. Values are not copied otherwise.
 
     Args:
-        *dicts: Variable number of dictionaries to merge.
-        deep: If True, recursively merge nested dicts.
+        *dicts: Mappings to merge, lowest priority first.
+        deep: If True, recursively merge nested mappings.
 
     Returns:
         New merged dictionary.
@@ -67,29 +64,17 @@ def dict_merge(
         >>> dict_merge(d1, d2, deep=True)
         {'a': {'x': 1, 'y': 2}}
     """
-    result: dict[K, V] = {}
-
+    result: dict[Any, Any] = {}
     for d in dicts:
-        if deep:
-            for key, value in d.items():
-                if (
-                    key in result
-                    and isinstance(result[key], dict)
-                    and isinstance(value, dict)
-                ):
-                    result[key] = cast(
-                        V,
-                        dict_merge(
-                            cast(dict[K, V], result[key]),
-                            cast(dict[K, V], value),
-                            deep=True,
-                        ),
-                    )
-                else:
-                    result[key] = value
-        else:
+        if not deep:
             result.update(d)
-
+            continue
+        for key, value in d.items():
+            existing = result.get(key)
+            if isinstance(existing, Mapping) and isinstance(value, Mapping):
+                result[key] = dict_merge(existing, value, deep=True)
+            else:
+                result[key] = value
     return result
 
 

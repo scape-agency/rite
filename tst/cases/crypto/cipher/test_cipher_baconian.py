@@ -40,3 +40,8 @@ def test_decode_baconian_cipher() -> None:
     result = decode_baconian_cipher(encoded)
     assert result == "abc"
     assert isinstance(result, str)
+
+
+def test_baconian_non_ascii_letters_ignored() -> None:
+    """Letters outside a-z are skipped instead of raising KeyError."""
+    assert encode_baconian_cipher("aé Ж b") == encode_baconian_cipher("ab")

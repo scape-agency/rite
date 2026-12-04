@@ -27,6 +27,7 @@ from __future__ import annotations
 # Import | Standard Library
 from collections.abc import Callable
 from functools import wraps
+import threading
 from typing import Any, TypeVar
 
 # =============================================================================
@@ -47,7 +48,10 @@ def profiling_count_calls(
     Decorator to count function calls.
 
     Args:
-        print_every: Print count every N calls (None = don't print).
+        print_every: Print count every N calls (None or 0 = don't print).
+
+    Raises:
+        ValueError: If ``print_every`` is negative.
 
     Returns:
         Decorated function with call counter.
@@ -63,24 +67,22 @@ def profiling_count_calls(
         ... def api_request():
         ...     pass
     """
+    if print_every is not None and print_every < 0:
+        raise ValueError(f"print_every must be >= 0, got {print_every}")
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        lock = threading.Lock()
+
         @wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> T:
-            wrapper.call_count += 1  # type: ignore
-
-            if (
-                print_every
-                and wrapper.call_count % print_every == 0  # type: ignore
-            ):
-                print(
-                    f"{func.__name__} called "
-                    f"{wrapper.call_count} times"  # type: ignore
-                )
-
+            with lock:
+                wrapper.call_count += 1  # type: ignore[attr-defined]
+                count: int = wrapper.call_count  # type: ignore[attr-defined]
+            if print_every and count % print_every == 0:
+                print(f"{func.__name__} called {count} times")
             return func(*args, **kwargs)
 
-        wrapper.call_count = 0  # type: ignore
+        wrapper.call_count = 0  # type: ignore[attr-defined]
         return wrapper
 
     return decorator

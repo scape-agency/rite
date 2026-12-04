@@ -3,16 +3,16 @@
 # =============================================================================
 
 """
-SHA-3-256 Hash
-==============
+SHA3-256 Hash
+=============
 
-Compute SHA-3-256 hash.
+Compute a SHA3-256 hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_sha3_256
->>> len(hash_sha3_256("hello"))
-64
+>>> hash_sha3_256("hello")[:16]
+'3338be694f50c5f3'
 
 """
 
@@ -31,31 +31,44 @@ import hashlib
 # =============================================================================
 
 
-def hash_sha3_256(data: str | bytes, encoding: str = "utf-8") -> str:
-    """
-    Compute SHA-3-256 hash of data.
+def hash_sha3_256(
+    data: str | bytes | bytearray | memoryview,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+) -> str:
+    r"""
+    Compute a SHA3-256 hash.
 
     Args:
-        data: String or bytes to hash.
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal SHA-3-256 hash string (64 characters).
+        Lower-case hexadecimal digest (64 characters).
 
-    Examples:
-        >>> len(hash_sha3_256("hello"))
-        64
-        >>> hash_sha3_256("test")[:16]
-        '36f028580bb02cc8'
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
+
+    Example:
+        >>> hash_sha3_256("hello")[:16]
+        '3338be694f50c5f3'
+        >>> hash_sha3_256(b"hello") == hash_sha3_256("hello")
+        True
+        >>> hash_sha3_256("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.sha3_256(data).hexdigest()
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["hash_sha3_256"]
+__all__: list[str] = [
+    "hash_sha3_256",
+]

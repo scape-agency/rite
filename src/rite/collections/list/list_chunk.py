@@ -30,6 +30,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Sequence
 from typing import TypeVar
 
 # =============================================================================
@@ -44,14 +45,15 @@ T = TypeVar("T")
 
 
 def list_chunk(
-    items: list[T],
+    items: Sequence[T],
     size: int,
 ) -> list[list[T]]:
     """
     Split a list into chunks of specified size.
 
     Args:
-        items: List to split into chunks.
+        items: Sequence (list, tuple, str) to split into chunks; each
+            chunk is a list.
         size: Size of each chunk. Must be positive.
 
     Returns:
@@ -70,11 +72,10 @@ def list_chunk(
         >>> list_chunk([1, 2, 3], size=5)
         [[1, 2, 3]]
     """
-
     if size <= 0:
         raise ValueError("Chunk size must be positive")
 
-    return [items[i : i + size] for i in range(0, len(items), size)]
+    return [list(items[i : i + size]) for i in range(0, len(items), size)]
 
 
 # =============================================================================

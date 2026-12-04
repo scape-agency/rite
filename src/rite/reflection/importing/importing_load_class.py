@@ -25,7 +25,10 @@ True
 from __future__ import annotations
 
 # Import | Standard Library
-from importlib import import_module
+import inspect
+
+# Import | Local Modules
+from ._importing_resolve import _importing_resolve
 
 # =============================================================================
 # Exceptions
@@ -33,7 +36,7 @@ from importlib import import_module
 
 
 class ClassImportError(ImportError):
-    """Raised when class cannot be dynamically imported."""
+    """Raised when a class cannot be dynamically imported."""
 
 
 # =============================================================================
@@ -43,48 +46,38 @@ class ClassImportError(ImportError):
 
 def importing_load_class(path: str) -> type:
     """
-    Dynamically load class from module path.
+    Dynamically load a class from a dotted module path.
 
     Args:
         path: Fully qualified path (e.g., "module.Class").
 
     Returns:
-        Loaded class object.
+        The class object.
 
     Raises:
-        ClassImportError: If module or class cannot be imported.
+        ClassImportError: If the path is malformed, the module or the
+            attribute cannot be imported, or the attribute is not a class.
+        TypeError: If ``path`` is not a string.
 
     Examples:
         >>> importing_load_class("collections.OrderedDict")
         <class 'collections.OrderedDict'>
         >>> importing_load_class("pathlib.Path")
         <class 'pathlib.Path'>
+        >>> importing_load_class("json.dumps")
+        Traceback (most recent call last):
+        ...
+        rite.reflection.importing.importing_load_class.ClassImportError: \
+'json.dumps' is not a class.
 
     Notes:
-        Path format: "module.submodule.ClassName".
+        Path format: "module.submodule.ClassName". ClassImportError is an
+        ImportError, so ``except ImportError`` catches it.
     """
-    try:
-        module_path, class_name = path.rsplit(".", 1)
-    except ValueError as exc:
-        raise ClassImportError(
-            f"Invalid path format: '{path}'. " f"Expected 'module.ClassName'."
-        ) from exc
-
-    try:
-        module = import_module(module_path)
-    except ModuleNotFoundError as exc:
-        raise ClassImportError(
-            f"Module '{module_path}' not found: {exc}"
-        ) from exc
-
-    try:
-        cls = getattr(module, class_name)
-    except AttributeError as exc:
-        raise ClassImportError(
-            f"Module '{module_path}' has no class '{class_name}'."
-        ) from exc
-
-    result: type = cls
+    obj = _importing_resolve(path, ClassImportError, "class")
+    if not inspect.isclass(obj):
+        raise ClassImportError(f"{path!r} is not a class.")
+    result: type = obj
     return result
 
 

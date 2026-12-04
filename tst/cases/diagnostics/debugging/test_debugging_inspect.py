@@ -77,3 +77,20 @@ def test_debugging_inspect_unavailable_attribute() -> None:
     result = debugging_inspect(obj)
     assert "bad_prop" in result["attributes"]
     assert result["attributes"]["bad_prop"] == "<unavailable>"
+
+
+def test_debugging_inspect_property_raising_any_error() -> None:
+    """A property raising any exception is shown as unavailable."""
+
+    class Odd:
+        @property
+        def broken(self) -> int:
+            raise RuntimeError("no")
+
+        @property
+        def lookup(self) -> int:
+            raise KeyError("k")
+
+    info = debugging_inspect(Odd())
+    assert info["attributes"]["broken"] == "<unavailable>"
+    assert info["attributes"]["lookup"] == "<unavailable>"

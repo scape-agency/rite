@@ -177,3 +177,134 @@ class TestTTLCache:
         assert "TTLCache" in repr_str
         assert "default_ttl=5.0" in repr_str
         assert "size=1" in repr_str
+
+
+# =============================================================================
+# Fake clock tests
+# =============================================================================
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
+    """Replace the module's monotonic clock with a settable one."""
+    # Import | Standard Library
+    import importlib
+
+    module = importlib.import_module("src.rite.collections.cache.ttl_cache")
+    now = {"t": 1000.0}
+
+    class FakeTime:
+        @staticmethod
+        def monotonic() -> float:
+            return now["t"]
+
+    monkeypatch.setattr(module, "time", FakeTime)
+    return now
+
+
+class TestTTLCacheClock:
+    """TTLCache behaviour under a controlled monotonic clock."""
+
+    def test_reput_at_max_size_does_not_evict_other_key(self, clock):
+        """Overwriting a stored key never evicts another key."""
+        cache = TTLCache(default_ttl=10.0, max_size=2)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("a", 3)
+        assert cache.get("a") == 3
+        assert cache.get("b") == 2
+        assert len(cache) == 2
+
+    def test_eviction_drops_least_recently_written(self, clock):
+        """When full, the least recently written live key goes."""
+        cache = TTLCache(default_ttl=10.0, max_size=2)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("a", 3)  # "b" is now the oldest write
+        cache.put("c", 4)
+        assert "b" not in cache
+        assert cache.get("a") == 3
+        assert cache.get("c") == 4
+
+    def test_expired_entries_freed_before_eviction(self, clock):
+        """An expired entry makes room instead of a live one."""
+        cache = TTLCache(default_ttl=10.0, max_size=2)
+        cache.put("short", 1, ttl=1.0)
+        cache.put("long", 2)
+        clock["t"] += 1.0  # "short" expires exactly now
+        cache.put("new", 3)
+        assert cache.get("long") == 2
+        assert cache.get("new") == 3
+        assert cache.get("short") is None
+
+    def test_stored_none_is_a_hit(self, clock):
+        """A stored None counts as present; default tells it apart."""
+        cache = TTLCache()
+        cache.put("k", None)
+        assert "k" in cache
+        assert cache.get("k", "missing") is None
+        assert cache.get("other", "missing") == "missing"
+
+    def test_expiry_and_ttl(self, clock):
+        """get_ttl counts down; entries vanish at expiry."""
+        cache = TTLCache(default_ttl=5.0)
+        cache.put("k", "v")
+        assert cache.get_ttl("k") == 5.0
+        clock["t"] += 2.0
+        assert cache.get_ttl("k") == 3.0
+        clock["t"] += 3.0
+        assert cache.get_ttl("k") is None
+        assert "k" not in cache
+        assert len(cache) == 0
+
+    def test_len_excludes_expired(self, clock):
+        """len counts only live entries."""
+        cache = TTLCache(default_ttl=5.0)
+        cache.put("a", 1, ttl=1.0)
+        cache.put("b", 2)
+        clock["t"] += 1.5
+        assert len(cache) == 1
+
+    def test_delete_expired_returns_false(self, clock):
+        """Deleting an expired key reports False."""
+        cache = TTLCache(default_ttl=1.0)
+        cache.put("k", 1)
+        clock["t"] += 2.0
+        assert cache.delete("k") is False
+
+    def test_non_positive_ttl_removes_key(self, clock):
+        """A ttl of zero or less stores nothing and drops the key."""
+        cache = TTLCache(default_ttl=5.0)
+        cache.put("k", 1)
+        cache.put("k", 2, ttl=0)
+        assert "k" not in cache
+        cache.put("j", 1, ttl=float("nan"))
+        assert "j" not in cache
+
+    def test_invalid_arguments(self):
+        """NaN TTL and max_size below 1 are rejected."""
+        with pytest.raises(ValueError):
+            TTLCache(default_ttl=float("nan"))
+        with pytest.raises(ValueError):
+            TTLCache(max_size=0)
+
+    def test_thread_safety(self):
+        """Concurrent writers keep the size bound."""
+        # Import | Standard Library
+        import threading
+
+        cache = TTLCache(default_ttl=60.0, max_size=50)
+
+        def writer(base: int) -> None:
+            for i in range(200):
+                cache.put((base, i), i)
+                cache.get((base, i - 1))
+
+        threads = [
+            threading.Thread(target=writer, args=(n,)) for n in range(8)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        assert len(cache) == 50

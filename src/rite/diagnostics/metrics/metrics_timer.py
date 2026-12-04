@@ -27,6 +27,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+import threading
 import time
 
 # =============================================================================
@@ -63,7 +64,10 @@ class metrics_timer:
         self.name = name
         self._count: int = 0
         self._total: float = 0.0
-        self._start: float = 0.0
+        self._lock = threading.Lock()
+        # Start times per thread, as a stack, so nested and concurrent
+        # ``with timer:`` blocks each record their own duration.
+        self._local = threading.local()
 
     @property
     def count(self) -> int:
@@ -84,19 +88,24 @@ class metrics_timer:
 
     def __enter__(self) -> metrics_timer:
         """Start timing."""
-        self._start = time.perf_counter()
+        starts = getattr(self._local, "starts", None)
+        if starts is None:
+            starts = self._local.starts = []
+        starts.append(time.perf_counter())
         return self
 
     def __exit__(self, *args: object) -> None:
         """Stop timing and record."""
-        elapsed = time.perf_counter() - self._start
-        self._total += elapsed
-        self._count += 1
+        elapsed = time.perf_counter() - self._local.starts.pop()
+        with self._lock:
+            self._total += elapsed
+            self._count += 1
 
     def reset(self) -> None:
         """Reset timer statistics."""
-        self._count = 0
-        self._total = 0.0
+        with self._lock:
+            self._count = 0
+            self._total = 0.0
 
     def __repr__(self) -> str:
         """Return string representation."""

@@ -94,3 +94,18 @@ class TestInspectionGetMethods:
         names = [name for name, _ in result]
         # Child instance should have both parent and child methods
         assert "parent_method" in names or "child_method" in names
+
+
+def test_builtin_and_class_methods_found() -> None:
+    """str.upper, list.append and plain class functions are methods."""
+
+    class Plain:
+        def run(self) -> None:
+            """Do nothing."""
+
+    assert "upper" in dict(inspection_get_methods(str))
+    assert "append" in dict(inspection_get_methods([]))
+    assert "run" in dict(inspection_get_methods(Plain))
+    assert "value" not in dict(
+        inspection_get_methods(type("T", (), {"value": 1}))
+    )

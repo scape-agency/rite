@@ -27,8 +27,7 @@ from __future__ import annotations
 # Import | Standard Library
 from collections.abc import Callable
 from functools import wraps
-import gc
-import sys
+import tracemalloc
 from typing import Any, TypeVar
 
 # =============================================================================
@@ -46,55 +45,68 @@ def profiling_memory(
     print_result: bool = True,
 ) -> Callable[[Callable[..., T]], Callable[..., T]]:
     """
-    Decorator to measure memory usage of function.
+    Decorator to measure the Python memory a function allocates.
+
+    Uses :mod:`tracemalloc`: ``delta`` is the traced memory still held
+    after the call (what the function kept, e.g. its return value) and
+    ``peak`` the highest traced memory above the starting point during
+    the call. Both are in bytes and stored on the wrapper as
+    ``wrapper.last_memory = {"delta": int, "peak": int}`` after every
+    call, also when the function raises.
+
+    Tracing starts for the call and stops afterwards unless it was
+    already running; while it was running, the peak is reset at the
+    start of each call, which affects an outer measurement.
 
     Args:
-        print_result: If True, print memory usage.
+        print_result: If True, print the delta and peak in MB.
 
     Returns:
         Decorated function that measures memory.
 
     Examples:
-        >>> @profiling_memory()
-        ... def create_large_list():
-        ...     return [0] * 1000000
         >>> @profiling_memory(print_result=False)
-        ... def process_data():
-        ...     pass
+        ... def create_list():
+        ...     return [0] * 100_000
+        >>> _ = create_list()
+        >>> create_list.last_memory["delta"] > 700_000
+        True
 
     Notes:
-        Uses sys.getsizeof for basic measurement.
-        For detailed profiling, use memory_profiler package.
+        Only allocations made through Python's allocator are traced;
+        for the whole process see ``rite.system.process.process_rss_mb``.
     """
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> T:
-            gc.collect()
-            before = _get_memory_usage()
+            started_here = not tracemalloc.is_tracing()
+            if started_here:
+                tracemalloc.start()
+            tracemalloc.reset_peak()
+            before, _ = tracemalloc.get_traced_memory()
+            try:
+                return func(*args, **kwargs)
+            finally:
+                after, peak = tracemalloc.get_traced_memory()
+                if started_here:
+                    tracemalloc.stop()
+                memory = {
+                    "delta": after - before,
+                    "peak": max(0, peak - before),
+                }
+                wrapper.last_memory = memory  # type: ignore[attr-defined]
+                if print_result:
+                    print(
+                        f"{func.__name__}: "
+                        f"{memory['delta'] / 1024 / 1024:.2f} MB memory delta, "
+                        f"{memory['peak'] / 1024 / 1024:.2f} MB peak"
+                    )
 
-            result = func(*args, **kwargs)
-
-            gc.collect()
-            after = _get_memory_usage()
-            delta = after - before
-
-            if print_result:
-                print(
-                    f"{func.__name__}: "
-                    f"{delta / 1024 / 1024:.2f} MB memory delta"
-                )
-
-            return result
-
+        wrapper.last_memory = {"delta": 0, "peak": 0}  # type: ignore[attr-defined]
         return wrapper
 
     return decorator
-
-
-def _get_memory_usage() -> int:
-    """Get approximate memory usage."""
-    return sum(sys.getsizeof(obj) for obj in gc.get_objects())
 
 
 # =============================================================================

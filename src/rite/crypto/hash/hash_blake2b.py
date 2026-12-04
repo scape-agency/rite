@@ -6,13 +6,13 @@
 BLAKE2b Hash
 ============
 
-Compute BLAKE2b hash (fast, secure alternative to SHA).
+Compute a BLAKE2b hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_blake2b
->>> len(hash_blake2b("hello"))
-128
+>>> hash_blake2b("hello")[:16]
+'e4cfa39a3d37be31'
 
 """
 
@@ -32,41 +32,45 @@ import hashlib
 
 
 def hash_blake2b(
-    data: str | bytes,
+    data: str | bytes | bytearray | memoryview,
     digest_size: int = 64,
     encoding: str = "utf-8",
+    errors: str = "strict",
 ) -> str:
-    """
-    Compute BLAKE2b hash of data.
+    r"""
+    Compute a BLAKE2b hash.
 
     Args:
-        data: String or bytes to hash.
-        digest_size: Hash size in bytes (1-64).
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        digest_size: Digest size in bytes (1-64).
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal BLAKE2b hash string.
+        Lower-case hexadecimal digest (128 characters by default; twice ``digest_size``).
 
-    Examples:
-        >>> len(hash_blake2b("hello"))
-        128
-        >>> len(hash_blake2b("hello", digest_size=32))
-        64
-        >>> hash_blake2b("test")[:16]
-        '928b20366943e2ae'
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
 
-    Notes:
-        BLAKE2b is faster than MD5, SHA-1, SHA-2, and SHA-3
-        while being at least as secure as SHA-3.
+    Example:
+        >>> hash_blake2b("hello")[:16]
+        'e4cfa39a3d37be31'
+        >>> hash_blake2b(b"hello") == hash_blake2b("hello")
+        True
+        >>> hash_blake2b("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.blake2b(data, digest_size=digest_size).hexdigest()
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["hash_blake2b"]
+__all__: list[str] = [
+    "hash_blake2b",
+]

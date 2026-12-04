@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-Path Is File
-============
+Set Intersection
+================
 
-Check if path is a file.
-
-Examples
---------
->>> from rite.system.path import path_is_file
->>> path_is_file("/etc/hosts")
-True
+Intersection of several sets.
 
 """
 
@@ -24,37 +18,47 @@ True
 from __future__ import annotations
 
 # Import | Standard Library
-from pathlib import Path
+from collections.abc import Set as AbstractSet
+from typing import TypeVar
+
+# =============================================================================
+# Type Variables
+# =============================================================================
+
+T = TypeVar("T")
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def path_is_file(path: str | Path) -> bool:
+def set_intersection(*sets: AbstractSet[T]) -> set[T]:
     """
-    Check if path is a file.
+    Return intersection of multiple sets.
 
     Args:
-        path: Path to check.
+        *sets: Variable number of sets to intersect.
 
     Returns:
-        True if file, False otherwise.
+        New set containing only common elements.
 
     Examples:
-        >>> path_is_file("/etc/hosts")
-        True
-        >>> path_is_file("/tmp")
-        False
-
-    Notes:
-        Returns False if path doesn't exist.
+        >>> set_intersection({1, 2, 3}, {2, 3, 4}, {2, 3, 5})
+        {2, 3}
+        >>> set_intersection({1, 2}, {3, 4})
+        set()
     """
-    return Path(path).is_file()
+    if not sets:
+        return set()
+
+    result = set(sets[0])
+    for s in sets[1:]:
+        result &= s
+    return result
 
 
 # =============================================================================
 # Exports
 # =============================================================================
 
-__all__: list[str] = ["path_is_file"]
+__all__: list[str] = ["set_intersection"]

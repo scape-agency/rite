@@ -18,7 +18,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -73,7 +72,7 @@ def encode_baconian_cipher(
     """
     Encode plaintext using the Baconian cipher.
 
-    Non-alphabetic characters are ignored. All letters are converted
+    Characters other than ASCII letters are ignored. All letters are converted
     to lowercase.
 
     Args:
@@ -83,7 +82,9 @@ def encode_baconian_cipher(
         A string of 'a' and 'b' representing the encoded text.
     """
     return "".join(
-        _BACON_DICT[char.lower()] for char in text if char.isalpha()
+        _BACON_DICT[char.lower()]
+        for char in text
+        if char.isascii() and char.isalpha()
     )
 
 

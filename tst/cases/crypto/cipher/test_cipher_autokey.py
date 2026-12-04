@@ -13,6 +13,9 @@ Tests for rite.crypto.cipher.cipher_autokey.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.crypto.cipher.cipher_autokey import (
     decode_autokey_cipher,
@@ -60,3 +63,42 @@ def test_autokey_cipher_lowercase() -> None:
     assert isinstance(result, str)
     decoded = decode_autokey_cipher(result, "key")
     assert decoded == "hello"
+
+
+def test_autokey_known_vector() -> None:
+    """Classic example: ATTACKATDAWN with key QUEENLY."""
+    assert encode_autokey_cipher("attack at dawn", "queenly") == (
+        "qnxepv yt wtwp"
+    )
+    assert decode_autokey_cipher("qnxepv yt wtwp", "queenly") == (
+        "attack at dawn"
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [
+        ("a,b,c", "k"),
+        ("Hello, World! 123", "k-e y"),
+        ("Café ß Ж done", "Key"),
+        ("", "key"),
+        ("!!!", "key"),
+    ],
+)
+def test_autokey_round_trip_with_punctuation(text: str, key: str) -> None:
+    """Punctuation, digits and non-ASCII text survive a round trip."""
+    assert decode_autokey_cipher(encode_autokey_cipher(text, key), key) == text
+
+
+def test_autokey_non_ascii_kept() -> None:
+    """Non-ASCII letters are kept as they are."""
+    assert encode_autokey_cipher("éa", "b")[0] == "é"
+
+
+@pytest.mark.parametrize("key", ["", "123", "é-!"])
+def test_autokey_key_without_letters(key: str) -> None:
+    """A key with no ASCII letter raises ValueError."""
+    with pytest.raises(ValueError):
+        encode_autokey_cipher("text", key)
+    with pytest.raises(ValueError):
+        decode_autokey_cipher("text", key)

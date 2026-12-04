@@ -148,3 +148,26 @@ class TestObservable:
 
         observable.clear_observers()
         assert observable.get_observer_count() == 0
+
+
+class TestObservableDetachDuringNotify:
+    """Observers that detach inside update do not skip others."""
+
+    def test_detach_in_update(self) -> None:
+        """Every observer attached at notify time is called once."""
+        seen: list[str] = []
+        subject = Observable()
+
+        class Once(Observer):
+            def __init__(self, name: str) -> None:
+                self.name = name
+
+            def update(self, observable, *args, **kwargs) -> None:
+                seen.append(self.name)
+                observable.detach(self)
+
+        for name in ("a", "b", "c"):
+            subject.attach(Once(name))
+        subject.notify()
+        assert seen == ["a", "b", "c"]
+        assert subject.get_observer_count() == 0

@@ -67,19 +67,30 @@ def currying_curry(
         >>> partial(4)
         24
 
+        >>> curried(2, 3, 4)
+        24
+
     Notes:
-        Automatically detects function arity from signature.
+        The function runs as soon as the collected positional and keyword
+        arguments bind to its signature (``inspect.Signature.bind``), so
+        parameters with defaults are optional and may still be passed.
+        Arguments that can never bind (too many, unknown keyword) raise
+        ``TypeError`` at once instead of being dropped.
     """
     sig = inspect.signature(func)
-    arity = len(sig.parameters)
 
     @wraps(func)
-    def curried(*args: Any) -> T | Callable[..., Any]:
-        if len(args) >= arity:
-            return func(*args[:arity])
+    def curried(*args: Any, **kwargs: Any) -> T | Callable[..., Any]:
+        try:
+            sig.bind(*args, **kwargs)
+        except TypeError:
+            # Raises TypeError itself when the arguments can never bind.
+            sig.bind_partial(*args, **kwargs)
+        else:
+            return func(*args, **kwargs)
 
-        def partial(*more_args: Any) -> T | Callable[..., Any]:
-            return curried(*(args + more_args))
+        def partial(*more_args: Any, **more_kwargs: Any) -> Any:
+            return curried(*(args + more_args), **{**kwargs, **more_kwargs})
 
         return partial
 

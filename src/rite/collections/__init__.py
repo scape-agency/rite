@@ -33,16 +33,12 @@ Examples
 >>> cache = LRUCache(100)
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
 
 # Import | Future
 from __future__ import annotations
-
-# Import | Standard Library
-from typing import List
 
 # Import | Local Modules
 # Import | Local | Buffer
@@ -56,13 +52,22 @@ from .dict import (
     dict_deep_get,
     dict_deep_set,
     dict_filter,
+    dict_flatten,
     dict_invert,
     dict_merge,
+    dict_omit,
+    dict_pick,
+    dict_remove_none,
+    dict_rename_keys,
+    dict_unflatten,
 )
 
 # Import | Local | List Operations
 from .list import (
     list_chunk,
+    list_chunk_iter,
+    list_compact,
+    list_first,
     list_flatten,
     list_group_by,
     list_interleave,
@@ -91,46 +96,47 @@ from .tree import BinaryTreeNode, NestedSetStructure, TreeNode, Trie
 # Exports
 # =============================================================================
 
-__all__: List[str] = [
-    # List Operations
+__all__: list[str] = [
+    "BinaryTreeNode",
+    "BoundedBuffer",
+    "CircularBuffer",
+    "CircularQueue",
+    "DequeWrapper",
+    "dict_deep_get",
+    "dict_deep_set",
+    "dict_filter",
+    "dict_flatten",
+    "dict_invert",
+    "dict_merge",
+    "dict_omit",
+    "dict_pick",
+    "dict_remove_none",
+    "dict_rename_keys",
+    "dict_unflatten",
+    "LFUCache",
     "list_chunk",
+    "list_chunk_iter",
+    "list_compact",
+    "list_first",
     "list_flatten",
     "list_group_by",
     "list_interleave",
     "list_partition",
     "list_unique",
-    # Dict Operations
-    "dict_deep_get",
-    "dict_deep_set",
-    "dict_filter",
-    "dict_invert",
-    "dict_merge",
-    # Set Operations
+    "LRUCache",
+    "NestedSetStructure",
+    "ObjectPool",
+    "Observable",
+    "Observer",
+    "PriorityQueue",
+    "RingBuffer",
     "set_difference",
     "set_intersection",
     "set_symmetric_difference",
     "set_union",
-    # Buffer
-    "BoundedBuffer",
-    "CircularBuffer",
-    "RingBuffer",
-    "SlidingWindow",
-    # Cache
-    "LFUCache",
-    "LRUCache",
-    "TTLCache",
-    # Pattern
-    "ObjectPool",
-    "Observable",
-    "Observer",
     "SingletonMeta",
-    # Queue
-    "CircularQueue",
-    "DequeWrapper",
-    "PriorityQueue",
-    # Tree
-    "BinaryTreeNode",
-    "NestedSetStructure",
+    "SlidingWindow",
     "TreeNode",
     "Trie",
+    "TTLCache",
 ]

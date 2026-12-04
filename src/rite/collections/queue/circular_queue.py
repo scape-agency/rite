@@ -10,7 +10,6 @@ A circular queue with fixed capacity.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -40,7 +39,6 @@ class CircularQueue:
         Initialize a circular queue.
 
         Args:
-        ----
             capacity: Maximum capacity of the queue.
 
         """
@@ -58,7 +56,6 @@ class CircularQueue:
         Add an item to the rear of the queue.
 
         Args:
-        ----
             item: Item to add.
 
         """

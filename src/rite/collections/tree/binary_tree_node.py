@@ -10,7 +10,6 @@ Binary tree node with left and right children.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -54,7 +53,6 @@ class BinaryTreeNode:
         Initialize a binary tree node.
 
         Args:
-        ----
             value: The value to store.
             left: Left child node.
             right: Right child node.

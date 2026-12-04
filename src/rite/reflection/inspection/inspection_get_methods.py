@@ -52,10 +52,12 @@ def inspection_get_methods(obj: Any) -> list[tuple[str, Any]]:
         True
 
     Notes:
-        Uses inspect.getmembers with ismethod filter.
-        Includes both instance and class methods.
+        Uses inspect.getmembers with the isroutine filter, so plain
+        functions on a class, built-in method descriptors (``str.upper``)
+        and bound methods of an instance are all included. On a module
+        this returns its functions.
     """
-    return inspect.getmembers(obj, inspect.ismethod)
+    return inspect.getmembers(obj, inspect.isroutine)
 
 
 # =============================================================================

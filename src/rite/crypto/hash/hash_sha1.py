@@ -6,7 +6,7 @@
 SHA-1 Hash
 ==========
 
-Compute SHA-1 hash (for non-cryptographic purposes).
+Compute a SHA-1 hash (checksums only, not security).
 
 Examples
 --------
@@ -31,35 +31,49 @@ import hashlib
 # =============================================================================
 
 
-def hash_sha1(data: str | bytes, encoding: str = "utf-8") -> str:
-    """
-    Compute SHA-1 hash of data.
+def hash_sha1(
+    data: str | bytes | bytearray | memoryview,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+) -> str:
+    r"""
+    Compute a SHA-1 hash (checksums only, not security).
 
     Args:
-        data: String or bytes to hash.
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal SHA-1 hash string.
+        Lower-case hexadecimal digest (40 characters).
 
-    Examples:
-        >>> hash_sha1("hello")
-        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d'
-        >>> hash_sha1(b"hello")
-        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d'
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
 
     Warning:
-        SHA-1 is deprecated for cryptographic use. Use SHA-256
-        or SHA-512 for security purposes.
+        SHA-1 is broken for security use. The hash is created with
+        ``usedforsecurity=False`` so it also works on FIPS builds;
+        use it only for checksums, slugs and cache keys.
+
+    Example:
+        >>> hash_sha1("hello")
+        'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d'
+        >>> hash_sha1(b"hello") == hash_sha1("hello")
+        True
+        >>> hash_sha1("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
-    return hashlib.sha1(data).hexdigest()
+    return hashlib.sha1(data, usedforsecurity=False).hexdigest()
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["hash_sha1"]
+__all__: list[str] = [
+    "hash_sha1",
+]

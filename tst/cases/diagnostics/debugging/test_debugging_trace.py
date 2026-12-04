@@ -102,3 +102,18 @@ def test_debugging_trace() -> None:
     assert result == "hidden"
     assert "→ silent()" in output
     assert "← silent" in output
+
+
+def test_debugging_trace_reports_exception(capsys) -> None:  # type: ignore[no-untyped-def]
+    """A raising function prints the exception and re-raises it."""
+    # Import | Libraries
+    import pytest
+
+    @debugging_trace()
+    def boom() -> None:
+        raise ValueError("bad")
+
+    with pytest.raises(ValueError):
+        boom()
+    out = capsys.readouterr().out
+    assert "← boom raised ValueError: bad" in out

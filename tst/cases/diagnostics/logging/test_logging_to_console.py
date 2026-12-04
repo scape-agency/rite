@@ -177,3 +177,20 @@ def test_logging_to_console_existing_handlers_skip() -> None:
     assert handler_count_2 == 1
     # Both calls return same logger
     assert logger1 is logger2
+
+
+def test_color_formatter_does_not_mutate_record() -> None:
+    """Colouring leaves the shared record untouched for other handlers."""
+    # Import | Standard Library
+    import logging
+
+    # Import | Local Modules
+    from rite.diagnostics.logging.logging_to_console import _ColorFormatter
+
+    formatter = _ColorFormatter("%(levelname)s %(message)s")
+    record = logging.LogRecord("t", logging.WARNING, "t.py", 1, "m", (), None)
+    line = formatter.format(record)
+    assert "\033[33mWARNING\033[0m" in line
+    assert record.levelname == "WARNING"
+    custom = logging.LogRecord("t", 25, "t.py", 1, "m", (), None)
+    assert formatter.format(custom) == "Level 25 m"

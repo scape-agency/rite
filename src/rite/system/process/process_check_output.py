@@ -51,12 +51,18 @@ def process_check_output(cmd: list[str], cwd: Path | str | None = None) -> str:
 
     Notes:
         Raises exception on non-zero exit.
-        Uses check_output for subprocess execution.
+        Uses check_output for subprocess execution. Output is decoded as
+        UTF-8 with undecodable bytes replaced; stderr is captured on the
+        raised CalledProcessError.
     """
     work_dir = str(cwd) if cwd else None
 
     result: str = subprocess.check_output(
-        cmd, cwd=work_dir, text=True, stderr=subprocess.PIPE
+        cmd,
+        cwd=work_dir,
+        encoding="utf-8",
+        errors="replace",
+        stderr=subprocess.PIPE,
     ).strip()
 
     return result

@@ -29,6 +29,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Iterable
 from typing import Any
 
 # =============================================================================
@@ -37,37 +38,46 @@ from typing import Any
 
 
 def dict_deep_set(
-    d: dict[str, Any],
-    keys: list[str],
+    d: dict[Any, Any],
+    keys: Iterable[Any] | str,
     value: Any,
+    *,
+    sep: str = ".",
 ) -> None:
     """
     Set nested dictionary value, creating intermediate dicts.
 
-    Modifies dictionary in-place.
+    Modifies dictionary in-place. An intermediate value that is not a
+    dict is replaced by a new dict.
 
     Args:
         d: Dictionary to modify.
-        keys: List of keys forming path where value should be set.
+        keys: Key path where the value should be set, or one string
+            split on ``sep``.
         value: Value to set at the key path.
+        sep: Separator for a string path (default ".").
+
+    Raises:
+        ValueError: If the key path is empty.
 
     Examples:
         >>> d = {}
         >>> dict_deep_set(d, ["user", "profile", "name"], "John")
         >>> d
         {'user': {'profile': {'name': 'John'}}}
-        >>> dict_deep_set(d, ["user", "age"], 30)
+        >>> dict_deep_set(d, "user.age", 30)
         >>> d['user']['age']
         30
     """
-    current: dict[str, Any] = d
-
-    for key in keys[:-1]:
-        if key not in current or not isinstance(current[key], dict):
+    path = keys.split(sep) if isinstance(keys, str) else list(keys)
+    if not path:
+        raise ValueError("Key path must not be empty")
+    current: dict[Any, Any] = d
+    for key in path[:-1]:
+        if not isinstance(current.get(key), dict):
             current[key] = {}
         current = current[key]
-
-    current[keys[-1]] = value
+    current[path[-1]] = value
 
 
 # =============================================================================

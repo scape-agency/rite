@@ -12,7 +12,7 @@ Examples
 --------
 >>> from rite.diagnostics.logging import logging_structured
 >>> logger = logging_structured("app")
->>> logger.info("User logged in", user_id=123, ip="192.168.1.1")
+>>> logger.info("User logged in", extra={"user_id": 123})
 
 """
 
@@ -26,7 +26,10 @@ from __future__ import annotations
 # Import | Standard Library
 import json
 import logging
-from typing import Any
+import re
+
+# Import | Local Modules
+from .logging_json_formatter import _RESERVED, _text, LoggingJSONFormatter
 
 # =============================================================================
 # Functions
@@ -39,19 +42,23 @@ def logging_structured(
     """
     Create logger with structured output.
 
+    Handlers are added only the first time a name is configured; later
+    calls set the level and return the same logger.
+
     Args:
         name: Logger name.
         level: Logging level (default INFO).
-        json_format: If True, output as JSON; else key=value format.
+        json_format: If True, output as JSON (see
+            :class:`LoggingJSONFormatter`); else ``key=value`` pairs.
 
     Returns:
         Configured logger with structured formatter.
 
     Examples:
         >>> logger = logging_structured("app")
-        >>> logger.info("Event occurred", user_id=123)
+        >>> logger.info("Event occurred", extra={"user_id": 123})
         >>> logger = logging_structured("api", json_format=False)
-        >>> logger.warning("Slow query", duration_ms=500)
+        >>> logger.warning("Slow query", extra={"duration_ms": 500})
     """
     logger = logging.getLogger(name)
     logger.setLevel(level)
@@ -61,7 +68,7 @@ def logging_structured(
 
         formatter: logging.Formatter
         if json_format:
-            formatter = _JSONFormatter()
+            formatter = LoggingJSONFormatter()
         else:
             formatter = _KeyValueFormatter()
 
@@ -75,98 +82,44 @@ def logging_structured(
 # Formatters
 # =============================================================================
 
-
-class _JSONFormatter(logging.Formatter):
-    """Format log records as JSON."""
-
-    def format(self, record: logging.LogRecord) -> str:
-        """Format log record as JSON string."""
-        log_data: dict[str, Any] = {
-            "timestamp": self.formatTime(record),
-            "level": record.levelname,
-            "logger": record.name,
-            "message": record.getMessage(),
-        }
-
-        # Add extra fields
-        for key, value in record.__dict__.items():
-            if key not in (
-                "name",
-                "msg",
-                "args",
-                "created",
-                "filename",
-                "funcName",
-                "levelname",
-                "levelno",
-                "lineno",
-                "module",
-                "msecs",
-                "message",
-                "pathname",
-                "process",
-                "processName",
-                "relativeCreated",
-                "thread",
-                "threadName",
-                "exc_info",
-                "exc_text",
-                "stack_info",
-            ):
-                log_data[key] = value
-
-        return json.dumps(log_data)
+_BARE = re.compile(r"[\w.:-]+")
 
 
-class _KeyValueFormatter(logging.Formatter):
-    """Format log records as key=value pairs."""
+class _KeyValueFormatter(LoggingJSONFormatter):
+    """Format log records as ``key="value"`` pairs (logfmt style)."""
 
     def format(self, record: logging.LogRecord) -> str:
-        """Format log record as key=value string."""
-        base = (
-            f"{self.formatTime(record)} "
-            f"level={record.levelname} "
-            f"logger={record.name} "
-            f'message="{record.getMessage()}"'
+        """Format log record as a key=value line; values are quoted."""
+        pairs = [
+            ("level", record.levelname),
+            ("logger", record.name),
+            ("message", record.getMessage()),
+        ]
+        pairs.extend(
+            (key, value)
+            for key, value in record.__dict__.items()
+            if key not in _RESERVED and not key.startswith("_")
         )
-
-        # Add extra fields
-        extras = []
-        for key, value in record.__dict__.items():
-            if key not in (
-                "name",
-                "msg",
-                "args",
-                "created",
-                "filename",
-                "funcName",
-                "levelname",
-                "levelno",
-                "lineno",
-                "module",
-                "msecs",
-                "message",
-                "pathname",
-                "process",
-                "processName",
-                "relativeCreated",
-                "thread",
-                "threadName",
-                "exc_info",
-                "exc_text",
-                "stack_info",
-                "taskName",  # Python 3.12+
-            ):
-                extras.append(f'{key}="{value}"')
-
-        if extras:
-            base += " " + " ".join(extras)
-
-        return base
+        if record.exc_info:
+            pairs.append(("exception", self.formatException(record.exc_info)))
+        if record.stack_info:
+            pairs.append(("stack", self.formatStack(record.stack_info)))
+        # json.dumps quotes and escapes, so quotes and newlines in a value
+        # cannot break the line apart. Level and logger stay bare when
+        # they are plain words, as before.
+        body = " ".join(
+            (
+                f"{key}={value}"
+                if key in ("level", "logger") and _BARE.fullmatch(str(value))
+                else f"{key}={json.dumps(_text(value))}"
+            )
+            for key, value in pairs
+        )
+        return f"{self.formatTime(record)} {body}"
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = ["logging_structured"]

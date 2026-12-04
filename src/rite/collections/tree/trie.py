@@ -10,7 +10,6 @@ A trie data structure for efficient string prefix operations.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -62,7 +61,6 @@ class Trie:
         Insert a word into the trie.
 
         Args:
-        ----
             word: The word to insert.
             value: Optional value to associate with the word.
 
@@ -86,7 +84,6 @@ class Trie:
         Search for an exact word in the trie.
 
         Args:
-        ----
             word: The word to search for.
 
         Returns:
@@ -104,7 +101,6 @@ class Trie:
         Check if any word in trie starts with given prefix.
 
         Args:
-        ----
             prefix: The prefix to check.
 
         Returns:
@@ -119,7 +115,6 @@ class Trie:
         Get the value associated with a word.
 
         Args:
-        ----
             word: The word to look up.
 
         Returns:
@@ -137,7 +132,6 @@ class Trie:
         Delete a word from the trie.
 
         Args:
-        ----
             word: The word to delete.
 
         Returns:
@@ -175,7 +169,6 @@ class Trie:
         Get all words that start with given prefix.
 
         Args:
-        ----
             prefix: The prefix to match.
 
         Returns:
@@ -213,7 +206,6 @@ class Trie:
         Find the node corresponding to a prefix.
 
         Args:
-        ----
             prefix: The prefix to find.
 
         Returns:
@@ -235,7 +227,6 @@ class Trie:
         Recursively collect all words from a node.
 
         Args:
-        ----
             node: Current node.
             prefix: Current prefix string.
             words: List to collect words into.

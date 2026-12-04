@@ -2,9 +2,7 @@
 # Test: Set Difference
 # =============================================================================
 
-"""Tests for rite.collections.set.set_difference.
-"""
-
+"""Tests for rite.collections.set.set_difference."""
 
 # =============================================================================
 # Imports
@@ -90,3 +88,14 @@ class TestSetDifferenceEdgeCases:
         """Test difference with single element sets."""
         result = set_difference({1}, {2}, {3})
         assert result == {1}
+
+
+def test_set_difference_any_set_returns_set() -> None:
+    """frozensets are accepted; the input is not changed."""
+    first = {1, 2, 3}
+    result = set_difference(frozenset(first), {2})
+    assert result == {1, 3}
+    assert type(result) is set
+    assert (
+        set_difference(first) == first and set_difference(first) is not first
+    )

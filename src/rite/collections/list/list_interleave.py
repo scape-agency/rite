@@ -27,7 +27,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-import itertools
+from collections.abc import Iterable
 from typing import Any
 
 # =============================================================================
@@ -35,9 +35,12 @@ from typing import Any
 # =============================================================================
 
 
-def list_interleave(*lists: list[Any]) -> list[Any]:
+def list_interleave(*lists: Iterable[Any]) -> list[Any]:
     """
     Interleave multiple lists by alternating elements.
+
+    Takes one item from each input in turn; once an input runs out, the
+    others continue (round robin), so no item is lost.
 
     Args:
         *lists: Variable number of lists to interleave.
@@ -55,7 +58,17 @@ def list_interleave(*lists: list[Any]) -> list[Any]:
         >>> list_interleave([])
         []
     """
-    return list(itertools.chain.from_iterable(zip(*lists)))
+    iterators = [iter(items) for items in lists]
+    result: list[Any] = []
+    while iterators:
+        alive = []
+        for iterator in iterators:
+            for item in iterator:
+                result.append(item)
+                alive.append(iterator)
+                break
+        iterators = alive
+    return result
 
 
 # =============================================================================

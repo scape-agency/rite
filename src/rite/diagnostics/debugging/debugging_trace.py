@@ -78,7 +78,11 @@ def debugging_trace(
             else:
                 print(f"→ {func_name}()")
 
-            result = func(*args, **kwargs)
+            try:
+                result = func(*args, **kwargs)
+            except BaseException as exc:
+                print(f"← {func_name} raised {type(exc).__name__}: {exc}")
+                raise
 
             if show_return:
                 print(f"← {func_name} = {result!r}")

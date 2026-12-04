@@ -43,7 +43,6 @@ Example:
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -52,7 +51,8 @@ Example:
 from __future__ import annotations
 
 # Import | Standard Library
-from typing import Any
+import threading
+from typing import Any, ClassVar
 
 # =============================================================================
 # Classes
@@ -85,7 +85,8 @@ class SingletonMeta(type):
                 self.value = value
     """
 
-    _instances: dict[type, Any] = {}
+    _instances: ClassVar[dict[type, Any]] = {}
+    _lock: ClassVar[threading.RLock] = threading.RLock()
 
     def __call__(cls, *args, **kwargs) -> Any:
         """
@@ -103,19 +104,21 @@ class SingletonMeta(type):
             The single instance of the class.
 
         """
-        if cls not in cls._instances:
-            instance = super().__call__(*args, **kwargs)
-            cls._instances[cls] = instance
-        else:
-            instance = cls._instances[cls]
-            # Update attributes of the existing instance
-            instance.__init__(*args, **kwargs)
+        with SingletonMeta._lock:
+            if cls not in cls._instances:
+                instance = super().__call__(*args, **kwargs)
+                cls._instances[cls] = instance
+            else:
+                instance = cls._instances[cls]
+                # Update attributes of the existing instance
+                instance.__init__(*args, **kwargs)
         return instance
 
     @classmethod
     def reset_instance(cls, target_cls: type) -> None:
         """Remove a cached instance for the given class if present."""
-        cls._instances.pop(target_cls, None)
+        with SingletonMeta._lock:
+            cls._instances.pop(target_cls, None)
 
 
 # =============================================================================
@@ -130,23 +133,3 @@ __all__: list[str] = [
 # =============================================================================
 # Example Usage
 # =============================================================================
-
-if __name__ == "__main__":
-
-    # Example Singleton class
-    class Configuration(metaclass=SingletonMeta):
-        """
-        A Singleton class for storing configuration values.
-        """
-
-        def __init__(self, value: str) -> None:
-            self.value = value
-
-    # Test Singleton behavior
-    config1 = Configuration("value1")
-    config2 = Configuration("value2")
-
-    # Validate that both instances are the same
-    assert config1 is config2  # True
-    print(f"Config1 Value: {config1.value}")  # Outputs: value2
-    print(f"Config2 Value: {config2.value}")  # Outputs: value2

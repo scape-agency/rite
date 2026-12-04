@@ -107,3 +107,12 @@ def test_encode_even_length_no_padding() -> None:
     result = encode_four_square_cipher("HELO", "KEY1", "KEY2")
     assert isinstance(result, str)
     assert len(result) == 4  # 4 characters -> 2 pairs -> 4 output chars
+
+
+def test_four_square_non_ascii_letters_dropped() -> None:
+    """Letters outside A-Z are dropped instead of failing the lookup."""
+    assert encode_four_square_cipher("héllo", "k1", "k2") == (
+        encode_four_square_cipher("hllo", "k1", "k2")
+    )
+    encoded = encode_four_square_cipher("help", "k1", "k2")
+    assert decode_four_square_cipher(encoded + "é", "k1", "k2") == "HELP"

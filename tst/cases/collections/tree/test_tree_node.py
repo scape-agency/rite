@@ -7,6 +7,9 @@
 
 """Tests for TreeNode."""
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from src.rite.collections.tree import TreeNode
 
@@ -211,3 +214,50 @@ class TestTreeNode:
         assert "TreeNode" in repr_str
         assert "value=42" in repr_str
         assert "children=1" in repr_str
+
+
+class TestTreeNodeIntegrity:
+    """Re-parenting, cycles and list copies."""
+
+    def test_add_child_moves_from_old_parent(self):
+        """A child moved to a new parent leaves the old one."""
+        old, new, child = TreeNode("old"), TreeNode("new"), TreeNode("c")
+        old.add_child(child)
+        new.add_child(child)
+        assert old.children == []
+        assert new.children == [child]
+        assert child.parent is new
+
+    def test_add_child_refuses_cycles(self):
+        """A node cannot become its own descendant."""
+        root, mid = TreeNode("root"), TreeNode("mid")
+        root.add_child(mid)
+        with pytest.raises(ValueError):
+            mid.add_child(root)
+        with pytest.raises(ValueError):
+            mid.add_child(mid)
+
+    def test_constructor_copies_children_list(self):
+        """The caller's list is not shared with the node."""
+        kids = [TreeNode(1), TreeNode(2)]
+        node = TreeNode("p", kids)
+        kids.append(TreeNode(3))
+        assert len(node.children) == 2
+        assert all(child.parent is node for child in node.children)
+
+    def test_remove_child_uses_identity(self):
+        """remove_child removes the same node, not an equal one."""
+
+        class Valued(TreeNode):
+            def __eq__(self, other: object) -> bool:
+                return isinstance(other, Valued) and other.value == self.value
+
+            __hash__ = None  # type: ignore[assignment]
+
+        parent = Valued("p")
+        first, twin = Valued("x"), Valued("x")
+        parent.add_child(first)
+        parent.add_child(twin)
+        assert parent.remove_child(twin) is True
+        assert parent.children[0] is first
+        assert parent.remove_child(Valued("x")) is False

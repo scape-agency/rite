@@ -19,7 +19,7 @@ Examples
 ... )
 >>> def power(base, exp):
 ...     return base ** exp
->>> square = partial_apply(power, exponent=2)
+>>> square = partial_apply(power, exp=2)
 >>> square(5)
 25
 

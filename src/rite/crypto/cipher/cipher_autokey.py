@@ -19,7 +19,6 @@ References
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -32,30 +31,40 @@ from __future__ import annotations
 # =============================================================================
 
 
-def _shift_char(c: str, k: str, decode: bool = False) -> str:
+def _letters(text: str) -> str:
     """
-    Shift character `c` by character `k` using Caesar logic.
-    Preserves case of `c`.
+    Return the lower-case ASCII letters of ``text``.
 
     Args:
-        c: Character to shift.
-        k: Key character to use for shift.
+        text: Any text.
+
+    Returns:
+        Only the ASCII letters, lower-cased.
+    """
+    return "".join(
+        char.lower() for char in text if char.isascii() and char.isalpha()
+    )
+
+
+def _shift_char(c: str, k: str, decode: bool = False) -> str:
+    """
+    Shift ASCII letter ``c`` by lower-case key letter ``k``.
+
+    Preserves the case of ``c``.
+
+    Args:
+        c: ASCII letter to shift.
+        k: Lower-case ASCII key letter giving the shift.
         decode: Whether to decode (subtract) instead of encode (add).
 
     Returns:
         Shifted character.
     """
     base = ord("A") if c.isupper() else ord("a")
-    offset_c = ord(c) - base
-    offset_k = ord(k.lower()) - ord("a")
+    offset_k = ord(k) - ord("a")
     if decode:
-        shifted = (offset_c - offset_k) % 26
-    else:
-        shifted = (offset_c + offset_k) % 26
-    return chr(base + shifted)
-
-
-# =============================================================================
+        offset_k = -offset_k
+    return chr(base + (ord(c) - base + offset_k) % 26)
 
 
 def encode_autokey_cipher(
@@ -65,28 +74,37 @@ def encode_autokey_cipher(
     """
     Encode text using the Autokey cipher.
 
+    The key stream is the key's letters followed by the plaintext's
+    letters. Only ASCII letters are shifted; other characters are kept
+    and do not use up key-stream letters.
+
     Args:
         text: The plaintext to encode.
-        key: The cipher key (only letters are used).
+        key: The cipher key (only its ASCII letters are used).
 
     Returns:
         Encoded ciphertext.
+
+    Raises:
+        ValueError: ``key`` holds no ASCII letter.
+
+    Example:
+        >>> encode_autokey_cipher("attack at dawn", "queenly")
+        'qnxepv yt wtwp'
     """
-    key_stream = (key + text).replace(" ", "")
+    key_letters = _letters(key)
+    if not key_letters:
+        raise ValueError("Key must contain at least one ASCII letter.")
+    key_stream = key_letters + _letters(text)
     result = []
     key_index = 0
-
     for char in text:
-        if char.isalpha():
+        if char.isascii() and char.isalpha():
             result.append(_shift_char(char, key_stream[key_index]))
             key_index += 1
         else:
             result.append(char)
-
     return "".join(result)
-
-
-# =============================================================================
 
 
 def decode_autokey_cipher(
@@ -102,20 +120,29 @@ def decode_autokey_cipher(
 
     Returns:
         Decoded plaintext.
-    """
-    key_stream = key
-    result: list[str] = []
 
+    Raises:
+        ValueError: ``key`` holds no ASCII letter.
+
+    Example:
+        >>> decode_autokey_cipher("qnxepv yt wtwp", "queenly")
+        'attack at dawn'
+    """
+    key_stream = _letters(key)
+    if not key_stream:
+        raise ValueError("Key must contain at least one ASCII letter.")
+    result: list[str] = []
+    key_index = 0
     for char in encoded_text:
-        if char.isalpha():
+        if char.isascii() and char.isalpha():
             decoded_char = _shift_char(
-                char, key_stream[len(result)], decode=True
+                char, key_stream[key_index], decode=True
             )
             result.append(decoded_char)
-            key_stream += decoded_char  # extend key with decoded text
+            key_stream += decoded_char.lower()  # extend with plaintext
+            key_index += 1
         else:
             result.append(char)
-
     return "".join(result)
 
 

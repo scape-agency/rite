@@ -27,10 +27,6 @@ Examples
 >>> home = env_get("HOME")
 >>> os_name = platform_name()
 
-Notes
------
-Legacy functions run_command and get_escaped_command_arg
-are still available for backward compatibility.
 """
 
 # =============================================================================
@@ -41,15 +37,17 @@ are still available for backward compatibility.
 from __future__ import annotations
 
 # Import | Local Modules
-from .environment import env_delete, env_get, env_list, env_set
-from .get_escaped_command_arg import get_escaped_command_arg
-from .path import (
-    path_absolute,
-    path_exists,
-    path_is_dir,
-    path_is_file,
-    path_join,
+from .environment import (
+    env_bool,
+    env_delete,
+    env_get,
+    env_int,
+    env_list,
+    env_read_dotenv,
+    env_set,
+    env_split,
 )
+from .path import path_absolute, path_join
 from .platform import (
     platform_architecture,
     platform_is_linux,
@@ -58,8 +56,14 @@ from .platform import (
     platform_name,
     platform_python_version,
 )
-from .process import process_call, process_check_output, process_run
-from .run_command import run_command
+from .process import (
+    process_call,
+    process_cgroup_bytes,
+    process_check_output,
+    process_limit_memory,
+    process_rss_mb,
+    process_run,
+)
 from .shell import shell_escape, shell_join, shell_split
 
 # =============================================================================
@@ -67,33 +71,34 @@ from .shell import shell_escape, shell_join, shell_split
 # =============================================================================
 
 __all__: list[str] = [
-    # Process
-    "process_run",
-    "process_check_output",
-    "process_call",
     # Environment
-    "env_get",
-    "env_set",
+    "env_bool",
     "env_delete",
+    "env_get",
+    "env_int",
     "env_list",
-    # Platform
-    "platform_name",
-    "platform_architecture",
-    "platform_is_windows",
-    "platform_is_linux",
-    "platform_is_macos",
-    "platform_python_version",
+    "env_read_dotenv",
+    "env_set",
+    "env_split",
     # Path
-    "path_exists",
-    "path_is_file",
-    "path_is_dir",
     "path_absolute",
     "path_join",
+    # Platform
+    "platform_architecture",
+    "platform_is_linux",
+    "platform_is_macos",
+    "platform_is_windows",
+    "platform_name",
+    "platform_python_version",
+    # Process
+    "process_call",
+    "process_cgroup_bytes",
+    "process_check_output",
+    "process_limit_memory",
+    "process_rss_mb",
+    "process_run",
     # Shell
     "shell_escape",
-    "shell_split",
     "shell_join",
-    # Legacy
-    "run_command",
-    "get_escaped_command_arg",
+    "shell_split",
 ]

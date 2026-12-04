@@ -40,6 +40,9 @@ def errors_get_chain(exception: BaseException) -> list[BaseException]:
     Args:
         exception: Exception to get chain for.
 
+    Follows ``__cause__`` first, then ``__context__`` unless it was
+    suppressed with ``raise ... from None``.
+
     Returns:
         List of exceptions from root cause to final exception.
 
@@ -55,11 +58,21 @@ def errors_get_chain(exception: BaseException) -> list[BaseException]:
         2
     """
     chain: list[BaseException] = []
+    seen: set[int] = set()
     current: BaseException | None = exception
 
-    while current:
+    # A hand-built cycle (``a.__context__ = b; b.__context__ = a``) must
+    # not loop forever, so stop at the first exception seen twice.
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
         chain.append(current)
-        current = current.__cause__ or current.__context__
+        if current.__cause__ is not None:
+            current = current.__cause__
+        elif current.__suppress_context__:
+            # ``raise X from None`` hides the context, as tracebacks do.
+            current = None
+        else:
+            current = current.__context__
 
     return list(reversed(chain))
 

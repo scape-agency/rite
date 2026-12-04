@@ -13,51 +13,62 @@ Tests for rite.crypto.hash.hash_sha256.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import hashlib
+
 # Import | Libraries
 import pytest
 
 # Import | Local Modules
-from rite.crypto.hash.hash_sha256 import (
-    hash_sha256,
-    hash_sha256_hmac,
-)
+from rite.crypto.hash import hash_sha256 as exported
+from rite.crypto.hash.hash_sha256 import hash_sha256
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_hash_sha256() -> None:
-    """Test hash_sha256() function."""
-    # Test with string input
-    result = hash_sha256("hello")
-    assert len(result) == 64
-    assert isinstance(result, str)
+def test_known_vector() -> None:
+    """The digest of "hello" matches hashlib."""
+    expected = (
+        "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    )
+    assert hash_sha256("hello") == expected
+
+
+def test_empty_input() -> None:
+    """The empty string hashes like empty bytes."""
+    assert hash_sha256("") == hashlib.sha256(b"").hexdigest()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [b"hello", bytearray(b"hello"), memoryview(b"hello")],
+)
+def test_bytes_like_input(data: bytes | bytearray | memoryview) -> None:
+    """Bytes-like input hashes like the equivalent text."""
+    assert hash_sha256(data) == hash_sha256("hello")
+
+
+def test_unicode_and_encoding() -> None:
+    """Text is encoded with the given encoding."""
+    assert hash_sha256("café") == hashlib.sha256("café".encode()).hexdigest()
     assert (
-        result
-        == "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        hash_sha256("café", encoding="latin-1")
+        == hashlib.sha256("café".encode("latin-1")).hexdigest()
     )
 
-    # Test with bytes input
-    result_bytes = hash_sha256(b"hello")
-    assert result_bytes == result
 
-    # Test empty string
-    empty_result = hash_sha256("")
-    assert len(empty_result) == 64
+def test_lone_surrogate_needs_errors() -> None:
+    """A lone surrogate raises unless an error handler allows it."""
+    with pytest.raises(UnicodeEncodeError):
+        hash_sha256("\ud800")
+    expected = hashlib.sha256(
+        "\ud800".encode("utf-8", "surrogatepass")
+    ).hexdigest()
+    assert hash_sha256("\ud800", errors="surrogatepass") == expected
 
 
-def test_hash_sha256_hmac() -> None:
-    """Test hash_sha256_hmac() function."""
-    # Test HMAC generation
-    result = hash_sha256_hmac("secret", "message")
-    assert len(result) == 64
-    assert isinstance(result, str)
-
-    # Test with bytes
-    result_bytes = hash_sha256_hmac(b"secret", b"message")
-    assert result_bytes == result
-
-    # Different keys produce different HMACs
-    result2 = hash_sha256_hmac("different", "message")
-    assert result != result2
+def test_exported() -> None:
+    """The function is exported from the hash package."""
+    assert exported is hash_sha256

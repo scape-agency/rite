@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-Path Exists
-===========
+Dict Pick
+=========
 
-Check if path exists.
-
-Examples
---------
->>> from rite.system.path import path_exists
->>> path_exists("/tmp")
-True
+Keep only selected keys of a mapping.
 
 """
 
@@ -24,37 +18,37 @@ True
 from __future__ import annotations
 
 # Import | Standard Library
-from pathlib import Path
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def path_exists(path: str | Path) -> bool:
+def dict_pick(d: Mapping[Any, Any], keys: Iterable[Any]) -> dict[Any, Any]:
     """
-    Check if path exists.
+    Return a new dict with only ``keys`` (missing keys are skipped).
+
+    The order of ``d`` is kept.
 
     Args:
-        path: Path to check.
+        d: Mapping to pick from.
+        keys: Keys to keep.
 
     Returns:
-        True if exists, False otherwise.
+        New dictionary.
 
-    Examples:
-        >>> path_exists("/tmp")
-        True
-        >>> path_exists("/nonexistent")
-        False
-
-    Notes:
-        Works for files and directories.
+    Example:
+        >>> dict_pick({"a": 1, "b": 2, "c": 3}, ["c", "a", "x"])
+        {'a': 1, 'c': 3}
     """
-    return Path(path).exists()
+    wanted = set(keys)
+    return {k: v for k, v in d.items() if k in wanted}
 
 
 # =============================================================================
 # Exports
 # =============================================================================
 
-__all__: list[str] = ["path_exists"]
+__all__: list[str] = ["dict_pick"]

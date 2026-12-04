@@ -25,6 +25,9 @@ Examples
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import threading
+
 # =============================================================================
 # Classes
 # =============================================================================
@@ -57,6 +60,7 @@ class metrics_gauge:
         """
         self.name = name
         self._value: float = initial_value
+        self._lock = threading.Lock()
 
     @property
     def value(self) -> float:
@@ -76,7 +80,8 @@ class metrics_gauge:
             >>> gauge.value
             75.5
         """
-        self._value = value
+        with self._lock:
+            self._value = value
 
     def increment(self, amount: float = 1.0) -> None:
         """
@@ -85,7 +90,8 @@ class metrics_gauge:
         Args:
             amount: Amount to add.
         """
-        self._value += amount
+        with self._lock:
+            self._value += amount
 
     def decrement(self, amount: float = 1.0) -> None:
         """
@@ -94,11 +100,13 @@ class metrics_gauge:
         Args:
             amount: Amount to subtract.
         """
-        self._value -= amount
+        with self._lock:
+            self._value -= amount
 
     def reset(self) -> None:
         """Reset gauge to zero."""
-        self._value = 0.0
+        with self._lock:
+            self._value = 0.0
 
     def __repr__(self) -> str:
         """Return string representation."""

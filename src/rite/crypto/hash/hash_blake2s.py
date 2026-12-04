@@ -6,13 +6,13 @@
 BLAKE2s Hash
 ============
 
-Compute BLAKE2s hash (optimized for 8-32 bit platforms).
+Compute a BLAKE2s hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_blake2s
->>> len(hash_blake2s("hello"))
-64
+>>> hash_blake2s("hello")[:16]
+'19213bacc58dee6d'
 
 """
 
@@ -32,41 +32,45 @@ import hashlib
 
 
 def hash_blake2s(
-    data: str | bytes,
+    data: str | bytes | bytearray | memoryview,
     digest_size: int = 32,
     encoding: str = "utf-8",
+    errors: str = "strict",
 ) -> str:
-    """
-    Compute BLAKE2s hash of data.
+    r"""
+    Compute a BLAKE2s hash.
 
     Args:
-        data: String or bytes to hash.
-        digest_size: Hash size in bytes (1-32).
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        digest_size: Digest size in bytes (1-32).
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal BLAKE2s hash string.
+        Lower-case hexadecimal digest (64 characters by default; twice ``digest_size``).
 
-    Examples:
-        >>> len(hash_blake2s("hello"))
-        64
-        >>> len(hash_blake2s("hello", digest_size=16))
-        32
-        >>> hash_blake2s("test")[:16]
-        '6b5935c36085c006'
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
 
-    Notes:
-        BLAKE2s is optimized for 8-32 bit platforms and
-        produces smaller hashes than BLAKE2b.
+    Example:
+        >>> hash_blake2s("hello")[:16]
+        '19213bacc58dee6d'
+        >>> hash_blake2s(b"hello") == hash_blake2s("hello")
+        True
+        >>> hash_blake2s("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.blake2s(data, digest_size=digest_size).hexdigest()
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["hash_blake2s"]
+__all__: list[str] = [
+    "hash_blake2s",
+]

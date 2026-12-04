@@ -39,5 +39,8 @@ def test_list_interleave() -> None:
     assert list_interleave([1, 2], ["a", "b"]) == [1, "a", 2, "b"]
     assert list_interleave([1], [2], [3]) == [1, 2, 3]
     assert list_interleave([], []) == []
-    # Note: zip stops at shortest list, so [1, 2, 3] with ["a"] gives [1, "a"]
-    assert list_interleave([1, 2, 3], ["a"]) == [1, "a"]
+    # Round robin: the longer input continues once a shorter one ends
+    assert list_interleave([1, 2, 3], ["a"]) == [1, "a", 2, 3]
+    assert list_interleave([], [1], (2, 3, 4)) == [1, 2, 3, 4]
+    assert list_interleave(iter("ab"), range(3)) == ["a", 0, "b", 1, 2]
+    assert list_interleave() == []

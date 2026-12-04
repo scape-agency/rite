@@ -106,3 +106,35 @@ def test_process_run() -> None:
         code, out, err = process_run(["sh", "-c", "echo out; echo err >&2"])
     assert "out" in out
     assert "err" in err
+
+
+def test_process_run_undecodable_output_is_replaced() -> None:
+    """Bytes that are not UTF-8 become U+FFFD instead of raising."""
+    # Import | Standard Library
+    import sys
+
+    code, out, _err = process_run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.buffer.write(b'a\\xffb')",
+        ]
+    )
+    assert code == 0
+    assert out == "a�b"
+
+
+def test_process_run_utf8_round_trip() -> None:
+    """Non-ASCII text survives stdin and stdout."""
+    # Import | Standard Library
+    import sys
+
+    code, out, _err = process_run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+        ],
+        stdin_text="zoë ✓",
+    )
+    assert (code, out) == (0, "zoë ✓")

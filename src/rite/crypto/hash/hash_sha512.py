@@ -6,15 +6,13 @@
 SHA-512 Hash
 ============
 
-Compute SHA-512 hash and HMAC.
+Compute a SHA-512 hash.
 
 Examples
 --------
 >>> from rite.crypto.hash import hash_sha512
->>> len(hash_sha512("hello"))
-128
->>> hash_sha512_hmac("key", "message")[:16]
-'b42af09057bac1e2'
+>>> hash_sha512("hello")[:16]
+'9b71d224bd62f378'
 
 """
 
@@ -27,70 +25,50 @@ from __future__ import annotations
 
 # Import | Standard Library
 import hashlib
-import hmac
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def hash_sha512(data: str | bytes, encoding: str = "utf-8") -> str:
-    """
-    Compute SHA-512 hash of data.
+def hash_sha512(
+    data: str | bytes | bytearray | memoryview,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+) -> str:
+    r"""
+    Compute a SHA-512 hash.
 
     Args:
-        data: String or bytes to hash.
-        encoding: Text encoding if data is string.
+        data: Text or bytes-like data to hash.
+        encoding: Text encoding used when ``data`` is a string.
+        errors: Encoding error handler, e.g. ``"surrogatepass"`` to hash
+            text that holds lone surrogates.
 
     Returns:
-        Hexadecimal SHA-512 hash string (128 characters).
+        Lower-case hexadecimal digest (128 characters).
 
-    Examples:
-        >>> len(hash_sha512("hello"))
-        128
-        >>> hash_sha512(b"hello")[:16]
+    Raises:
+        UnicodeEncodeError: ``data`` cannot be encoded with ``errors``.
+
+    Example:
+        >>> hash_sha512("hello")[:16]
         '9b71d224bd62f378'
+        >>> hash_sha512(b"hello") == hash_sha512("hello")
+        True
+        >>> hash_sha512("\ud800", errors="surrogatepass") != ""
+        True
     """
     if isinstance(data, str):
-        data = data.encode(encoding)
+        data = data.encode(encoding, errors)
 
     return hashlib.sha512(data).hexdigest()
 
 
-def hash_sha512_hmac(
-    key: str | bytes,
-    msg: str | bytes,
-    encoding: str = "utf-8",
-) -> str:
-    """
-    Compute SHA-512 HMAC of message with key.
-
-    Args:
-        key: Secret key for HMAC.
-        msg: Message to authenticate.
-        encoding: Text encoding if inputs are strings.
-
-    Returns:
-        Hexadecimal HMAC-SHA-512 string.
-
-    Examples:
-        >>> hmac_result = hash_sha512_hmac("secret", "message")
-        >>> len(hmac_result)
-        128
-    """
-    if isinstance(key, str):
-        key = key.encode(encoding)
-    if isinstance(msg, str):
-        msg = msg.encode(encoding)
-
-    return hmac.new(key=key, msg=msg, digestmod=hashlib.sha512).hexdigest()
-
-
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [
     "hash_sha512",
-    "hash_sha512_hmac",
 ]
