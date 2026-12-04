@@ -22,6 +22,7 @@ max-line-length = 79
 # - F401: Ignore unused imports in `__init__.py` files (API exposure)
 # - F403: Unable to detect undefined names from star imports
 # - E731: Do not assign a lambda expression (allowed in tests)
+# - E704: Statement on same line as def (Black's `def f(): ...` stubs)
 ignore =
     E203,
     E266,
@@ -30,7 +31,8 @@ ignore =
     W504,
     F401,
     F403,
-    E731
+    E731,
+    E704
 
 # Enable the following rules:
 # - E731: Do not assign a lambda expression, use a def
