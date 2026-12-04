@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file.
   `ValueError` for anything else, NaN and infinities included.
   `conversion_looks_like_number` checks the shape of such an amount (to
   tell `+12,50` from a formula like `+A1`).
+* temporal: `date_parse` reads a date in one of several notations
+  (`DATE_FORMATS`: `YYYY-MM-DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD.MM.YYYY`,
+  `YYYYMMDD`; overridable with `formats=`), drops a time part after `T`
+  or a space, takes `date`/`datetime` objects; `ValueError` or `default=`.
 
 ### 📦 Build
 

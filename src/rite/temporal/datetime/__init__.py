@@ -28,6 +28,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .date_parse import date_parse
 from .date_parse_iso import date_parse_iso
 from .datetime_format import datetime_format
 from .datetime_from_timestamp import datetime_from_timestamp
@@ -41,6 +42,7 @@ from .datetime_to_timestamp import datetime_to_timestamp
 # =============================================================================
 
 __all__: list[str] = [
+    "date_parse",
     "date_parse_iso",
     "datetime_format",
     "datetime_from_timestamp",

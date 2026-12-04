@@ -54,6 +54,7 @@ from .calendar import (
     calendar_weekday,
 )
 from .datetime import (
+    date_parse,
     date_parse_iso,
     datetime_format,
     datetime_from_timestamp,
@@ -96,6 +97,7 @@ from .timezone import (
 
 __all__: list[str] = [
     # DateTime
+    "date_parse",
     "date_parse_iso",
     "datetime_format",
     "datetime_from_timestamp",
