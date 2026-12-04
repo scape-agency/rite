@@ -38,6 +38,8 @@ from __future__ import annotations
 # Import | Conversion Utilities
 from .conversion import (
     conversion_from_percentage,
+    conversion_looks_like_number,
+    conversion_parse_decimal,
     conversion_to_decimal,
     conversion_to_percentage,
 )
@@ -98,6 +100,8 @@ __all__: list[str] = [
     "conversion_to_decimal",
     "conversion_to_percentage",
     "conversion_from_percentage",
+    "conversion_looks_like_number",
+    "conversion_parse_decimal",
     # Coordinate Utilities
     "coordinates_to_degree_minute",
     "coordinates_to_degree_minute_second",

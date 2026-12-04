@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Features
+
+* numeric: `conversion_parse_decimal` reads an amount in either notation
+  (`1.234,56` / `1,234.56`, guessed or given with `decimal_separator=`)
+  into a `Decimal`: currency marks (`€`, `EUR`, configurable), spaces,
+  no-break spaces and apostrophes as groupings, `(12,50)` as negative;
+  `ValueError` for anything else, NaN and infinities included.
+  `conversion_looks_like_number` checks the shape of such an amount (to
+  tell `+12,50` from a formula like `+A1`).
+
 ### 📦 Build
 
 * mypy 2.4 (`mypy>=2.4.1,<3`); Dependabot no longer ignores mypy 2.
