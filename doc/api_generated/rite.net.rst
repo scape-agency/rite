@@ -7,7 +7,9 @@ Subpackages
 .. toctree::
    :maxdepth: 4
 
+   rite.net.email
    rite.net.http
+   rite.net.ip
    rite.net.mime
    rite.net.request
    rite.net.servers

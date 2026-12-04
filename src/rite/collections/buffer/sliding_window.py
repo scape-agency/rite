@@ -72,7 +72,6 @@ class SlidingWindow:
             value: The value to add to the window.
 
         Returns:
-        -------
             Any | None: Aggregated result if aggregation_func is set.
 
         """
@@ -87,7 +86,6 @@ class SlidingWindow:
         Get current window contents.
 
         Returns:
-        -------
             list[Any]: Current window values in order.
 
         """
@@ -98,7 +96,6 @@ class SlidingWindow:
         Get aggregated value of current window.
 
         Returns:
-        -------
             Any | None: Aggregated result or None if no aggregation function.
 
         """
@@ -111,7 +108,6 @@ class SlidingWindow:
         Check if window is full.
 
         Returns:
-        -------
             bool: True if window has reached its size.
 
         """
@@ -122,7 +118,6 @@ class SlidingWindow:
         Check if window is empty.
 
         Returns:
-        -------
             bool: True if window contains no elements.
 
         """
@@ -137,7 +132,6 @@ class SlidingWindow:
         Calculate moving average of numeric window.
 
         Returns:
-        -------
             float | None: Average of window values or None if empty.
 
         """
@@ -150,7 +144,6 @@ class SlidingWindow:
         Calculate moving sum of numeric window.
 
         Returns:
-        -------
             float | None: Sum of window values or None if empty.
 
         """
@@ -163,7 +156,6 @@ class SlidingWindow:
         Get maximum value in window.
 
         Returns:
-        -------
             Any | None: Maximum value or None if empty.
 
         """
@@ -174,7 +166,6 @@ class SlidingWindow:
         Get minimum value in window.
 
         Returns:
-        -------
             Any | None: Minimum value or None if empty.
 
         """

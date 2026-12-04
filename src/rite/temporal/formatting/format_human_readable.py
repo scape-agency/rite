@@ -4,7 +4,7 @@
 
 """
 Format Human Readable
-======================
+=====================
 
 Format datetime to human-readable string.
 

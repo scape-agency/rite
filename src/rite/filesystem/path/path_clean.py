@@ -29,15 +29,12 @@ def path_clean(path: str) -> str:
     Ensures path has exactly one leading slash and no trailing slash.
 
     Args:
-    ----
         path: Path string to clean.
 
     Returns:
-    -------
         str: Cleaned path with single leading slash.
 
     Example:
-    -------
         >>> path_clean("//path/to/file//")
         '/path/to/file'
         >>> path_clean("path/to/file")

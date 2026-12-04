@@ -11,6 +11,6 @@ implementations for in-memory caching with different eviction policies.
 
 ::: rite.collections.cache
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

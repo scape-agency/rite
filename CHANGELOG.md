@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 📦 Build
+
+* mypy 2.4 (`mypy>=2.4.1,<3`); Dependabot no longer ignores mypy 2.
+
+### 👷 CI/CD
+
+* Every pre-commit hook passes on the whole repo: prettier formats the
+  Markdown/YAML docs, `bin/` scripts pass black and pydocstyle.
+
+### 📚 Documentation
+
+* `sphinx-build -W` passes: Sphinx builds only the API reference
+  (`api_generated/`, regenerated with `sphinx-apidoc -f -e` for the 0.3.0
+  modules), package pages skip `__all__` re-exports, `Attributes:` render
+  as fields; the version comes from the package.
+* Docstrings: Google-style sections without NumPy dash rules, module title
+  underlines match their titles, broken reST fixed (singleton, servers,
+  `rite.net`, `http_parse_headers`, `predicates_negate`).
+* `doc/examples.md` rewritten against the real API; every block runs and
+  its `# ->` results come from running it. Stale names fixed in
+  `doc/index.md`, `doc/getting-started.md` and `doc/api/*.md`;
+  `doc/api/temporal.md` rebuilt.
+
 ## [0.3.0](https://github.com/scape-agency/rite/compare/v0.2.4...v0.3.0) (2026-12-04)
 
 ### 💥 Breaking Changes

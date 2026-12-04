@@ -11,6 +11,6 @@ function results and building simple LRU-like caches.
 
 ::: rite.functional.memoization
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

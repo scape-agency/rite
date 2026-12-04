@@ -4,7 +4,7 @@
 
 """
 File Extension Regex Module
-============================
+===========================
 
 Provides regex pattern for validating file extensions.
 

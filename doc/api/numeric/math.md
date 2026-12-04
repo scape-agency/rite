@@ -11,6 +11,6 @@ helpers such as clamp, sign, and power.
 
 ::: rite.numeric.math
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

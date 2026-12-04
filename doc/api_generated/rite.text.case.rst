@@ -26,6 +26,7 @@ Submodules
    rite.text.case.case_to_upper_vowel
    rite.text.case.case_to_upside_down
    rite.text.case.case_to_zalgo_text
+   rite.text.case.split_words
    rite.text.case.to_camel_case
    rite.text.case.to_constant_case
    rite.text.case.to_dot_case

@@ -72,7 +72,6 @@ class CircularQueue:
         Remove and return item from front of queue.
 
         Returns:
-        -------
             Any: The front item.
 
         """
@@ -90,7 +89,6 @@ class CircularQueue:
         Return front item without removing it.
 
         Returns:
-        -------
             Any: The front item.
 
         """

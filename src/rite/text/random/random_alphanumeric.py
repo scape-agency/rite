@@ -4,7 +4,7 @@
 
 """
 Random Alphanumeric Generator
-==============================
+=============================
 
 Generate random alphanumeric strings.
 

@@ -4,7 +4,7 @@
 
 """
 Design Pattern Collections Module
-===================================
+=================================
 
 Provides design pattern implementations for common software patterns.
 

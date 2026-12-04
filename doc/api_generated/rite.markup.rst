@@ -9,8 +9,10 @@ Subpackages
 
    rite.markup.entities
    rite.markup.html
+   rite.markup.ical
    rite.markup.markdown
    rite.markup.sanitize
+   rite.markup.svg
    rite.markup.xml
 
 Module contents

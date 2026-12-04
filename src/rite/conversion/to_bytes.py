@@ -40,18 +40,15 @@ def to_bytes(
     Convert content to a byte representation.
 
     Args:
-    ----
         content: Content to convert to bytes.
         encoding: Character encoding to use.
         errors: Error handling scheme.
         strings_only: If True, leave protected types unconverted.
 
     Returns:
-    -------
         bytes | bytearray | Any: Byte representation or original if protected.
 
     Example:
-    -------
         >>> to_bytes("hello")
         b'hello'
         >>> to_bytes(42, strings_only=True)
@@ -60,7 +57,6 @@ def to_bytes(
         b'42'
 
     Notes:
-    -----
         Behavior:
         - bytes/bytearray: returned as-is
         - memoryview: converted to bytes

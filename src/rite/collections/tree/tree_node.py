@@ -72,7 +72,6 @@ class TreeNode:
                 parent is moved (removed from its old parent first).
 
         Raises:
-        ------
             ValueError: If ``child`` is this node or one of its
                 ancestors (that would make a cycle).
 
@@ -92,7 +91,6 @@ class TreeNode:
             child: The child node to remove.
 
         Returns:
-        -------
             bool: True if child was removed, False if not found.
 
         """
@@ -108,7 +106,6 @@ class TreeNode:
         Check if this node is a leaf (has no children).
 
         Returns:
-        -------
             bool: True if node has no children.
 
         """
@@ -119,7 +116,6 @@ class TreeNode:
         Check if this node is a root (has no parent).
 
         Returns:
-        -------
             bool: True if node has no parent.
 
         """
@@ -130,7 +126,6 @@ class TreeNode:
         Get the depth of this node (distance from root).
 
         Returns:
-        -------
             int: Depth of node (root is 0).
 
         """
@@ -146,7 +141,6 @@ class TreeNode:
         Get the height of the subtree rooted at this node.
 
         Returns:
-        -------
             int: Height of subtree (leaf is 0).
 
         """
@@ -159,7 +153,6 @@ class TreeNode:
         Get all sibling nodes (nodes with same parent).
 
         Returns:
-        -------
             list[TreeNode]: List of sibling nodes.
 
         """
@@ -172,7 +165,6 @@ class TreeNode:
         Get all ancestor nodes from parent to root.
 
         Returns:
-        -------
             list[TreeNode]: List of ancestors in order (parent to root).
 
         """
@@ -188,7 +180,6 @@ class TreeNode:
         Traverse tree in pre-order (root, then children).
 
         Returns:
-        -------
             list[TreeNode]: Nodes in pre-order.
 
         """
@@ -202,7 +193,6 @@ class TreeNode:
         Traverse tree in post-order (children, then root).
 
         Returns:
-        -------
             list[TreeNode]: Nodes in post-order.
 
         """
@@ -217,7 +207,6 @@ class TreeNode:
         Traverse tree in level-order (breadth-first).
 
         Returns:
-        -------
             list[TreeNode]: Nodes in level-order.
 
         """

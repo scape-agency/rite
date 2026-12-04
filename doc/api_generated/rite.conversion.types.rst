@@ -8,9 +8,11 @@ Submodules
    :maxdepth: 4
 
    rite.conversion.types.types_to_bool
-   rite.conversion.types.types_to_bytes
+   rite.conversion.types.types_to_bounded_float
+   rite.conversion.types.types_to_bounded_int
    rite.conversion.types.types_to_dict
    rite.conversion.types.types_to_float
+   rite.conversion.types.types_to_id
    rite.conversion.types.types_to_int
    rite.conversion.types.types_to_list
    rite.conversion.types.types_to_number

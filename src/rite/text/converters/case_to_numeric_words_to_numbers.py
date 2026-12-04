@@ -4,7 +4,7 @@
 
 """
 Numeric Words to Numbers Converter
-===================================
+==================================
 
 Convert numeric words to numeral equivalents.
 

@@ -39,18 +39,15 @@ def extension_validate(
     Validate a file extension.
 
     Args:
-    ----
         extension: Extension string to validate (should be normalized).
         allowed: Optional iterable of allowed extensions (case-insensitive).
         regex: Pattern to match valid extensions.
 
     Raises:
-    ------
         ValueError: If extension is None/empty, doesn't match regex, or
             not allowed.
 
     Example:
-    -------
         >>> extension_validate("pdf")
         >>> extension_validate("jpg", allowed=["png", "jpg", "gif"])
         >>> extension_validate("exe", allowed=["png", "jpg"])

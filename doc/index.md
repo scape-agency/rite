@@ -110,13 +110,13 @@ from rite.crypto.uuid import uuid_hex
 from rite.crypto.hash import hash_sha256
 
 user_id = uuid_hex()
-password_hash = hash_sha256("secure_password")
+checksum = hash_sha256("file contents")
 
 # Filesystem
-from rite.filesystem.file import file_copy, file_exists
+from rite.filesystem import copy_file, path_exists
 
-if file_exists("config.json"):
-    file_copy("config.json", "config.backup.json")
+if path_exists("config.json"):
+    copy_file("config.json", "config.backup.json")
 
 # Text Processing
 from rite.text.slug import slugify
@@ -126,7 +126,7 @@ slug = slugify("Hello World!")  # 'hello-world'
 snake = to_snake_case("helloWorld")  # 'hello_world'
 
 # Collections
-from rite.collections.list import list_unique, list_flatten
+from rite.collections import list_flatten, list_unique
 
 unique = list_unique([1, 2, 2, 3])  # [1, 2, 3]
 flat = list_flatten([[1, 2], [3, 4]])  # [1, 2, 3, 4]

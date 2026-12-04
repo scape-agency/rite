@@ -4,7 +4,7 @@
 
 """
 Has Attribute Checker
-======================
+=====================
 
 Check if object has an attribute.
 

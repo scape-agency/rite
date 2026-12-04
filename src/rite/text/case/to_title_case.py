@@ -4,7 +4,7 @@
 
 """
 Title Case Conversion
-======================
+=====================
 
 Convert text to Title Case format.
 

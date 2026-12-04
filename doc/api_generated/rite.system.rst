@@ -13,15 +13,6 @@ Subpackages
    rite.system.process
    rite.system.shell
 
-Submodules
-----------
-
-.. toctree::
-   :maxdepth: 4
-
-   rite.system.get_escaped_command_arg
-   rite.system.run_command
-
 Module contents
 ---------------
 

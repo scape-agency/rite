@@ -34,12 +34,10 @@ def sanitize(
     Sanitize text to create safe ASCII identifiers.
 
     Args:
-    ----
         text: The input text to sanitize.
         replacement: The character to replace non-alphanumeric characters.
 
     Returns:
-    -------
         str: The sanitized text with only ASCII alphanumeric characters.
 
     """

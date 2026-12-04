@@ -4,7 +4,7 @@
 
 """
 UUID String Generation
-=====================
+======================
 
 Generate random UUIDs as formatted strings.
 

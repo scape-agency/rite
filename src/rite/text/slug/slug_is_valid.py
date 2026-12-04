@@ -4,7 +4,7 @@
 
 """
 Is Valid Slug Function
-=======================
+======================
 
 Validate slug format.
 

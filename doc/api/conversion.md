@@ -9,9 +9,9 @@ Individual submodules provide the full reference documentation.
 
 ## Submodules
 
-- [Types](conversion/types.md): Convert between Python types.
-- [Formats](conversion/formats.md): Convert between data formats.
-- [Units](conversion/units.md): Convert between units of measurement.
+-   [Types](conversion/types.md): Convert between Python types.
+-   [Formats](conversion/formats.md): Convert between data formats.
+-   [Units](conversion/units.md): Convert between units of measurement.
 
 ## Examples
 
@@ -19,7 +19,7 @@ Individual submodules provide the full reference documentation.
 from rite.conversion import (
     types_to_int,
     formats_base64_encode,
-    units_temperature
+    units_celsius_to_fahrenheit,
 )
 
 # Type conversion
@@ -29,5 +29,5 @@ num = types_to_int("42")  # 42
 encoded = formats_base64_encode(b"data")
 
 # Unit conversion
-fahrenheit = units_temperature(100, "celsius", "fahrenheit")
+fahrenheit = units_celsius_to_fahrenheit(100)  # 212.0
 ```

@@ -4,7 +4,7 @@
 
 """
 Tree Collections Module
-========================
+=======================
 
 Provides tree data structures and hierarchical data management.
 

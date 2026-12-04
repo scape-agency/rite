@@ -1,66 +1,45 @@
+---
+title: Temporal API
+description: Date, time, duration, timezone and calendar helpers from rite.temporal.
+keywords: python datetime, duration, timezone, calendar, rite.temporal
+---
+
 # Temporal Module
 
-The `rite.temporal` module provides comprehensive date, time, and duration management utilities.
+The `rite.temporal` package provides date, time, duration, timezone and
+calendar helpers built on the Python standard library.
 
 ## Overview
 
-::: rite.temporal
-options:
-show_root_heading: true
-show_source: false
-heading_level: 2
+This section introduces the temporal helpers at a high level. Each
+submodule page contains the detailed API reference.
 
 ## Submodules
 
-### DateTime Operations
-
-Work with datetime objects.
-
-::: rite.temporal.datetime
-::: rite.temporal.formatting
-options:
-members: - format_iso8601 - format_rfc3339 - format_human_readable
-show_source: false
-heading_level: 3
-
-## Examples
-
-## Overview
-
-This section introduces the temporal helpers conceptually. The detailed
-APIs are documented on the submodule pages.
-
-## Submodules
-
-- [Datetime](temporal/datetime.md): Work with aware and naive
+-   [Datetime](temporal/datetime.md): Work with aware and naive
     datetimes.
-- [Duration](temporal/duration.md): Represent durations and time spans.
-- [Timezone](temporal/timezone.md): Timezone utilities.
-- [Calendar](temporal/calendar.md): Calendar and date range helpers.
-- [Formatting](temporal/formatting.md): Date and time formatting
+-   [Duration](temporal/duration.md): Represent durations and time spans.
+-   [Timezone](temporal/timezone.md): Timezone utilities.
+-   [Calendar](temporal/calendar.md): Calendar and date range helpers.
+-   [Formatting](temporal/formatting.md): Date and time formatting
     utilities.
 
 ## Examples
 
 ```python
-from rite.temporal import datetime_now, duration_from_hours
+from datetime import date
+
+from rite.temporal import (
+    calendar_add_business_days,
+    datetime_now,
+    duration_format,
+    duration_from_hours,
+    format_iso8601,
+)
 
 now = datetime_now()
+stamp = format_iso8601(now)
 three_hours = duration_from_hours(3)
-
-```python
-from rite.temporal import (
-    datetime_now,
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
-    show_submodules: false
-
-## Submodules
-
-- [Datetime](temporal/datetime.md): Work with aware and naive datetimes.
-- [Duration](temporal/duration.md): Represent durations and time spans.
-- [Timezone](temporal/timezone.md): Timezone utilities.
-- [Calendar](temporal/calendar.md): Calendar and date range helpers.
-- [Formatting](temporal/formatting.md): Date and time formatting utilities.
-three_hours = duration_from_hours(3)
+label = duration_format(three_hours)  # "3 hours"
+due = calendar_add_business_days(date(2026, 12, 4), 3)  # 2026-12-09
+```

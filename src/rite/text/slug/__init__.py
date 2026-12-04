@@ -4,7 +4,7 @@
 
 """
 Slug Generation Module
-=======================
+======================
 
 Functions for generating URL-friendly slugs.
 

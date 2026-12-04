@@ -65,7 +65,7 @@ def http_parse_headers(headers_str: str) -> dict[str, str]:
         {'Accept': 'text/html, application/json'}
 
     Notes:
-        ``Set-Cookie`` values are joined with ``, `` too; parse them one
+        ``Set-Cookie`` values are joined with ``", "`` too; parse them one
         line at a time if you need each cookie.
     """
     headers: dict[str, str] = {}

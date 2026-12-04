@@ -67,7 +67,6 @@ class LFUCache:
             capacity: Maximum cache size.
 
         Raises:
-        ------
             ValueError: If capacity is below 1.
 
         """
@@ -90,7 +89,6 @@ class LFUCache:
             default: Returned when the key is missing.
 
         Returns:
-        -------
             Any: The stored value (which may be None) or ``default``.
 
         """
@@ -133,7 +131,6 @@ class LFUCache:
             key: The key to delete.
 
         Returns:
-        -------
             bool: True if key was deleted, False if not found.
 
         """
@@ -160,7 +157,6 @@ class LFUCache:
             key: The key to check.
 
         Returns:
-        -------
             int: The use count.
 
         """

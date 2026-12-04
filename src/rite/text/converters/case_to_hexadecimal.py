@@ -4,7 +4,7 @@
 
 """
 Hexadecimal Converter
-====================
+=====================
 
 Convert text to hexadecimal form.
 

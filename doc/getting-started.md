@@ -19,12 +19,12 @@ uv add rite
 ## Basic Usage
 
 ```python
-from rite.text.slug import slug_is_valid
+from rite.text.slug import is_valid_slug
 from rite.crypto.hash import hash_sha256
 from rite.filesystem.file import file_copy
 
 # Validate a slug
-is_valid = slug_is_valid("my-awesome-slug")  # True
+is_valid = is_valid_slug("my-awesome-slug")  # True
 
 # Hash a string
 hashed = hash_sha256("secret")

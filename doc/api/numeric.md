@@ -9,10 +9,10 @@ APIs for each area are covered on the submodule pages.
 
 ## Submodules
 
-- [Math](numeric/math.md): Basic mathematical operations.
-- [Rounding](numeric/rounding.md): Number rounding utilities.
-- [Statistics](numeric/statistics.md): Statistical calculations.
-- [Range](numeric/range.md): Range operations.
+-   [Math](numeric/math.md): Basic mathematical operations.
+-   [Rounding](numeric/rounding.md): Number rounding utilities.
+-   [Statistics](numeric/statistics.md): Statistical calculations.
+-   [Range](numeric/range.md): Range operations.
 
 ## Examples
 

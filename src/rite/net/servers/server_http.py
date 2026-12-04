@@ -35,12 +35,11 @@ class BaseHTTPServer(BaseHTTPRequestHandler):
 
     A simple HTTP request handler that answers GET and POST requests.
 
-    Attributes
-    ----------
+    Attributes:
         max_body_bytes (int): Largest POST body read (413 above it).
 
-    Methods
-    -------
+    Methods overview::
+
         do_GET(): Handle GET requests (``/`` and ``/info``).
         do_POST(): Handle POST requests (form bodies).
         _send_response(status_code, content, content_type): Send a
@@ -55,8 +54,7 @@ class BaseHTTPServer(BaseHTTPRequestHandler):
         """
         Handle GET requests. Parses the request path and query parameters.
 
-        Returns
-        -------
+        Returns:
             None
         """
         parsed_path = urllib.parse.urlparse(self.path)
@@ -91,8 +89,7 @@ class BaseHTTPServer(BaseHTTPRequestHandler):
         A missing ``Content-Length`` reads no body; a malformed or negative
         one answers 400, one above :attr:`max_body_bytes` answers 413.
 
-        Returns
-        -------
+        Returns:
             None
         """
         raw_length = str(self.headers.get("Content-Length") or "0").strip()
@@ -151,8 +148,7 @@ class BaseHTTPServer(BaseHTTPRequestHandler):
         """
         Helper method to handle 404 Not Found responses.
 
-        Returns
-        -------
+        Returns:
             None
         """
         self._send_response(

@@ -4,7 +4,7 @@
 
 """
 Rite - Python Utility Library
-==============================
+=============================
 
 A pure Python utility library with stdlib-mirroring module structure.
 

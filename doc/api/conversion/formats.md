@@ -11,6 +11,6 @@ between common data encodings such as Base64, hex, URL, and JSON.
 
 ::: rite.conversion.formats
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

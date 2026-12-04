@@ -4,7 +4,7 @@
 
 """
 Substitute Numbers with Words Converter
-========================================
+=======================================
 
 Replace numbers with word equivalents.
 

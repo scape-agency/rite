@@ -11,6 +11,6 @@ functions such as mean, median, and min/max.
 
 ::: rite.numeric.statistics
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

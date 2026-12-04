@@ -15,13 +15,13 @@ This eliminates:
 
 ### Critical Tools
 
-| Tool       | Config File      | Purpose                           |
-| ---------- | ---------------- | --------------------------------- |
-| **uv** | `pyproject.toml`, `uv.lock` | Package metadata, dependency groups and lock |
-| **Black**  | `pyproject.toml` | Code formatting                   |
-| **isort**  | `.isort.cfg`     | Import sorting                    |
-| **Pytest** | `pytest.ini`     | Test framework                    |
-| **Git**    | `.gitignore`     | Version control exclusions        |
+| Tool       | Config File                 | Purpose                                      |
+| ---------- | --------------------------- | -------------------------------------------- |
+| **uv**     | `pyproject.toml`, `uv.lock` | Package metadata, dependency groups and lock |
+| **Black**  | `pyproject.toml`            | Code formatting                              |
+| **isort**  | `.isort.cfg`                | Import sorting                               |
+| **Pytest** | `pytest.ini`                | Test framework                               |
+| **Git**    | `.gitignore`                | Version control exclusions                   |
 
 ### Code Quality Tools
 

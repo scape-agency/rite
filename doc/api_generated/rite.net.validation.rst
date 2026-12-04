@@ -9,6 +9,7 @@ Submodules
 
    rite.net.validation.validation_is_email
    rite.net.validation.validation_is_ipv4
+   rite.net.validation.validation_is_ipv6
    rite.net.validation.validation_is_port
    rite.net.validation.validation_is_url
 

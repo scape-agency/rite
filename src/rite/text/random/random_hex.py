@@ -4,7 +4,7 @@
 
 """
 Random Hexadecimal Generator
-=============================
+============================
 
 Generate random hexadecimal strings.
 

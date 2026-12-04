@@ -4,7 +4,7 @@
 
 """
 Random Hex String Generation
-=============================
+============================
 
 Generate cryptographically secure random hex strings.
 

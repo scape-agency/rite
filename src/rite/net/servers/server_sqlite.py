@@ -4,7 +4,7 @@
 
 """
 Rite - SQLite Server Module
-============================
+===========================
 
 This module provides a simple SQLite server implementation using Python's
 built-in sqlite3 library.
@@ -49,12 +49,11 @@ class SQLiteServer:
     of :meth:`update` and :meth:`delete` is raw SQL, so pass values through
     their parameters, never by formatting them into the condition.
 
-    Attributes
-    ----------
+    Attributes:
         db_path (str): Path to the SQLite3 database file.
 
-    Methods
-    -------
+    Methods overview::
+
         execute_query(query, params): Executes a SQL query with parameters.
         fetch_all(query, params): Fetches all rows from a SQL query.
         fetch_one(query, params): Fetches the first row (or None).

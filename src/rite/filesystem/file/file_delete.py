@@ -33,12 +33,10 @@ def delete_file(
     Delete a file within the specified directory.
 
     Args:
-    ----
         directory_path: The path to the directory containing the file.
         file_name: The name of the file to delete.
 
     Raises:
-    ------
         FileNotFoundError: If the file does not exist.
         OSError: If the file could not be deleted due to an OS error.
 

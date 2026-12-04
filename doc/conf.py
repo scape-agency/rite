@@ -5,7 +5,10 @@
 """
 Sphinx configuration for Rite documentation.
 
-This configuration integrates with MkDocs via mkdocstrings.
+Sphinx builds only the API reference generated from the sources
+(``api_generated/``, made with ``sphinx-apidoc -f -o doc/api_generated
+src/rite``). The site pages (``*.md``) are built by MkDocs
+(``mkdocs.yml``, mkdocstrings) and are not read here.
 """
 
 # Import | Standard Library
@@ -24,10 +27,14 @@ sys.path.insert(0, os.path.abspath("../src"))
 # =============================================================================
 
 project = "rite"
-copyright = "2023-2025, Scape Agency BV"  # pylint: disable=redefined-builtin
+copyright = "2023-2026, Scape Agency BV"  # pylint: disable=redefined-builtin
 author = "Scape Agency"
-release = "0.1.2"
-version = "0.1.2"
+# Import | Local Modules
+# Version from the package (src/ is on sys.path above)
+from rite.__version__ import __version__  # noqa: E402
+
+release = __version__
+version = ".".join(__version__.split(".")[:2])
 
 # =============================================================================
 # General Configuration
@@ -73,6 +80,9 @@ exclude_patterns = [
     "venv",
     "**/.pytest_cache",
     "**/__pycache__",
+    # MkDocs pages (mkdocstrings syntax); Sphinx builds api_generated only
+    "*.md",
+    "**/*.md",
 ]
 
 # Suppress warnings for orphan documents (not in toctree)
@@ -95,7 +105,7 @@ napoleon_include_special_with_doc = True
 napoleon_use_admonition_for_examples = True
 napoleon_use_admonition_for_notes = True
 napoleon_use_admonition_for_references = True
-napoleon_use_ivar = False
+napoleon_use_ivar = True
 napoleon_use_param = True
 napoleon_use_rtype = True
 napoleon_preprocess_types = True
@@ -113,11 +123,14 @@ autodoc_default_options = {
     "undoc-members": True,
     "exclude-members": "__weakref__",
     "show-inheritance": True,
+    # Package pages skip names re-exported via __all__: each object is
+    # documented once, on its own module page.
+    "ignore-module-all": True,
 }
 
 autodoc_typehints = "description"
 autodoc_typehints_description_target = "documented"
-autodoc_type_aliases = {}
+autodoc_type_aliases: dict[str, str] = {}
 
 # =============================================================================
 # Autosummary Settings

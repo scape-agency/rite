@@ -4,7 +4,7 @@
 
 """
 Case Conversion Module
-=======================
+======================
 
 Functions for converting text between different case formats.
 

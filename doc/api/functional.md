@@ -9,10 +9,10 @@ level. Each submodule has its own page with full API details.
 
 ## Submodules
 
-- [Composition](functional/composition.md): Function composition utilities.
-- [Currying](functional/currying.md): Currying and partial application.
-- [Decorators](functional/decorators.md): Common decorators.
-- [Memoization](functional/memoization.md): Function result caching.
+-   [Composition](functional/composition.md): Function composition utilities.
+-   [Currying](functional/currying.md): Currying and partial application.
+-   [Decorators](functional/decorators.md): Common decorators.
+-   [Memoization](functional/memoization.md): Function result caching.
 
 ## Examples
 

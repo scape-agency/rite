@@ -4,7 +4,7 @@
 
 """
 Shortest Word Finder
-===================
+====================
 
 Find the shortest word in text.
 

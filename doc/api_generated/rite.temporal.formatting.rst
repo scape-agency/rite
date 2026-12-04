@@ -9,6 +9,7 @@ Submodules
 
    rite.temporal.formatting.format_human_readable
    rite.temporal.formatting.format_iso8601
+   rite.temporal.formatting.format_iso8601_utc
    rite.temporal.formatting.format_rfc3339
 
 Module contents

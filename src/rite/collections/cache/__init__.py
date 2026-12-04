@@ -4,7 +4,7 @@
 
 """
 Cache Collections Module
-=========================
+========================
 
 Provides caching data structures with various eviction policies.
 

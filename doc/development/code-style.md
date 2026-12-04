@@ -321,7 +321,7 @@ from typing import Any
 
 # Import | Local Modules
 from rite.crypto.hash import hash_sha256
-from rite.text.slug import slug_is_valid
+from rite.text.slug import is_valid_slug
 ```
 
 ### Import Rules

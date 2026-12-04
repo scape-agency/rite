@@ -1,6 +1,6 @@
 ---
 search:
-  boost: 2
+    boost: 2
 ---
 
 # Temporal Formatting
@@ -9,6 +9,6 @@ Date and time formatting utilities.
 
 ::: rite.temporal.formatting
 options:
-  show_root_heading: true
-  show_source: false
-  heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

@@ -4,7 +4,7 @@
 
 """
 Random URL-Safe String Generation
-==================================
+=================================
 
 Generate cryptographically secure URL-safe random strings.
 

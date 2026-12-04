@@ -9,9 +9,9 @@ The full reference for each area is on the submodule pages.
 
 ## Submodules
 
-- [URL](net/url.md): Parse and manipulate URLs.
-- [HTTP](net/http.md): HTTP utilities and status codes.
-- [Validation](net/validation.md): Validate network-related formats.
+-   [URL](net/url.md): Parse and manipulate URLs.
+-   [HTTP](net/http.md): HTTP utilities and status codes.
+-   [Validation](net/validation.md): Validate network-related formats.
 
 ## Examples
 

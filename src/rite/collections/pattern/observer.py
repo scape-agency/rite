@@ -103,7 +103,6 @@ class Observable:
         Get the number of attached observers.
 
         Returns:
-        -------
             int: Number of observers.
 
         """

@@ -4,7 +4,7 @@
 
 """
 Sentence Case Conversion
-=========================
+========================
 
 Convert text to Sentence case format.
 

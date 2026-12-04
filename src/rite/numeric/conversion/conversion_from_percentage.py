@@ -4,7 +4,7 @@
 
 """
 Decimal to Percentage Converter
-================================
+===============================
 
 Convert percentage to decimal.
 

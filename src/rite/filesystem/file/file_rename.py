@@ -33,13 +33,11 @@ def rename_file(
     """Rename a file within the specified directory.
 
     Args:
-    ----
         directory_path: The path to the directory containing the file.
         old_file_name: The current name of the file.
         new_file_name: The new name for the file.
 
     Raises:
-    ------
         FileNotFoundError: If the file to rename does not exist.
         OSError: If the rename operation fails.
 

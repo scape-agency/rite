@@ -7,7 +7,9 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
-   rite.text.sanitize.sanitize_clean
+   rite.text.sanitize.sanitize_ensure_str
+   rite.text.sanitize.sanitize_one_line
+   rite.text.sanitize.sanitize_strip_nul
    rite.text.sanitize.sanitize_text
 
 Module contents

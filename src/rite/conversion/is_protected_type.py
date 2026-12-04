@@ -51,15 +51,12 @@ def is_protected_type(obj: Any) -> bool:
     to strings or bytes when strings_only mode is enabled.
 
     Args:
-    ----
         obj: Object to check.
 
     Returns:
-    -------
         bool: True if obj is a protected type.
 
     Example:
-    -------
         >>> is_protected_type(42)
         True
         >>> is_protected_type(None)

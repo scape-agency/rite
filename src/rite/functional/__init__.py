@@ -4,7 +4,7 @@
 
 """
 Functional Programming Module
-==============================
+=============================
 
 Comprehensive functional programming utilities.
 

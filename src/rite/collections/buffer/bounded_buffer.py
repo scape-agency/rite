@@ -73,7 +73,6 @@ class BoundedBuffer:
             overflow_strategy: Behavior when buffer is full.
 
         Raises:
-        ------
             ValueError: If maxsize is below 1 or the strategy is unknown.
 
         """
@@ -105,11 +104,9 @@ class BoundedBuffer:
                 (None waits forever).
 
         Returns:
-        -------
             bool: True if item was added, False if refused or timed out.
 
         Raises:
-        ------
             OverflowError: If overflow_strategy is 'raise' and the buffer
                 is full.
 
@@ -147,7 +144,6 @@ class BoundedBuffer:
         Wakes one writer blocked by the ``'block'`` strategy.
 
         Returns:
-        -------
             Any | None: The oldest item or None.
 
         """
@@ -163,7 +159,6 @@ class BoundedBuffer:
         Return the oldest item without removing it.
 
         Returns:
-        -------
             Any | None: The oldest item or None if empty.
 
         """
@@ -178,7 +173,6 @@ class BoundedBuffer:
             index: Position in the buffer.
 
         Returns:
-        -------
             Any | None: The item or None if out of range.
 
         """
@@ -192,7 +186,6 @@ class BoundedBuffer:
         Get all items in the buffer.
 
         Returns:
-        -------
             list[Any]: All items in order (oldest first).
 
         """

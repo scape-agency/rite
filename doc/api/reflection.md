@@ -10,12 +10,12 @@ Detailed APIs live on the submodule pages.
 
 ## Submodules
 
-- [Importing](reflection/importing.md): Dynamic import utilities.
-- [Inspection](reflection/inspection.md): Introspection helpers for
-  objects and modules.
-- [Attributes](reflection/attributes.md): Attribute access helpers.
-- [Signature](reflection/signature.md): Function and method signature
-  utilities.
+-   [Importing](reflection/importing.md): Dynamic import utilities.
+-   [Inspection](reflection/inspection.md): Introspection helpers for
+    objects and modules.
+-   [Attributes](reflection/attributes.md): Attribute access helpers.
+-   [Signature](reflection/signature.md): Function and method signature
+    utilities.
 
 ## Examples
 

@@ -35,18 +35,15 @@ def move_file(
     Move a file from the current directory to a specified new directory.
 
     Args:
-    ----
         directory_path: The path of the current directory.
         file_name: The name of the file to be moved.
         new_directory: The destination directory.
 
     Raises:
-    ------
         FileNotFoundError: If the file to move does not exist.
         OSError: If the file could not be moved.
 
     Note:
-    ----
         If the destination directory doesn't exist, it will be created.
 
     """

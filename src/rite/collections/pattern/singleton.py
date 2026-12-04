@@ -11,25 +11,22 @@ design pattern. Classes using this metaclass ensure that only one instance of
 the class is created, regardless of how many times it is instantiated.
 
 Classes:
---------
-- SingletonMeta: A metaclass for implementing the Singleton pattern.
+    SingletonMeta: A metaclass for implementing the Singleton pattern.
 
 Features:
----------
-- Ensures a single instance of a class.
-- Thread-safe by default.
-- Provides an easy-to-use interface for creating Singleton classes.
+    - Ensures a single instance of a class.
+    - Thread-safe by default.
+    - Provides an easy-to-use interface for creating Singleton classes.
 
 Usage:
-------
-To use the Singleton pattern, define your class with `SingletonMeta` as its
-metaclass:
+    To use the Singleton pattern, define your class with ``SingletonMeta``
+    as its metaclass::
 
-    class MySingleton(metaclass=SingletonMeta):
-        pass  # pylint: disable=unnecessary-pass
+        class MySingleton(metaclass=SingletonMeta):
+            pass  # pylint: disable=unnecessary-pass
 
-Example:
---------
+Example::
+
     # Define a Singleton class
     class Configuration(metaclass=SingletonMeta):
         def __init__(self, value):
@@ -67,18 +64,14 @@ class SingletonMeta(type):
     A metaclass for implementing the Singleton pattern. This ensures that only
     one instance of a class exists throughout the application lifecycle.
 
-    Attributes
-    ----------
-    _instances : dict[type, Any]
-        A dictionary that maps classes to their single instances.
+    Attributes:
+        _instances: A dictionary that maps classes to their single
+            instances.
 
-    Methods
-    -------
-    __call__(*args, **kwargs):
-        Overrides the `__call__` method to control instance creation.
+    ``__call__`` controls instance creation (one instance per class).
 
-    Example
-    -------
+    Example::
+
         # Define a Singleton class
         class Configuration(metaclass=SingletonMeta):
             def __init__(self, value):
@@ -93,15 +86,12 @@ class SingletonMeta(type):
         Ensures that only one instance of the class is created. Updates
         attributes on subsequent calls.
 
-        Parameters:
-        -----------
-        *args, **kwargs:
-            Arguments passed to the class constructor.
+        Args:
+            *args: Positional arguments passed to the class constructor.
+            **kwargs: Keyword arguments passed to the class constructor.
 
-        Returns
-        -------
-        Any:
-            The single instance of the class.
+        Returns:
+            Any: The single instance of the class.
 
         """
         with SingletonMeta._lock:

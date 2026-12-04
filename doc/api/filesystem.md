@@ -16,10 +16,10 @@ Detailed APIs live on the individual submodule pages.
 
 ## Submodules
 
-- [File](filesystem/file.md): Read, write, copy, move, and delete files.
-- [Folder](filesystem/folder.md): Manage directories and list files.
-- [Path](filesystem/path.md): Path manipulation and validation.
-- [Compress](filesystem/compress.md): Gzip compression and decompression.
+-   [File](filesystem/file.md): Read, write, copy, move, and delete files.
+-   [Folder](filesystem/folder.md): Manage directories and list files.
+-   [Path](filesystem/path.md): Path manipulation and validation.
+-   [Compress](filesystem/compress.md): Gzip compression and decompression.
 
 ## Examples
 
@@ -29,8 +29,8 @@ Detailed APIs live on the individual submodule pages.
 from rite.filesystem import (
     file_read_text,
     file_write_text,
-    file_copy,
-    file_move
+    copy_file,
+    move_file,
 )
 
 # Read text file
@@ -40,10 +40,10 @@ content = file_read_text("input.txt")
 file_write_text("output.txt", "Hello World")
 
 # Copy file
-file_copy("source.txt", "destination.txt")
+copy_file("source.txt", "destination.txt")
 
 # Move file
-file_move("old.txt", "new.txt")
+move_file("old.txt", "new.txt")
 ```
 
 ### Path Management

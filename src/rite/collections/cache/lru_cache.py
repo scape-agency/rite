@@ -72,7 +72,6 @@ class LRUCache:
             ttl: Default time-to-live in seconds (None: no expiry).
 
         Raises:
-        ------
             ValueError: If capacity is below 1 or ttl is not positive.
 
         """
@@ -98,7 +97,6 @@ class LRUCache:
             now: The current monotonic time.
 
         Returns:
-        -------
             bool: True when the key holds a live entry.
 
         """
@@ -115,7 +113,6 @@ class LRUCache:
         Return the live (key, value) pairs, least recently used first.
 
         Returns:
-        -------
             list[tuple[Any, Any]]: Unexpired entries.
 
         """
@@ -132,7 +129,6 @@ class LRUCache:
             default: Returned when the key is missing or expired.
 
         Returns:
-        -------
             Any: The stored value (which may be None) or ``default``.
 
         """
@@ -188,7 +184,6 @@ class LRUCache:
             ttl: Time-to-live for a newly stored entry.
 
         Returns:
-        -------
             Any: The cached or newly computed value.
 
         """
@@ -208,7 +203,6 @@ class LRUCache:
             key: The key to delete.
 
         Returns:
-        -------
             bool: True if a live key was deleted, False otherwise.
 
         """
@@ -228,7 +222,6 @@ class LRUCache:
         Get all live keys in cache.
 
         Returns:
-        -------
             list[Any]: Keys, least recently used first.
 
         """
@@ -239,7 +232,6 @@ class LRUCache:
         Get all live values in cache.
 
         Returns:
-        -------
             list[Any]: Values, least recently used first.
 
         """
@@ -250,7 +242,6 @@ class LRUCache:
         Get all live key-value pairs.
 
         Returns:
-        -------
             list[tuple[Any, Any]]: (key, value) tuples, least recent first.
 
         """

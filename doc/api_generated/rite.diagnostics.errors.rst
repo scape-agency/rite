@@ -7,6 +7,7 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
+   rite.diagnostics.errors.errors_backoff_delay
    rite.diagnostics.errors.errors_catch
    rite.diagnostics.errors.errors_format_traceback
    rite.diagnostics.errors.errors_get_chain

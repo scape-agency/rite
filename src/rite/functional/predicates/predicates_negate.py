@@ -56,7 +56,7 @@ def predicates_negate(
         False
 
     Notes:
-        Equivalent to: lambda *args: not predicate(*args).
+        Equivalent to ``lambda *args: not predicate(*args)``.
     """
 
     @wraps(predicate)

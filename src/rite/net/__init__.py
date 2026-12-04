@@ -10,6 +10,7 @@ Comprehensive networking utilities for HTTP, URLs, requests,
 validation, and MIME types.
 
 This module provides utilities organized into semantic submodules:
+
 - email: Email addresses (domain, split)
 - http: HTTP utilities (status codes, methods, headers, dates,
   Authorization, Retry-After, Accept, X-Forwarded-For, signatures)

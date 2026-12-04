@@ -4,7 +4,7 @@
 
 """
 Exception Context Manager
-==========================
+=========================
 
 Context manager to catch and handle exceptions gracefully.
 

@@ -7,7 +7,6 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
-   rite.markup.entities.entities_decode
    rite.markup.entities.entities_encode
 
 Module contents

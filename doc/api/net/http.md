@@ -11,6 +11,6 @@ codes, methods, and header parsing.
 
 ::: rite.net.http
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

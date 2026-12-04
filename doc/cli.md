@@ -99,9 +99,11 @@ rite file-hash config.json --algorithm md5
 Display package information and available modules.
 
 **Options:**
-- None
+
+-   None
 
 **Example:**
+
 ```bash
 rite info
 ```
@@ -111,12 +113,15 @@ rite info
 Hash text using cryptographic algorithms.
 
 **Arguments:**
-- `text` - Text to hash
+
+-   `text` - Text to hash
 
 **Options:**
-- `-a, --algorithm {sha256,md5}` - Hash algorithm (default: sha256)
+
+-   `-a, --algorithm {sha256,md5}` - Hash algorithm (default: sha256)
 
 **Example:**
+
 ```bash
 rite hash "sensitive data" --algorithm sha256
 ```
@@ -126,10 +131,12 @@ rite hash "sensitive data" --algorithm sha256
 Generate UUIDs.
 
 **Options:**
-- `-n, --count <number>` - Number of UUIDs to generate (default: 1)
-- `--hex` - Output in hex format
+
+-   `-n, --count <number>` - Number of UUIDs to generate (default: 1)
+-   `--hex` - Output in hex format
 
 **Examples:**
+
 ```bash
 rite uuid
 rite uuid --count 10
@@ -141,9 +148,11 @@ rite uuid --hex
 Generate URL-friendly slugs.
 
 **Arguments:**
-- `text` - Text to slugify
+
+-   `text` - Text to slugify
 
 **Example:**
+
 ```bash
 rite slug "Product Name (2024)"
 # Output: product-name-2024
@@ -154,12 +163,15 @@ rite slug "Product Name (2024)"
 Convert text between different case formats.
 
 **Arguments:**
-- `text` - Text to convert
+
+-   `text` - Text to convert
 
 **Options:**
-- `-t, --type {snake,camel,pascal,kebab}` - Target case type (required)
+
+-   `-t, --type {snake,camel,pascal,kebab}` - Target case type (required)
 
 **Examples:**
+
 ```bash
 rite case "myVariableName" --type snake
 # Output: my_variable_name
@@ -173,12 +185,15 @@ rite case "my-css-class" --type camel
 Hash file contents.
 
 **Arguments:**
-- `file` - File to hash
+
+-   `file` - File to hash
 
 **Options:**
-- `-a, --algorithm {sha256,md5}` - Hash algorithm (default: sha256)
+
+-   `-a, --algorithm {sha256,md5}` - Hash algorithm (default: sha256)
 
 **Example:**
+
 ```bash
 rite file-hash package.json
 # Output: 5d41402abc4b2a76b9719d911017c592  package.json
@@ -212,8 +227,9 @@ python -m rite info
 ## Error Handling
 
 The CLI returns:
-- `0` - Success
-- `1` - Error (with message printed to stderr)
+
+-   `0` - Success
+-   `1` - Error (with message printed to stderr)
 
 Example error:
 
@@ -226,11 +242,12 @@ rite hash --algorithm invalid "text"
 ## Future Commands
 
 Planned additions:
-- `rite encode/decode` - Base64, URL encoding
-- `rite json` - JSON validation and formatting
-- `rite yaml` - YAML operations
-- `rite template` - File templating
-- `rite convert` - Unit conversions
+
+-   `rite encode/decode` - Base64, URL encoding
+-   `rite json` - JSON validation and formatting
+-   `rite yaml` - YAML operations
+-   `rite template` - File templating
+-   `rite convert` - Unit conversions
 
 ## Contributing
 

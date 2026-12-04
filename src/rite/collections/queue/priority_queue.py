@@ -57,7 +57,6 @@ class PriorityQueue:
         Remove and return the highest priority item.
 
         Returns:
-        -------
             Any: The highest priority item.
 
         """
@@ -70,7 +69,6 @@ class PriorityQueue:
         Return the highest priority item without removing it.
 
         Returns:
-        -------
             Any: The highest priority item.
 
         """
@@ -88,7 +86,6 @@ class PriorityQueue:
         Check if queue is empty.
 
         Returns:
-        -------
             bool: True if queue is empty.
 
         """

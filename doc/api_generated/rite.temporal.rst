@@ -11,6 +11,7 @@ Subpackages
    rite.temporal.datetime
    rite.temporal.duration
    rite.temporal.formatting
+   rite.temporal.range
    rite.temporal.timezone
 
 Module contents

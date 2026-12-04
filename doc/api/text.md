@@ -17,15 +17,16 @@ Each submodule page provides the detailed API reference.
 
 ## Submodules
 
-- [Case](text/case.md): Case conversion utilities.
-- [Slug](text/slug.md): Slug generation and validation.
-- [Analysis](text/analysis.md): Text analysis helpers.
-- [Validation](text/validation.md): Validate text input.
-- [Manipulation](text/manipulation.md): Text manipulation helpers.
-- [Search](text/search.md): Search within text.
-- [Sanitize](text/sanitize.md): Text sanitization utilities.
-- [Morse](text/morse.md): Morse code conversion.
-- [Random](text/random.md): Random text generation.
+-   [Case](text/case.md): Case conversion utilities.
+-   [Slug](text/slug.md): Slug generation and validation.
+-   [Analysis](text/analysis.md): Text analysis helpers.
+-   [Validation](text/validation.md): Validate text input.
+-   [Manipulation](text/manipulation.md): Text manipulation helpers.
+-   [Search](text/search.md): Search within text.
+-   [Sanitize](text/sanitize.md): Text sanitization utilities.
+-   [Morse](text/morse.md): Morse code conversion.
+-   [Random](text/random.md): Random text generation.
+
 ```python
 from rite.text import to_snake_case, slugify, text_truncate
 
@@ -45,8 +46,8 @@ short = text_truncate(long_text, 20)  # "This is a very l..."
 ### Advanced Examples
 
 ```python
+from rite.net.validation import validation_is_email
 from rite.text import (
-    text_is_email,
     text_pad_left,
     char_frequency,
     text_contains
@@ -54,7 +55,7 @@ from rite.text import (
 
 # Validation
 email = "user@example.com"
-is_valid = text_is_email(email)  # True
+is_valid = validation_is_email(email)  # True
 
 # Padding
 number = "42"

@@ -72,7 +72,6 @@ class TTLCache:
             max_size: Optional maximum cache size (at least 1).
 
         Raises:
-        ------
             ValueError: If ``default_ttl`` is not positive or
                 ``max_size`` is below 1.
 
@@ -96,7 +95,6 @@ class TTLCache:
             now: The current monotonic time.
 
         Returns:
-        -------
             bool: True when the key holds a live entry.
 
         """
@@ -117,7 +115,6 @@ class TTLCache:
             default: Returned when the key is missing or expired.
 
         Returns:
-        -------
             Any: The stored value (which may be None) or ``default``.
 
         """
@@ -157,7 +154,6 @@ class TTLCache:
             key: The key to delete.
 
         Returns:
-        -------
             bool: True if a live key was deleted, False otherwise.
 
         """
@@ -192,7 +188,6 @@ class TTLCache:
             key: The key to check.
 
         Returns:
-        -------
             float | None: Remaining seconds or None if not found/expired.
 
         """

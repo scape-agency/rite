@@ -11,6 +11,6 @@ with nested dictionaries, merging, filtering, and inverting mappings.
 
 ::: rite.collections.dict
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

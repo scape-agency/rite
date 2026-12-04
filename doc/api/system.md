@@ -17,11 +17,11 @@ Submodule pages contain the full API surface.
 
 ## Submodules
 
-- [Process](system/process.md): Run and manage system processes.
-- [Environment](system/environment.md): Manage environment variables.
-- [Platform](system/platform.md): Detect platform and system information.
-- [Path](system/path.md): System path operations.
-- [Shell](system/shell.md): Shell command utilities.
+-   [Process](system/process.md): Run and manage system processes.
+-   [Environment](system/environment.md): Manage environment variables.
+-   [Platform](system/platform.md): Detect platform and system information.
+-   [Path](system/path.md): System path operations.
+-   [Shell](system/shell.md): Shell command utilities.
 
 ## Examples
 

@@ -4,7 +4,7 @@
 
 """
 Average Word Length
-==================
+===================
 
 Calculate average word length in text.
 

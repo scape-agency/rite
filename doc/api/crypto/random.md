@@ -11,6 +11,6 @@ random generators built on Python's secrets and os.urandom.
 
 ::: rite.crypto.random
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

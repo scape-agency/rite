@@ -67,7 +67,6 @@ class BinaryTreeNode:
         Check if node is a leaf.
 
         Returns:
-        -------
             bool: True if node has no children.
 
         """
@@ -78,7 +77,6 @@ class BinaryTreeNode:
         Check if node has left child.
 
         Returns:
-        -------
             bool: True if left child exists.
 
         """
@@ -89,7 +87,6 @@ class BinaryTreeNode:
         Check if node has right child.
 
         Returns:
-        -------
             bool: True if right child exists.
 
         """
@@ -100,7 +97,6 @@ class BinaryTreeNode:
         Get height of subtree rooted at this node.
 
         Returns:
-        -------
             int: Height of subtree.
 
         """
@@ -116,7 +112,6 @@ class BinaryTreeNode:
         Perform in-order traversal (left, root, right).
 
         Returns:
-        -------
             list[Any]: Values in in-order.
 
         """
@@ -137,7 +132,6 @@ class BinaryTreeNode:
         Perform pre-order traversal (root, left, right).
 
         Returns:
-        -------
             list[Any]: Values in pre-order.
 
         """
@@ -157,7 +151,6 @@ class BinaryTreeNode:
         Perform post-order traversal (left, right, root).
 
         Returns:
-        -------
             list[Any]: Values in post-order.
 
         """

@@ -33,16 +33,13 @@ def extension_normalize(
     Strips whitespace and leading dots, converts to lowercase.
 
     Args:
-    ----
         extension: Extension string (e.g. ".JPG", " pdf ", "tar.gz").
         leading_dot: If True, return with a leading ".".
 
     Returns:
-    -------
         str | None: Normalized extension, or None if empty/None.
 
     Example:
-    -------
         >>> extension_normalize(".JPG")
         'jpg'
         >>> extension_normalize(" PDF ", leading_dot=True)

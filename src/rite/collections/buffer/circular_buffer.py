@@ -20,7 +20,6 @@ Features:
 - Check if the buffer is empty or full.
 
 Usage:
-------
     buffer = CircularBuffer(size=5)
     buffer.append(1)
     buffer.append(2)
@@ -83,10 +82,8 @@ class CircularBuffer:
         """
         Initializes a CircularBuffer instance.
 
-        Parameters:
-        -----------
-        size : int
-            The maximum number of elements the buffer can hold.
+        Args:
+            size: The maximum number of elements the buffer can hold.
         """
         if size <= 0:
             raise ValueError("Capacity must be at least 1")
@@ -115,10 +112,8 @@ class CircularBuffer:
         Adds a value to the buffer. Overwrites the oldest element if the
         buffer is full.
 
-        Parameters:
-        -----------
-        value : Any
-            The value to add to the buffer.
+        Args:
+            value: The value to add to the buffer.
         """
         self.buffer[self.index] = value
         self.index = (self.index + 1) % self.capacity

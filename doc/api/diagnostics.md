@@ -9,10 +9,10 @@ Detailed APIs are documented on the submodule pages.
 
 ## Submodules
 
-- [Logging](diagnostics/logging.md): Structured logging utilities.
-- [Profiling](diagnostics/profiling.md): Performance profiling tools.
-- [Error Handling](diagnostics/errors.md): Error management utilities.
-- [Metrics](diagnostics/metrics.md): Application metrics collection.
+-   [Logging](diagnostics/logging.md): Structured logging utilities.
+-   [Profiling](diagnostics/profiling.md): Performance profiling tools.
+-   [Error Handling](diagnostics/errors.md): Error management utilities.
+-   [Metrics](diagnostics/metrics.md): Application metrics collection.
 
 ## Examples
 

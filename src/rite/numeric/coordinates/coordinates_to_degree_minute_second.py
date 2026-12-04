@@ -4,7 +4,7 @@
 
 """
 Degree-Minute-Second Converter
-===============================
+==============================
 
 Convert float to degree-minute-second format.
 

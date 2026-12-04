@@ -11,6 +11,6 @@ values, computing floors and ceilings, and truncating.
 
 ::: rite.numeric.rounding
 options:
-    show_root_heading: true
-    show_source: false
-    heading_level: 2
+show_root_heading: true
+show_source: false
+heading_level: 2

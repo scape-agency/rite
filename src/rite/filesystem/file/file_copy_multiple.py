@@ -37,7 +37,6 @@ def copy_files(
     Copy files from source directory to target directory.
 
     Args:
-    ----
         source_dir: Path to the source directory.
         target_dir: Path to the destination directory.
         recursive: If True, copy all files recursively from subdirectories.
@@ -45,7 +44,6 @@ def copy_files(
         preserve_metadata: If True, preserve file metadata using copy2.
 
     Raises:
-    ------
         FileNotFoundError: If the source directory does not exist.
 
     """

@@ -8,7 +8,9 @@ Submodules
    :maxdepth: 4
 
    rite.markup.markdown.markdown_escape
+   rite.markup.markdown.markdown_split_title
    rite.markup.markdown.markdown_to_html
+   rite.markup.markdown.markdown_to_text
 
 Module contents
 ---------------

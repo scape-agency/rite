@@ -4,7 +4,7 @@
 
 """
 Uppercase Conversion
-=====================
+====================
 
 Convert text to UPPERCASE format.
 

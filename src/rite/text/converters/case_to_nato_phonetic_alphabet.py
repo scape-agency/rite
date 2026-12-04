@@ -4,7 +4,7 @@
 
 """
 NATO Phonetic Alphabet Converter
-=================================
+================================
 
 Translate text to NATO phonetic alphabet.
 

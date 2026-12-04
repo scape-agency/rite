@@ -7,6 +7,7 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
+   rite.conversion.units.units_bytes
    rite.conversion.units.units_length
    rite.conversion.units.units_temperature
    rite.conversion.units.units_time

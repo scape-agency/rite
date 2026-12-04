@@ -4,7 +4,7 @@
 
 """
 Buffer Collections Module
-==========================
+=========================
 
 Provides various buffer data structures for specialized data storage patterns.
 

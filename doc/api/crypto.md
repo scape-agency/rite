@@ -16,10 +16,10 @@ Each submodule page contains the detailed API reference.
 
 ## Submodules
 
-- [Hash](crypto/hash.md): Cryptographic hash functions.
-- [UUID](crypto/uuid.md): Generate and validate UUIDs.
-- [Random](crypto/random.md): Cryptographically secure random generation.
-- [Cipher](crypto/cipher.md): Classical cipher implementations.
+-   [Hash](crypto/hash.md): Cryptographic hash functions.
+-   [UUID](crypto/uuid.md): Generate and validate UUIDs.
+-   [Random](crypto/random.md): Cryptographically secure random generation.
+-   [Cipher](crypto/cipher.md): Classical cipher implementations.
 
 ## Examples
 

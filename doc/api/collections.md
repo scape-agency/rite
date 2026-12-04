@@ -17,27 +17,28 @@ dedicated pages below.
 
 ## Submodules
 
-- [Cache](collections/cache.md): LRU, LFU, and TTL caches.
-- [Buffer](collections/buffer.md): Circular and sliding window buffers.
-- [Dictionary Utilities](collections/dict.md): Deep dictionary helpers.
-- [List Utilities](collections/list.md): Advanced list operations.
-- [Tree Structures](collections/tree.md): Trees, binary trees, and tries.
+-   [Cache](collections/cache.md): LRU, LFU, and TTL caches.
+-   [Buffer](collections/buffer.md): Circular and sliding window buffers.
+-   [Dictionary Utilities](collections/dict.md): Deep dictionary helpers.
+-   [List Utilities](collections/list.md): Advanced list operations.
+-   [Tree Structures](collections/tree.md): Trees, binary trees, and tries.
 
 ## Examples
 
 ```python
 from rite.collections import (
-    lru_cache,
-    circular_buffer,
+    CircularBuffer,
+    LRUCache,
     dict_deep_get,
-    list_chunk
+    list_chunk,
 )
 
 # LRU Cache
-cache = lru_cache(maxsize=100)
+cache = LRUCache(capacity=100)
+cache.put("key", "value")
 
 # Circular Buffer
-buffer = circular_buffer(capacity=10)
+buffer = CircularBuffer(size=10)
 buffer.append(1)
 buffer.append(2)
 

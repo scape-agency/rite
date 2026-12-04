@@ -4,7 +4,7 @@
 
 """
 MIME Type Guessing Utility
-===========================================
+==========================
 
 Best-effort MIME type detection for heterogeneous inputs. Supports:
 - UploadedFile-like objects (honors explicit `content_type` if present)

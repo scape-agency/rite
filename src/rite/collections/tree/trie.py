@@ -87,7 +87,6 @@ class Trie:
             word: The word to search for.
 
         Returns:
-        -------
             bool: True if word exists in trie.
 
         """
@@ -104,7 +103,6 @@ class Trie:
             prefix: The prefix to check.
 
         Returns:
-        -------
             bool: True if prefix exists in trie.
 
         """
@@ -118,7 +116,6 @@ class Trie:
             word: The word to look up.
 
         Returns:
-        -------
             Any | None: Associated value or None if not found.
 
         """
@@ -135,7 +132,6 @@ class Trie:
             word: The word to delete.
 
         Returns:
-        -------
             bool: True if word was deleted, False if not found.
 
         """
@@ -172,7 +168,6 @@ class Trie:
             prefix: The prefix to match.
 
         Returns:
-        -------
             list[str]: List of words with the prefix.
 
         """
@@ -193,7 +188,6 @@ class Trie:
         Get all words stored in the trie.
 
         Returns:
-        -------
             list[str]: All words in the trie.
 
         """
@@ -209,7 +203,6 @@ class Trie:
             prefix: The prefix to find.
 
         Returns:
-        -------
             TrieNode | None: The node or None if not found.
 
         """

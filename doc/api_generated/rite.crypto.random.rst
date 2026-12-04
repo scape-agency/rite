@@ -11,6 +11,7 @@ Submodules
    rite.crypto.random.random_choice
    rite.crypto.random.random_hex
    rite.crypto.random.random_int
+   rite.crypto.random.random_string
    rite.crypto.random.random_urlsafe
 
 Module contents

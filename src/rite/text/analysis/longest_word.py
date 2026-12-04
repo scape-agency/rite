@@ -4,7 +4,7 @@
 
 """
 Longest Word Finder
-==================
+===================
 
 Find the longest word in text.
 

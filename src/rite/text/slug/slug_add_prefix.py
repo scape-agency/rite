@@ -4,7 +4,7 @@
 
 """
 Add Slug Prefix Function
-=========================
+========================
 
 Add a prefix to a slug.
 

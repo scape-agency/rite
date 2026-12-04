@@ -13,15 +13,6 @@ Subpackages
    rite.diagnostics.metrics
    rite.diagnostics.profiling
 
-Submodules
-----------
-
-.. toctree::
-   :maxdepth: 4
-
-   rite.diagnostics.error_handler
-   rite.diagnostics.logger
-
 Module contents
 ---------------
 

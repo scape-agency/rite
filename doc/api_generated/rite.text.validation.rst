@@ -9,7 +9,6 @@ Submodules
 
    rite.text.validation.text_is_alpha
    rite.text.validation.text_is_alphanumeric
-   rite.text.validation.text_is_email
    rite.text.validation.text_is_numeric
 
 Module contents

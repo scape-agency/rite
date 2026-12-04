@@ -7,6 +7,7 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
+   rite.diagnostics.logging.logging_json_formatter
    rite.diagnostics.logging.logging_structured
    rite.diagnostics.logging.logging_to_console
    rite.diagnostics.logging.logging_to_file

@@ -9,10 +9,10 @@ The detailed APIs live on the individual submodule pages.
 
 ## Submodules
 
-- [HTML](markup/html.md): HTML manipulation and sanitization.
-- [XML](markup/xml.md): XML parsing and formatting.
-- [Markdown](markup/markdown.md): Markdown processing.
-- [Entities](markup/entities.md): HTML entity encoding/decoding.
+-   [HTML](markup/html.md): HTML manipulation and sanitization.
+-   [XML](markup/xml.md): XML parsing and formatting.
+-   [Markdown](markup/markdown.md): Markdown processing.
+-   [Entities](markup/entities.md): HTML entity encoding/decoding.
 
 ## Examples
 

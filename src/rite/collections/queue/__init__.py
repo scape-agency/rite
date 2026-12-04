@@ -4,7 +4,7 @@
 
 """
 Queue Collections Module
-=========================
+========================
 
 Provides specialized queue implementations.
 

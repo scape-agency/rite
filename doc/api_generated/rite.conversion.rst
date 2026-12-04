@@ -18,10 +18,7 @@ Submodules
    :maxdepth: 4
 
    rite.conversion.is_protected_type
-   rite.conversion.to_bool
    rite.conversion.to_bytes
-   rite.conversion.to_number
-   rite.conversion.to_percentage
 
 Module contents
 ---------------

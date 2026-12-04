@@ -9,21 +9,11 @@ Subpackages
 
    rite.numeric.conversion
    rite.numeric.coordinates
+   rite.numeric.formatting
    rite.numeric.math
    rite.numeric.range
    rite.numeric.rounding
    rite.numeric.statistics
-
-Submodules
-----------
-
-.. toctree::
-   :maxdepth: 4
-
-   rite.numeric.clamp
-   rite.numeric.float_to_degree_minute
-   rite.numeric.float_to_degree_minute_second
-   rite.numeric.value_to_decimal
 
 Module contents
 ---------------

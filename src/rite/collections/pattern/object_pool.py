@@ -80,7 +80,6 @@ class ObjectPool:
         Acquire an object from the pool.
 
         Returns:
-        -------
             Any: An object from the pool or newly created.
 
         """
@@ -102,7 +101,6 @@ class ObjectPool:
             obj: The object to release.
 
         Raises:
-        ------
             ValueError: If object was not acquired from this pool.
 
         """
@@ -127,7 +125,6 @@ class ObjectPool:
         Get total number of objects managed by pool.
 
         Returns:
-        -------
             int: Total objects (available + in use).
 
         """
@@ -138,7 +135,6 @@ class ObjectPool:
         Get number of available objects.
 
         Returns:
-        -------
             int: Number of available objects.
 
         """
@@ -149,7 +145,6 @@ class ObjectPool:
         Get number of objects currently in use.
 
         Returns:
-        -------
             int: Number of in-use objects.
 
         """

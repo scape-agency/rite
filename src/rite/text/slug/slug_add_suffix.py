@@ -4,7 +4,7 @@
 
 """
 Add Slug Suffix Function
-=========================
+========================
 
 Add a suffix to a slug.
 

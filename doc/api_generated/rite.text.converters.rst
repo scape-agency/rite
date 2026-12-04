@@ -21,11 +21,6 @@ Submodules
    rite.text.converters.case_to_vowel_concatenation
    rite.text.converters.case_to_vowel_removal
    rite.text.converters.converter_string_to_binary
-   rite.text.converters.converter_string_to_bool
-   rite.text.converters.converter_string_to_datetime
-   rite.text.converters.converter_string_to_decimal
-   rite.text.converters.converter_string_to_float
-   rite.text.converters.converter_string_to_int
    rite.text.converters.string_clean
 
 Module contents

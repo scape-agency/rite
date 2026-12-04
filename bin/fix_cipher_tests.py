@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-Script to implement crypto cipher tests.
-"""
+"""Script to implement crypto cipher tests."""
 
 # Import | Standard Library
 from pathlib import Path
