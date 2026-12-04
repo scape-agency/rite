@@ -14,7 +14,7 @@ Tests for rite.temporal.formatting.format_rfc3339.
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Import | Libraries
 import pytest
@@ -47,7 +47,7 @@ class TestFormatRfc3339:
         """Test RFC3339 format with naive datetime."""
         dt = datetime(2024, 12, 27, 15, 30, 45)
         result = format_rfc3339(dt)
-        assert result == "2024-12-27T15:30:45"
+        assert result == "2024-12-27T15:30:45+00:00"
 
     def test_includes_t_separator(self) -> None:
         """Test that format includes T separator."""
@@ -101,3 +101,22 @@ class TestFormatRfc3339:
         result = format_rfc3339(dt)
         # RFC3339 result should be parseable as ISO format
         assert datetime.fromisoformat(result) == dt
+
+
+def test_format_rfc3339_keeps_offset() -> None:
+    """An aware datetime keeps its own offset."""
+    tz = timezone(timedelta(hours=5, minutes=30))
+    dt = datetime(2024, 1, 1, 12, 0, tzinfo=tz)
+    assert format_rfc3339(dt) == "2024-01-01T12:00:00+05:30"
+
+
+def test_format_rfc3339_none_and_timespec() -> None:
+    """None passes; seconds precision works; no-seconds precisions raise."""
+    assert format_rfc3339(None) is None
+    dt = datetime(2024, 1, 1, 12, 0, 0, 999999, tzinfo=timezone.utc)
+    assert (
+        format_rfc3339(dt, timespec="seconds") == "2024-01-01T12:00:00+00:00"
+    )
+    for spec in ("hours", "minutes"):
+        with pytest.raises(ValueError):
+            format_rfc3339(dt, timespec=spec)  # type: ignore[arg-type]

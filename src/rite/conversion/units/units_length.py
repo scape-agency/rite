@@ -11,9 +11,9 @@ Convert between meters, feet, inches, miles, and kilometers.
 Examples
 --------
 >>> from rite.conversion.units import units_meters_to_feet
->>> units_meters_to_feet(1)
+>>> round(units_meters_to_feet(1), 5)
 3.28084
->>> units_meters_to_feet(10)
+>>> round(units_meters_to_feet(10), 4)
 32.8084
 
 """
@@ -41,12 +41,15 @@ def units_meters_to_feet(meters: float) -> float:
         Length in feet.
 
     Examples:
-        >>> units_meters_to_feet(1)
+        >>> round(units_meters_to_feet(1), 5)
         3.28084
-        >>> units_meters_to_feet(10)
+        >>> round(units_meters_to_feet(10), 4)
         32.8084
+
+    Notes:
+        Uses the exact international foot (0.3048 m).
     """
-    return meters * 3.28084
+    return meters / 0.3048
 
 
 def units_feet_to_meters(feet: float) -> float:
@@ -65,7 +68,7 @@ def units_feet_to_meters(feet: float) -> float:
         >>> round(units_feet_to_meters(10), 2)
         3.05
     """
-    return feet / 3.28084
+    return feet * 0.3048
 
 
 def units_meters_to_inches(meters: float) -> float:
@@ -84,7 +87,7 @@ def units_meters_to_inches(meters: float) -> float:
         >>> round(units_meters_to_inches(0.1), 2)
         3.94
     """
-    return meters * 39.3701
+    return meters / 0.0254
 
 
 def units_inches_to_meters(inches: float) -> float:
@@ -103,7 +106,7 @@ def units_inches_to_meters(inches: float) -> float:
         >>> round(units_inches_to_meters(10), 2)
         0.25
     """
-    return inches / 39.3701
+    return inches * 0.0254
 
 
 def units_meters_to_kilometers(meters: float) -> float:
@@ -160,7 +163,7 @@ def units_meters_to_miles(meters: float) -> float:
         >>> round(units_meters_to_miles(1000), 2)
         0.62
     """
-    return meters / 1609.34
+    return meters / 1609.344
 
 
 def units_miles_to_meters(miles: float) -> float:
@@ -174,12 +177,12 @@ def units_miles_to_meters(miles: float) -> float:
         Length in meters.
 
     Examples:
-        >>> round(units_miles_to_meters(1), 2)
-        1609.34
+        >>> round(units_miles_to_meters(1), 3)
+        1609.344
         >>> round(units_miles_to_meters(10), 2)
-        16093.4
+        16093.44
     """
-    return miles * 1609.34
+    return miles * 1609.344
 
 
 # =============================================================================

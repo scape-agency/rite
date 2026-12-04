@@ -38,6 +38,9 @@ def math_sign(value: float) -> int:
     Returns:
         -1 if negative, 0 if zero, 1 if positive.
 
+    Raises:
+        ValueError: For NaN, which is neither.
+
     Examples:
         >>> math_sign(-5)
         -1
@@ -49,6 +52,8 @@ def math_sign(value: float) -> int:
     Notes:
         Uses integer comparison for zero check.
     """
+    if value != value:
+        raise ValueError("NaN has no sign")
     if value < 0:
         return -1
     elif value > 0:

@@ -23,48 +23,70 @@ Examples
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+from collections.abc import Iterable
+import math
+from typing import Any, overload, TypeVar
+
+# Import | Local Modules
+from ._missing import MISSING
+
+# =============================================================================
+# Types
+# =============================================================================
+
+_D = TypeVar("_D")
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def statistics_median(values: list[float]) -> float:
+@overload
+def statistics_median(values: Iterable[float]) -> float: ...
+
+
+@overload
+def statistics_median(values: Iterable[float], default: _D) -> float | _D: ...
+
+
+def statistics_median(values: Iterable[float], default: Any = MISSING) -> Any:
     """
     Calculate median of numbers.
 
     Args:
-        values: List of numbers.
+        values: Numbers (any iterable, a generator too).
+        default: Returned for an empty input; without it an empty input
+            raises.
 
     Returns:
-        Median value.
+        The middle value for an odd count, the mean of the two middle
+        values for an even count; NaN when any value is NaN (sorting
+        cannot place it); or ``default``.
 
     Raises:
-        ValueError: If values list is empty.
+        ValueError: If there are no values and no ``default``.
 
     Examples:
         >>> statistics_median([1, 2, 3, 4, 5])
         3
         >>> statistics_median([1, 2, 3, 4])
         2.5
-        >>> statistics_median([5])
-        5
-
-    Notes:
-        Middle value for odd length.
-        Average of two middle values for even length.
+        >>> statistics_median([], default=0.0)
+        0.0
     """
-    if not values:
-        raise ValueError("Cannot calculate median of empty list")
-
-    sorted_values = sorted(values)
-    n = len(sorted_values)
-
+    data = list(values)
+    if not data:
+        if default is MISSING:
+            raise ValueError("Cannot calculate median of empty list")
+        return default
+    if any(v != v for v in data):
+        return math.nan
+    data.sort()
+    n = len(data)
     if n % 2 == 0:
-        # Even: average of two middle values
-        return (sorted_values[n // 2 - 1] + sorted_values[n // 2]) / 2
-    else:
-        # Odd: middle value
-        return sorted_values[n // 2]
+        return (data[n // 2 - 1] + data[n // 2]) / 2
+    return data[n // 2]
 
 
 # =============================================================================

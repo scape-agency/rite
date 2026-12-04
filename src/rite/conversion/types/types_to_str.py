@@ -69,8 +69,8 @@ def types_to_str(
     if isinstance(x, str):
         return x
 
-    if isinstance(x, bytes):
-        return x.decode(encoding, errors="replace")
+    if isinstance(x, (bytes, bytearray, memoryview)):
+        return bytes(x).decode(encoding, errors="replace")
 
     return str(x)
 

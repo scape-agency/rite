@@ -35,7 +35,9 @@ from __future__ import annotations
 from .statistics_mean import statistics_mean
 from .statistics_median import statistics_median
 from .statistics_min_max import statistics_max, statistics_min
+from .statistics_percentile import statistics_percentile
 from .statistics_sum import statistics_sum
+from .statistics_weighted_mean import statistics_weighted_mean
 
 # =============================================================================
 # Exports
@@ -47,4 +49,6 @@ __all__: list[str] = [
     "statistics_sum",
     "statistics_min",
     "statistics_max",
+    "statistics_percentile",
+    "statistics_weighted_mean",
 ]

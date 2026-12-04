@@ -42,3 +42,10 @@ def test_types_to_str_bytes_decoding() -> None:
     """Test that bytes are decoded using the given encoding."""
     value = "héllo".encode("utf-8")
     assert types_to_str(value) == "héllo"
+
+
+def test_types_to_str_bytes_like() -> None:
+    """bytearray and memoryview decode like bytes; bad bytes are replaced."""
+    assert types_to_str(bytearray(b"abc")) == "abc"
+    assert types_to_str(memoryview(b"abc")) == "abc"
+    assert types_to_str(b"\xff") == "\ufffd"

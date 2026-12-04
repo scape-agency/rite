@@ -14,7 +14,7 @@ Tests for rite.temporal.timezone.timezone_convert.
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Import | Libraries
 import pytest
@@ -100,3 +100,17 @@ class TestTimezoneConvert:
         assert result.tzinfo is not None
         # Year, month should remain same (datetime representation may differ)
         assert result.year == 2024
+
+
+def test_timezone_convert_naive_is_utc() -> None:
+    """A naive datetime is read as UTC, not as host local time."""
+    result = timezone_convert(datetime(2024, 12, 27, 12, 0), "Asia/Tokyo")
+    assert result.hour == 21
+    assert result.utcoffset() == timedelta(hours=9)
+
+
+def test_timezone_convert_accepts_tzinfo() -> None:
+    """The target may be any tzinfo."""
+    dt = datetime(2024, 12, 27, 12, 0, tzinfo=timezone.utc)
+    result = timezone_convert(dt, timezone(timedelta(hours=-2)))
+    assert result.hour == 10

@@ -13,9 +13,9 @@ including creation, parsing, formatting, and conversions.
 
 Examples
 --------
->>> from rite.temporal.datetime import datetime_now, datetime_format
->>> now = datetime_now()
->>> datetime_format(now)
+>>> from datetime import datetime
+>>> from rite.temporal.datetime import datetime_format
+>>> datetime_format(datetime(2024, 12, 27, 15, 30))
 '2024-12-27 15:30:00'
 
 """
@@ -28,11 +28,12 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .date_parse_iso import date_parse_iso
 from .datetime_format import datetime_format
 from .datetime_from_timestamp import datetime_from_timestamp
 from .datetime_now import datetime_now
 from .datetime_parse import datetime_parse
-from .datetime_to_iso import datetime_to_iso
+from .datetime_parse_iso import datetime_parse_iso
 from .datetime_to_timestamp import datetime_to_timestamp
 
 # =============================================================================
@@ -40,10 +41,11 @@ from .datetime_to_timestamp import datetime_to_timestamp
 # =============================================================================
 
 __all__: list[str] = [
-    "datetime_now",
-    "datetime_from_timestamp",
-    "datetime_to_timestamp",
-    "datetime_parse",
+    "date_parse_iso",
     "datetime_format",
-    "datetime_to_iso",
+    "datetime_from_timestamp",
+    "datetime_now",
+    "datetime_parse",
+    "datetime_parse_iso",
+    "datetime_to_timestamp",
 ]

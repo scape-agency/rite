@@ -25,7 +25,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime
+from datetime import datetime, timezone, tzinfo
 from zoneinfo import ZoneInfo
 
 # =============================================================================
@@ -33,28 +33,33 @@ from zoneinfo import ZoneInfo
 # =============================================================================
 
 
-def timezone_convert(dt: datetime, target_tz: str) -> datetime:
+def timezone_convert(dt: datetime, target_tz: str | tzinfo) -> datetime:
     """
     Convert datetime to target timezone.
 
     Args:
-        dt: Datetime object (should be timezone-aware).
-        target_tz: Target timezone name (IANA).
+        dt: Datetime object. A naive one is read as UTC (not as the
+            host's local time, which differs per machine).
+        target_tz: Target timezone: an IANA name or any ``tzinfo``.
 
     Returns:
-        Datetime in target timezone.
+        The same instant in the target timezone.
+
+    Raises:
+        zoneinfo.ZoneInfoNotFoundError: For an unknown zone name.
 
     Examples:
         >>> from datetime import datetime, timezone
         >>> dt = datetime(2024, 12, 27, 12, 0, tzinfo=timezone.utc)
-        >>> timezone_convert(dt, "America/New_York")
-        datetime.datetime(2024, 12, 27, 7, 0, ...)
-
-    Notes:
-        Input datetime should be timezone-aware.
-        Returns new datetime object.
+        >>> timezone_convert(dt, "America/New_York").hour
+        7
+        >>> timezone_convert(datetime(2024, 12, 27, 12, 0), "Asia/Tokyo").hour
+        21
     """
-    return dt.astimezone(ZoneInfo(target_tz))
+    zone = ZoneInfo(target_tz) if isinstance(target_tz, str) else target_tz
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(zone)
 
 
 # =============================================================================

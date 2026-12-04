@@ -14,7 +14,7 @@ Tests for rite.temporal.formatting.format_iso8601.
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Import | Libraries
 import pytest
@@ -94,3 +94,19 @@ class TestFormatIso8601:
         """Test ISO8601 format for various datetimes."""
         result = format_iso8601(dt)
         assert result.startswith(expected_part)
+
+
+def test_format_iso8601_none_zulu_timespec() -> None:
+    """None passes; zulu writes Z for UTC only; timespec is honoured."""
+    utc = datetime(2024, 1, 1, 12, 0, 0, 123456, tzinfo=timezone.utc)
+    cet = datetime(2024, 1, 1, 12, 0, tzinfo=timezone(timedelta(hours=1)))
+    assert format_iso8601(None) is None
+    assert format_iso8601(utc, zulu=True) == "2024-01-01T12:00:00.123456Z"
+    assert (
+        format_iso8601(utc, timespec="milliseconds", zulu=True)
+        == "2024-01-01T12:00:00.123Z"
+    )
+    assert format_iso8601(cet, zulu=True) == "2024-01-01T12:00:00+01:00"
+    assert format_iso8601(datetime(2024, 1, 1), zulu=True) == (
+        "2024-01-01T00:00:00"
+    )

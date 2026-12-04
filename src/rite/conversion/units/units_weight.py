@@ -84,7 +84,7 @@ def units_grams_to_pounds(grams: float) -> float:
         >>> round(units_grams_to_pounds(1000), 2)
         2.2
     """
-    return grams / 453.592
+    return grams / 453.59237
 
 
 def units_pounds_to_grams(pounds: float) -> float:
@@ -103,7 +103,7 @@ def units_pounds_to_grams(pounds: float) -> float:
         >>> round(units_pounds_to_grams(2.2), 2)
         997.9
     """
-    return pounds * 453.592
+    return pounds * 453.59237
 
 
 def units_grams_to_ounces(grams: float) -> float:
@@ -122,7 +122,7 @@ def units_grams_to_ounces(grams: float) -> float:
         >>> round(units_grams_to_ounces(100), 2)
         3.53
     """
-    return grams / 28.3495
+    return grams / 28.349523125
 
 
 def units_ounces_to_grams(ounces: float) -> float:
@@ -141,7 +141,7 @@ def units_ounces_to_grams(ounces: float) -> float:
         >>> round(units_ounces_to_grams(10), 2)
         283.5
     """
-    return ounces * 28.3495
+    return ounces * 28.349523125
 
 
 # =============================================================================

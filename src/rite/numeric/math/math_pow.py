@@ -23,6 +23,9 @@ Examples
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import math
+
 # =============================================================================
 # Functions
 # =============================================================================
@@ -37,7 +40,13 @@ def math_pow(base: float, exponent: float) -> float:
         exponent: Exponent.
 
     Returns:
-        Result of base ** exponent.
+        ``base`` to the power ``exponent``, always a float.
+
+    Raises:
+        ValueError: For a negative base with a fractional exponent (no
+            real result; ``**`` would return a complex number) and for
+            ``0`` to a negative power.
+        OverflowError: When the result is too large for a float.
 
     Examples:
         >>> math_pow(2, 3)
@@ -48,10 +57,9 @@ def math_pow(base: float, exponent: float) -> float:
         0.5
 
     Notes:
-        Wrapper around ** operator for consistency.
+        Uses ``math.pow``, so the result is a real float.
     """
-    result: float = base**exponent
-    return result
+    return math.pow(base, exponent)
 
 
 # =============================================================================

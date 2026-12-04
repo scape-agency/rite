@@ -13,6 +13,11 @@ Tests for rite.conversion.types.types_to_float.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+from decimal import Decimal
+from fractions import Fraction
+import math
+
 # Import | Libraries
 import pytest
 
@@ -65,3 +70,41 @@ def test_types_to_float_pattern_match() -> None:
     # Valid float with whitespace uses pattern
     result = types_to_float("  42.5  ", None)
     assert result == 42.5
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (Decimal("2.5"), 2.5),
+        (Fraction(1, 4), 0.25),
+        (10**400, math.inf),
+        (-(10**400), -math.inf),
+        ("1e400", math.inf),
+        ("inf", math.inf),
+        (Decimal("1e400"), math.inf),
+    ],
+)
+def test_types_to_float_numbers(value: object, expected: float) -> None:
+    """Decimal and Fraction convert; overflow becomes an infinity."""
+    assert types_to_float(value) == expected
+
+
+def test_types_to_float_nan_passes_without_finite() -> None:
+    """NaN is a float unless finite=True."""
+    result = types_to_float("nan")
+    assert result is not None and math.isnan(result)
+    assert types_to_float(Decimal("sNaN"), -1.0) == -1.0
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["nan", "inf", "-inf", "1e400", float("nan"), 10**400, Decimal("NaN")],
+)
+def test_types_to_float_finite_only(value: object) -> None:
+    """finite=True turns NaN and infinities into the default."""
+    assert types_to_float(value, 0.0, finite=True) == 0.0
+
+
+def test_types_to_float_finite_keeps_finite() -> None:
+    """finite=True keeps a finite number."""
+    assert types_to_float(" 2.5 ", finite=True) == 2.5

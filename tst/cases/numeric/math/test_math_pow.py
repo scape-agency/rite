@@ -40,3 +40,21 @@ from rite.numeric.math.math_pow import (
 def test_math_pow(base: float, exponent: float, expected: float) -> None:
     """Test math_pow() with various bases and exponents."""
     assert math_pow(base, exponent) == expected
+
+
+def test_math_pow_returns_float() -> None:
+    """Integer arguments still give a float."""
+    assert isinstance(math_pow(2, 3), float)
+
+
+@pytest.mark.parametrize("base, exponent", [(-8, 1 / 3), (0, -1)])
+def test_math_pow_no_real_result(base: float, exponent: float) -> None:
+    """No complex results: a domain error raises ValueError."""
+    with pytest.raises(ValueError):
+        math_pow(base, exponent)
+
+
+def test_math_pow_overflow() -> None:
+    """A result beyond the float range raises OverflowError."""
+    with pytest.raises(OverflowError):
+        math_pow(10, 400)

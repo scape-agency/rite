@@ -39,3 +39,14 @@ from rite.numeric.math.math_sign import (
 def test_math_sign(value: float, expected: int) -> None:
     """Test math_sign() with various values."""
     assert math_sign(value) == expected
+
+
+def test_math_sign_nan_raises() -> None:
+    """NaN has no sign."""
+    with pytest.raises(ValueError):
+        math_sign(float("nan"))
+
+
+def test_math_sign_negative_zero() -> None:
+    """Negative zero is zero."""
+    assert math_sign(-0.0) == 0

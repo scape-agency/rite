@@ -10,7 +10,6 @@ Provides utilities for converting various types to bytes.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -23,7 +22,6 @@ import os
 from typing import Any
 
 # Import | Local Modules
-# Import | Local
 from .is_protected_type import is_protected_type
 
 # =============================================================================

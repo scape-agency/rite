@@ -42,7 +42,8 @@ def types_to_list(x: Any, split_strings: bool = False) -> list[Any]:
 
     Args:
         x: Value to convert to list.
-        split_strings: If True, strings become list of chars.
+        split_strings: If True, strings become a list of characters (and
+            bytes a list of ints); otherwise they are wrapped whole.
 
     Returns:
         List representation of the value.
@@ -64,7 +65,7 @@ def types_to_list(x: Any, split_strings: bool = False) -> list[Any]:
     if isinstance(x, list):
         return x
 
-    if isinstance(x, str):
+    if isinstance(x, (str, bytes, bytearray)):
         if split_strings:
             return list(x)
         return [x]

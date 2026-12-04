@@ -39,25 +39,37 @@ def coordinates_to_degree_minute_second(
     """
     Convert float to degree-minute-second format.
 
+    A negative value carries its sign on the first non-zero part, so a
+    value between -1 and 0 keeps it: ``-0.5`` is ``(0, -30, 0.0)`` and
+    ``-0.001`` is ``(0, 0, -3.6)``.
+
     Args:
-        value: Float value to convert.
-        absolute: Use absolute value.
+        value: Float value to convert (e.g. decimal degrees).
+        absolute: Drop the sign.
 
     Returns:
         Tuple of (degrees, minutes, seconds).
 
+    Raises:
+        ValueError: When ``value`` is NaN or infinite.
+
     Examples:
         >>> coordinates_to_degree_minute_second(12.5)
         (12, 30, 0.0)
-        >>> coordinates_to_degree_minute_second(-12.508333)
-        (-12, 30, 30.0)
+        >>> coordinates_to_degree_minute_second(-12.5)
+        (-12, 30, 0.0)
+        >>> coordinates_to_degree_minute_second(-0.5)
+        (0, -30, 0.0)
         >>> coordinates_to_degree_minute_second(-12.5, absolute=True)
         (12, 30, 0.0)
 
     Notes:
-        Seconds are in range [0, 60).
+        Minutes and seconds (as magnitudes) are in range [0, 60).
     """
-    invert = not absolute and value < 0
+    if not math.isfinite(value):
+        raise ValueError(f"Cannot split a non-finite value: {value!r}")
+
+    negative = not absolute and value < 0
     value = abs(value)
 
     degrees = int(value)
@@ -65,8 +77,13 @@ def coordinates_to_degree_minute_second(
     minutes = int(minutes_float)
     seconds = (minutes_float - minutes) * 60
 
-    if invert:
-        degrees = -degrees
+    if negative:
+        if degrees:
+            degrees = -degrees
+        elif minutes:
+            minutes = -minutes
+        else:
+            seconds = -seconds
 
     return degrees, minutes, seconds
 

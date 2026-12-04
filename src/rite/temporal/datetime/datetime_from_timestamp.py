@@ -23,7 +23,7 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 
 # =============================================================================
 # Functions
@@ -31,14 +31,15 @@ from datetime import datetime, timezone
 
 
 def datetime_from_timestamp(
-    timestamp: int | float, tz: timezone | None = None
+    timestamp: int | float, tz: tzinfo | None = None
 ) -> datetime:
     """
     Create datetime from UNIX timestamp.
 
     Args:
         timestamp: UNIX timestamp (seconds since epoch).
-        tz: Timezone. Defaults to UTC.
+        tz: Any ``tzinfo`` (``timezone.utc``, a ``ZoneInfo``, ...).
+            Defaults to UTC.
 
     Returns:
         Datetime object.

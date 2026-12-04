@@ -6,7 +6,8 @@
 Number Conversion
 =================
 
-Parse numbers from strings including those with units or suffixes.
+Parse numbers from strings including those with units or suffixes. The one
+lenient number parser of rite.
 
 Examples
 --------
@@ -15,6 +16,8 @@ Examples
 45.5
 >>> types_to_number("20 m")
 20.0
+>>> types_to_number("1e3")
+1000.0
 
 """
 
@@ -26,15 +29,21 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+import math
 import re
 from typing import Any
+
+# Import | Local Modules
+from .types_to_float import types_to_float
 
 # =============================================================================
 # Pattern
 # =============================================================================
 
-_number_pat = re.compile(
-    r"^\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*[a-zA-Z%/]*?\s*$",
+#: ``"-12.5 m"``, ``"45 %"``, ``"100/ha"``, ``"1."``, ``"1e3"``, ``".5"``.
+_NUMBER_PATTERN = re.compile(
+    r"^\s*([-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?)"
+    r"(?:\s*[a-zA-Z%/]+)?\s*$",
 )
 
 # =============================================================================
@@ -42,43 +51,53 @@ _number_pat = re.compile(
 # =============================================================================
 
 
-def types_to_number(x: Any, default: float | None = None) -> float | None:
+def types_to_number(
+    x: Any,
+    default: float | None = None,
+    *,
+    finite: bool = False,
+) -> float | None:
     """
-    Parse a number from strings like '20 m', '45.5 %', '100/ha'.
+    Parse a number from a value like ``20``, ``"20 m"``, ``"45.5 %"``.
+
+    Numbers (``bool`` included, as ``0.0``/``1.0``) go through
+    :func:`types_to_float`. Strings must hold one number with an optional
+    exponent, followed by an optional unit of ASCII letters, ``%`` or
+    ``/``. Only a ``.`` decimal point is read: digit grouping
+    (``"1,234.50"``) or a decimal comma (``"1,5"``) give ``default``
+    rather than a guess, since ``"1,234"`` reads differently per locale.
 
     Args:
-        x: Value to convert (number, string, or None).
-        default: Default value if parsing fails.
+        x: Value to convert.
+        default: Value returned when no number is found.
+        finite: Return ``default`` for NaN and infinities (``"1e400"``
+            overflows to infinity).
 
     Returns:
-        Float representation or default/None if parsing fails.
+        The number as a float, or ``default``.
 
     Examples:
         >>> types_to_number("45.5 %")
         45.5
         >>> types_to_number(100)
         100.0
-        >>> types_to_number("1.5e3")
-        1500.0
-        >>> types_to_number("invalid")
-
+        >>> types_to_number(".5")
+        0.5
         >>> types_to_number("invalid", 0.0)
         0.0
         >>> types_to_number("20 meters")
         20.0
     """
-    if x is None:
-        return default
-
-    if isinstance(x, (int, float)):
-        return float(x)
-
     if isinstance(x, str):
-        match = _number_pat.match(x)
-        if match:
-            return float(match.group(1))
+        match = _NUMBER_PATTERN.match(x)
+        if match is None:
+            return default
+        value = float(match.group(1))
+        if finite and not math.isfinite(value):
+            return default
+        return value
 
-    return default
+    return types_to_float(x, default, finite=finite)
 
 
 # =============================================================================

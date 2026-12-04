@@ -37,3 +37,19 @@ def test_statistics_median_empty_raises() -> None:
     """statistics_median() should raise on empty list."""
     with pytest.raises(ValueError):
         statistics_median([])
+
+
+def test_statistics_median_default_and_iterables() -> None:
+    """Default for empty input; any iterable; input left unsorted."""
+    assert statistics_median([], 0.0) == 0.0
+    assert statistics_median([], default=None) is None
+    assert statistics_median(x for x in (3, 1, 2)) == 2
+    data = [3, 1, 2]
+    statistics_median(data)
+    assert data == [3, 1, 2]
+
+
+def test_statistics_median_nan() -> None:
+    """A NaN value gives NaN rather than an arbitrary middle."""
+    result = statistics_median([1.0, float("nan"), 3.0])
+    assert result != result

@@ -12,8 +12,9 @@ This module provides utilities organized into semantic submodules:
 - math: Basic math operations (clamp, abs, sign, power)
 - conversion: Type conversions (decimal, percentage)
 - coordinates: Geographic coordinate conversions (DMS)
+- formatting: Locale-aware number formatting (decimal, percent)
 - rounding: Rounding operations (round, floor, ceil, trunc)
-- statistics: Statistical calculations (mean, median, sum)
+- statistics: Statistical calculations (mean, median, percentile, ...)
 - range: Range operations (normalize, scale, in_range)
 
 Examples
@@ -24,14 +25,7 @@ Examples
 >>> statistics_mean([1, 2, 3, 4, 5])
 3.0
 
-Legacy Functions
-----------------
->>> from rite.numeric import clamp
->>> clamp(5, 0, 10)
-5
-
 """
-
 
 # =============================================================================
 # Imports
@@ -41,9 +35,6 @@ Legacy Functions
 from __future__ import annotations
 
 # Import | Local Modules
-# Import | Legacy
-from .clamp import clamp
-
 # Import | Conversion Utilities
 from .conversion import (
     conversion_from_percentage,
@@ -57,8 +48,16 @@ from .coordinates import (
     coordinates_to_degree_minute,
     coordinates_to_degree_minute_second,
 )
-from .float_to_degree_minute import float_to_degree_minute
-from .float_to_degree_minute_second import float_to_degree_minute_second
+
+# Import | Formatting Utilities
+from .formatting import (
+    format_decimal,
+    format_number_locale,
+    format_number_pattern,
+    format_percent,
+    NUMBER_LOCALES,
+    NumberLocale,
+)
 
 # Import | Math Utilities
 from .math import math_abs, math_clamp, math_pow, math_sign
@@ -80,20 +79,16 @@ from .statistics import (
     statistics_mean,
     statistics_median,
     statistics_min,
+    statistics_percentile,
     statistics_sum,
+    statistics_weighted_mean,
 )
-from .value_to_decimal import value_to_decimal
 
 # =============================================================================
 # Exports
 # =============================================================================
 
 __all__: list[str] = [
-    # Legacy Functions
-    "clamp",
-    "float_to_degree_minute",
-    "float_to_degree_minute_second",
-    "value_to_decimal",
     # Math Utilities
     "math_clamp",
     "math_abs",
@@ -107,6 +102,13 @@ __all__: list[str] = [
     "coordinates_to_degree_minute",
     "coordinates_to_degree_minute_second",
     "coordinates_from_degree_minute_second",
+    # Formatting Utilities
+    "NUMBER_LOCALES",
+    "NumberLocale",
+    "format_decimal",
+    "format_number_locale",
+    "format_number_pattern",
+    "format_percent",
     # Rounding Utilities
     "rounding_round",
     "rounding_floor",
@@ -115,6 +117,8 @@ __all__: list[str] = [
     # Statistics Utilities
     "statistics_mean",
     "statistics_median",
+    "statistics_percentile",
+    "statistics_weighted_mean",
     "statistics_sum",
     "statistics_min",
     "statistics_max",

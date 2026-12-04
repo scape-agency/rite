@@ -29,10 +29,15 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .duration_format import duration_format
+from .duration_format_clock import duration_format_clock
+from .duration_format_compact import duration_format_compact
+from .duration_format_minutes import duration_format_minutes
 from .duration_from_days import duration_from_days
 from .duration_from_hours import duration_from_hours
 from .duration_from_minutes import duration_from_minutes
 from .duration_from_seconds import duration_from_seconds
+from .duration_parse import duration_parse
 from .duration_to_seconds import duration_to_seconds
 
 # =============================================================================
@@ -40,9 +45,14 @@ from .duration_to_seconds import duration_to_seconds
 # =============================================================================
 
 __all__: list[str] = [
-    "duration_from_seconds",
-    "duration_from_minutes",
-    "duration_from_hours",
+    "duration_format",
+    "duration_format_clock",
+    "duration_format_compact",
+    "duration_format_minutes",
     "duration_from_days",
+    "duration_from_hours",
+    "duration_from_minutes",
+    "duration_from_seconds",
+    "duration_parse",
     "duration_to_seconds",
 ]

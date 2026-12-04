@@ -49,3 +49,10 @@ def test_types_to_list_strings_and_scalars() -> None:
     assert types_to_list("hello", split_strings=False) == ["hello"]
     assert types_to_list(42) == [42]
     assert types_to_list(None) == [None]
+
+
+def test_types_to_list_bytes_wrapped_whole() -> None:
+    """bytes are wrapped like strings unless split_strings is set."""
+    assert types_to_list(b"ab") == [b"ab"]
+    assert types_to_list(bytearray(b"ab")) == [bytearray(b"ab")]
+    assert types_to_list(b"ab", split_strings=True) == [97, 98]

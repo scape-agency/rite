@@ -14,12 +14,15 @@ Tests for rite.temporal.datetime.datetime_to_timestamp.
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Import | Libraries
 import pytest
 
 # Import | Local Modules
+from rite.temporal.datetime.datetime_from_timestamp import (
+    datetime_from_timestamp,
+)
 from rite.temporal.datetime.datetime_to_timestamp import (
     datetime_to_timestamp,
 )
@@ -90,9 +93,6 @@ class TestDatetimeToTimestamp:
 
     def test_roundtrip_conversion(self) -> None:
         """Test conversion back and forth."""
-        # Import | Local Modules
-        from rite.temporal.datetime import datetime_from_timestamp
-
         dt_original = datetime(2024, 6, 15, 14, 30, 45, tzinfo=timezone.utc)
         timestamp = datetime_to_timestamp(dt_original)
         dt_recovered = datetime_from_timestamp(timestamp)
@@ -103,3 +103,36 @@ class TestDatetimeToTimestamp:
         assert dt_recovered.hour == dt_original.hour
         assert dt_recovered.minute == dt_original.minute
         assert dt_recovered.second == dt_original.second
+
+
+def test_datetime_to_timestamp_naive_is_utc_by_default() -> None:
+    """A naive datetime is read as UTC, the same on every host."""
+    assert datetime_to_timestamp(datetime(1970, 1, 2)) == 86400
+
+
+def test_datetime_to_timestamp_naive_local() -> None:
+    """naive="local" reads a naive datetime in the host timezone."""
+    naive = datetime(2024, 6, 15, 12, 0)
+    expected = int(naive.timestamp())
+    assert datetime_to_timestamp(naive, naive="local") == expected
+
+
+def test_datetime_to_timestamp_bad_naive_mode() -> None:
+    """An unknown naive mode raises."""
+    with pytest.raises(ValueError):
+        datetime_to_timestamp(datetime(2024, 1, 1), naive="x")  # type: ignore
+
+
+def test_datetime_to_timestamp_float_and_floor() -> None:
+    """as_float keeps the fraction; ints floor (also before 1970)."""
+    dt = datetime(1970, 1, 1, 0, 0, 1, 500000, tzinfo=timezone.utc)
+    assert datetime_to_timestamp(dt, as_float=True) == 1.5
+    before = datetime(1969, 12, 31, 23, 59, 59, 500000, tzinfo=timezone.utc)
+    assert datetime_to_timestamp(before) == -1
+    assert datetime_to_timestamp(before, as_float=True) == -0.5
+
+
+def test_datetime_to_timestamp_aware_offset() -> None:
+    """An aware datetime in another zone gives the same instant."""
+    tz = timezone(timedelta(hours=2))
+    assert datetime_to_timestamp(datetime(1970, 1, 1, 2, tzinfo=tz)) == 0

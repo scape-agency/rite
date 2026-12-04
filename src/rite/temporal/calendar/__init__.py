@@ -30,8 +30,16 @@ True
 from __future__ import annotations
 
 # Import | Local Modules
+from .calendar_add_business_days import calendar_add_business_days
+from .calendar_add_months import calendar_add_months
+from .calendar_business_days_between import calendar_business_days_between
+from .calendar_doy_to_month_day import calendar_doy_to_month_day
+from .calendar_easter_sunday import calendar_easter_sunday
+from .calendar_is_business_day import calendar_is_business_day
 from .calendar_is_leap_year import calendar_is_leap_year
+from .calendar_month_bounds import calendar_month_bounds
 from .calendar_month_days import calendar_month_days
+from .calendar_quarter import calendar_quarter
 from .calendar_weekday import calendar_weekday
 
 # =============================================================================
@@ -39,7 +47,15 @@ from .calendar_weekday import calendar_weekday
 # =============================================================================
 
 __all__: list[str] = [
+    "calendar_add_business_days",
+    "calendar_add_months",
+    "calendar_business_days_between",
+    "calendar_doy_to_month_day",
+    "calendar_easter_sunday",
+    "calendar_is_business_day",
     "calendar_is_leap_year",
+    "calendar_month_bounds",
     "calendar_month_days",
+    "calendar_quarter",
     "calendar_weekday",
 ]

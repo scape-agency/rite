@@ -6,7 +6,8 @@
 Percentage Conversion
 =====================
 
-Convert values to percentage (0-100 range).
+Convert values to a percentage (0-100 range). The one percentage parser of
+rite.
 
 Examples
 --------
@@ -15,6 +16,8 @@ Examples
 35.0
 >>> types_to_percentage("35%")
 35.0
+>>> types_to_percentage("1%")
+1.0
 
 """
 
@@ -26,14 +29,21 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+import math
 import re
 from typing import Any
+
+# Import | Local Modules
+from .types_to_float import types_to_float
 
 # =============================================================================
 # Pattern
 # =============================================================================
 
-_percent_pat = re.compile(r"^\s*(?P<num>[-+]?\d*\.?\d+)\s*%?\s*$")
+_PERCENT_PATTERN = re.compile(
+    r"^\s*(?P<num>[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?)"
+    r"(?:\s*(?P<pct>%))?\s*$",
+)
 
 # =============================================================================
 # Functions
@@ -46,55 +56,62 @@ def types_to_percentage(
     clamp: bool = True,
 ) -> float | None:
     """
-    Convert value to percentage (0-100).
+    Convert a value to a percentage (0-100).
 
-    Accepts 35, "35", "35%", 0.35 (interpreted as 35% if 0<=x<=1).
+    - A number in the closed interval ``[0, 1]`` is a fraction and is
+      scaled by 100 (``0.35`` → ``35.0``); other numbers are taken as
+      they are (``35`` → ``35.0``).
+    - A string follows the same rule, except that an explicit ``%`` means
+      the number already is a percentage: ``"1%"`` → ``1.0`` but
+      ``"1"`` → ``100.0``.
+    - ``None``, booleans, NaN and unparsable values give ``default``.
 
     Args:
         x: Value to convert (number, string, or None).
-        default: Default value if conversion fails.
-        clamp: If True, clamp result to 0-100 range.
+        default: Value returned when ``x`` cannot be read.
+        clamp: Clamp the result to ``[0, 100]``.
 
     Returns:
-        Percentage value (0.0-100.0) or default if conversion fails.
+        The percentage, or ``default``.
 
     Examples:
         >>> types_to_percentage(0.35)
         35.0
-        >>> types_to_percentage("35%")
-        35.0
+        >>> types_to_percentage("0.5%")
+        0.5
         >>> types_to_percentage(150)
         100.0
         >>> types_to_percentage(150, clamp=False)
         150.0
-        >>> types_to_percentage("invalid")
-
         >>> types_to_percentage("invalid", 0.0)
         0.0
+        >>> types_to_percentage(True) is None
+        True
     """
-    if x is None:
+    if x is None or isinstance(x, bool):
         return default
 
-    if isinstance(x, (int, float)):
-        val = float(x)
-        # If 0..1, treat as fraction
-        if 0 <= val <= 1.0:
-            val = val * 100.0
-    elif isinstance(x, str):
-        match = _percent_pat.match(x)
-        if not match:
+    explicit = False
+    value: float | None
+    if isinstance(x, str):
+        match = _PERCENT_PATTERN.match(x)
+        if match is None:
             return default
-        val = float(match.group("num"))
-        # If 0..1 as string, treat as fraction
-        if 0 <= val <= 1.0:
-            val = val * 100.0
+        value = float(match.group("num"))
+        explicit = match.group("pct") is not None
     else:
+        value = types_to_float(x)
+
+    if value is None or math.isnan(value):
         return default
+
+    if not explicit and 0.0 <= value <= 1.0:
+        value *= 100.0
 
     if clamp:
-        return max(0.0, min(100.0, val))
+        return max(0.0, min(100.0, value))
 
-    return val
+    return value
 
 
 # =============================================================================

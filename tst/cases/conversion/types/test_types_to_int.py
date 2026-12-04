@@ -13,6 +13,10 @@ Tests for rite.conversion.types.types_to_int.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+from decimal import Decimal
+from fractions import Fraction
+
 # Import | Libraries
 import pytest
 
@@ -63,3 +67,32 @@ def test_types_to_int_pattern_match() -> None:
     # Valid int with whitespace uses pattern
     result = types_to_int("  99  ", None)
     assert result == 99
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (float("inf"), -1),
+        (float("-inf"), -1),
+        (float("nan"), -1),
+        (Decimal("NaN"), -1),
+        (Decimal("Infinity"), -1),
+        (Decimal("12.9"), 12),
+        (Decimal("-12.9"), -12),
+        (Fraction(7, 2), 3),
+        (-3.9, -3),
+        ("3.5", -1),
+        ("", -1),
+        ("9" * 5000, -1),
+        (b"42", -1),
+        (10**30, 10**30),
+    ],
+)
+def test_types_to_int_edge_cases(value: object, expected: int) -> None:
+    """Non-finite values give the default; Decimal and Fraction truncate."""
+    assert types_to_int(value, -1) == expected
+
+
+def test_types_to_int_returns_plain_int_for_bool() -> None:
+    """A bool comes back as a plain int."""
+    assert type(types_to_int(True)) is int

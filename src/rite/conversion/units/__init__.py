@@ -35,6 +35,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .units_bytes import units_bytes_to_string
 from .units_length import (
     units_feet_to_meters,
     units_inches_to_meters,
@@ -77,6 +78,8 @@ from .units_weight import (
 # =============================================================================
 
 __all__: list[str] = [
+    # Bytes
+    "units_bytes_to_string",
     # Temperature
     "units_celsius_to_fahrenheit",
     "units_fahrenheit_to_celsius",

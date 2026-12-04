@@ -42,3 +42,34 @@ def test_math_clamp(
 ) -> None:
     """Test math_clamp() with various values."""
     assert math_clamp(value, minimum, maximum) == expected
+
+
+def test_math_clamp_none_passes_through() -> None:
+    """None comes back as None."""
+    assert math_clamp(None, 0, 10) is None
+
+
+def test_math_clamp_nan_passes_through() -> None:
+    """NaN is not turned into a bound."""
+    result = math_clamp(float("nan"), 0, 10)
+    assert result != result
+
+
+def test_math_clamp_infinities() -> None:
+    """Infinities clamp to the bounds."""
+    assert math_clamp(float("inf"), 0, 10) == 10
+    assert math_clamp(float("-inf"), 0, 10) == 0
+
+
+def test_math_clamp_equal_bounds() -> None:
+    """Equal bounds pin the value."""
+    assert math_clamp(7, 3, 3) == 3
+
+
+@pytest.mark.parametrize(
+    "minimum, maximum", [(10, 0), (float("nan"), 1), (0, float("nan"))]
+)
+def test_math_clamp_bad_bounds(minimum: float, maximum: float) -> None:
+    """Reversed or NaN bounds raise."""
+    with pytest.raises(ValueError):
+        math_clamp(5, minimum, maximum)

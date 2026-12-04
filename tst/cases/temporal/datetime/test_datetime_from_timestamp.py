@@ -15,6 +15,7 @@ from __future__ import annotations
 
 # Import | Standard Library
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 # Import | Libraries
 import pytest
@@ -93,3 +94,9 @@ class TestDatetimeFromTimestamp:
         assert result.year == year
         assert result.month == month
         assert result.day == day
+
+
+def test_datetime_from_timestamp_accepts_zoneinfo() -> None:
+    """Any tzinfo works, a ZoneInfo too."""
+    result = datetime_from_timestamp(0, ZoneInfo("Europe/Amsterdam"))
+    assert result.hour == 1

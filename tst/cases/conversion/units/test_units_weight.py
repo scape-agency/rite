@@ -101,3 +101,11 @@ def test_units_grams_to_ounces(grams: float, expected: float) -> None:
 def test_units_ounces_to_grams(ounces: float, expected: float) -> None:
     """Convert ounces to grams using documented factor."""
     assert units_ounces_to_grams(ounces) == pytest.approx(expected, rel=1e-2)
+
+
+def test_units_weight_exact_definitions() -> None:
+    """The avoirdupois pound and ounce are exact."""
+    assert units_pounds_to_grams(1) == 453.59237
+    assert units_ounces_to_grams(1) == 28.349523125
+    assert units_grams_to_pounds(453.59237) == 1.0
+    assert units_grams_to_ounces(28.349523125) == 1.0

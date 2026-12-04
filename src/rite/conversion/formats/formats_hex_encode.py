@@ -31,7 +31,7 @@ from __future__ import annotations
 
 
 def formats_hex_encode(data: bytes | str, encoding: str = "utf-8") -> str:
-    """
+    r"""
     Encode bytes to hexadecimal string.
 
     Args:
@@ -46,7 +46,7 @@ def formats_hex_encode(data: bytes | str, encoding: str = "utf-8") -> str:
         '68656c6c6f'
         >>> formats_hex_encode("hello")
         '68656c6c6f'
-        >>> formats_hex_encode(b"\\x00\\xff")
+        >>> formats_hex_encode(b"\x00\xff")
         '00ff'
     """
     if isinstance(data, str):

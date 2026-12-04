@@ -30,6 +30,7 @@ from __future__ import annotations
 # Import | Local Modules
 from .format_human_readable import format_human_readable
 from .format_iso8601 import format_iso8601
+from .format_iso8601_utc import format_iso8601_utc
 from .format_rfc3339 import format_rfc3339
 
 # =============================================================================
@@ -37,7 +38,8 @@ from .format_rfc3339 import format_rfc3339
 # =============================================================================
 
 __all__: list[str] = [
-    "format_iso8601",
-    "format_rfc3339",
     "format_human_readable",
+    "format_iso8601",
+    "format_iso8601_utc",
+    "format_rfc3339",
 ]

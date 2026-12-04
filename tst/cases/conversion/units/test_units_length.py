@@ -129,3 +129,13 @@ def test_units_meters_to_miles(meters: float, expected: float) -> None:
 def test_units_miles_to_meters(miles: float, expected: float) -> None:
     """Convert miles to meters using documented factor."""
     assert units_miles_to_meters(miles) == pytest.approx(expected, rel=1e-2)
+
+
+def test_units_length_exact_definitions() -> None:
+    """The international foot, inch and mile are exact."""
+    assert units_feet_to_meters(1) == 0.3048
+    assert units_inches_to_meters(1) == 0.0254
+    assert units_miles_to_meters(1) == 1609.344
+    assert units_meters_to_feet(0.3048) == 1.0
+    assert units_meters_to_inches(0.0254) == 1.0
+    assert units_meters_to_miles(1609.344) == 1.0

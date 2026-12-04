@@ -16,6 +16,7 @@ from __future__ import annotations
 # Import | Standard Library
 from datetime import datetime, timezone
 import time
+from zoneinfo import ZoneInfo
 
 # Import | Local Modules
 from rite.temporal.datetime.datetime_now import (
@@ -75,3 +76,9 @@ class TestDatetimeNow:
         result = datetime_now()
         current_year = datetime.now(timezone.utc).year
         assert result.year == current_year
+
+
+def test_datetime_now_accepts_zoneinfo() -> None:
+    """Any tzinfo works, a ZoneInfo too."""
+    zone = ZoneInfo("Europe/Amsterdam")
+    assert datetime_now(zone).tzinfo is zone

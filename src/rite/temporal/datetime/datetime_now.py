@@ -24,19 +24,20 @@ datetime.datetime(2025, 12, 27, ...)
 from __future__ import annotations
 
 # Import | Standard Library
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def datetime_now(tz: timezone | None = None) -> datetime:
+def datetime_now(tz: tzinfo | None = None) -> datetime:
     """
     Get current datetime.
 
     Args:
-        tz: Timezone. Defaults to UTC.
+        tz: Any ``tzinfo`` (``timezone.utc``, a ``ZoneInfo``, ...).
+            Defaults to UTC.
 
     Returns:
         Current datetime object.

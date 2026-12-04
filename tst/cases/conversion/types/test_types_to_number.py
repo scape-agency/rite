@@ -13,6 +13,10 @@ Tests for rite.conversion.types.types_to_number.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import math
+import time
+
 # Import | Libraries
 import pytest
 
@@ -52,3 +56,46 @@ def test_types_to_number(
 ) -> None:
     """Test types_to_number() parsing numeric prefixes from strings."""
     assert types_to_number(value, default) == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("1e3", 1000.0),
+        ("1E-2 m", 0.01),
+        ("1.", 1.0),
+        (".5", 0.5),
+        ("+3", 3.0),
+        ("1e", 1.0),
+        ("1,5", None),
+        ("1,234.50", None),
+        ("1 2", None),
+        ("- 1", None),
+        ("", None),
+        ("1e400", math.inf),
+        (10**400, math.inf),
+        (True, 1.0),
+    ],
+)
+def test_types_to_number_formats(
+    value: object, expected: float | None
+) -> None:
+    """Exponents, bare points and overflow; grouping is refused."""
+    assert types_to_number(value) == expected
+
+
+@pytest.mark.parametrize("value", ["1e400", "-1e400", 10**400, "nan"])
+def test_types_to_number_finite_only(value: object) -> None:
+    """finite=True refuses infinities and NaN."""
+    assert types_to_number(value, -1.0, finite=True) == -1.0
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["1" * 50000 + "!", "1" + " " * 50000 + "!", "1" + "m" * 50000 + "!"],
+)
+def test_types_to_number_hostile_input_is_fast(value: str) -> None:
+    """Long hostile strings fail in linear time."""
+    start = time.perf_counter()
+    assert types_to_number(value) is None
+    assert time.perf_counter() - start < 1.0
