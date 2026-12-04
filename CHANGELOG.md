@@ -4,6 +4,149 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/scape-agency/rite/compare/v0.2.4...v0.3.0) (2026-12-04)
+
+### 💥 Breaking Changes
+
+* Remove duplicate functions; one canonical name each:
+  `rite.text.clean` → `one_line`; `rite.text.text_is_email` →
+  `rite.net.validation.validation_is_email`; `rite.markup.html_clean` →
+  `html_to_text`; `rite.markup.html_strip_tags` → `html_remove_elements`;
+  `rite.markup.entities_decode` → `html_unescape`;
+  `rite.markup.sanitize_filename` → `rite.filesystem.filename_sanitize`;
+  `to_bool`, `to_number`, `to_percentage` → `types_to_*`;
+  `rite.numeric.clamp` → `math_clamp`; `float_to_degree_minute(_second)` →
+  `coordinates_to_degree_minute(_second)`; `value_to_decimal` →
+  `conversion_to_decimal`; `datetime_to_iso` → `format_iso8601`;
+  `convert_string_to_bool/int/float/decimal/datetime` → `types_to_bool`,
+  `types_to_int`, `types_to_float`, `conversion_to_decimal`,
+  `datetime_parse_iso`; `types_to_bytes` → `rite.conversion.to_bytes`;
+  `formats_json_encode` → `json_dumps` / `json_canonical`;
+  `mimetype_guess_from_path` → `rite.net.mime.mime_guess_type`;
+  `ErrorHandler`, `Logger`, `run_command`, `get_escaped_command_arg` and
+  `rite.system.path.path_exists/path_is_dir/path_is_file` removed (use
+  `rite.diagnostics.logging`, `process_run`, `shell_escape`,
+  `rite.filesystem`); `hash_sha256_hmac` / `hash_sha512_hmac` →
+  `hash_hmac`; `is_valid_uuid` → `uuid_is_valid`.
+* Remove the gzip and spooled-file settings classes; pass `max_size`,
+  `tmp_dir`, `chunk_size` and `max_output_size` as keyword arguments.
+* Security helpers now fail closed: `sanitize_html` is an allowlist parser
+  (second argument `tags`), `sanitize_url` allows http, https and mailto
+  and refuses relative URLs unless `allow_relative=True`,
+  `markdown_to_html` escapes raw HTML, `path_safe_join` keeps the leading
+  `/` and refuses any `..` escape, `path_secure` keeps subfolders,
+  `request_get`/`request_post` only open http(s), cap the body at 10 MiB,
+  keep `HTTPError` and ignore environment proxies unless
+  `use_proxies=True`.
+* Behaviour changes: `slugify` folds Latin letters (ß → ss) and treats `_`
+  as a separator, `unique_slug` numbers from 2, case functions split
+  acronyms, `http_status_code` returns `None` for unknown codes,
+  `url_parse_query` keeps blank values, `mime_parse` lower-cases,
+  `BaseHTTPServer` handlers are `do_GET`/`do_POST` and bind to 127.0.0.1,
+  `datetime_to_timestamp` reads naive times as UTC, `env_get` strips
+  values, `errors_retry` defaults to `max_delay=60` and jitter,
+  `importing_load_function` raises `ImportError`, `csv_write` neutralises
+  formula cells, `json_dump` writes UTF-8 (`ensure_ascii=False`),
+  `mimetype_sniff` returns `None` for unknown data, `debounce` is a real
+  trailing debounce, `list_interleave` is round robin.
+
+### ✨ Features
+
+* text: `one_line`, `strip_nul`, `text_clip`, `text_excerpt`,
+  `text_truncate_bytes`, `text_fold`, `text_strip_accents`, `hash_slug`,
+  `split_words`; `text_truncate(word_boundary=)`,
+  `text_wrap(break_long_words=, keep_paragraphs=)`, `slugify(fallback=,
+  keep_underscore=, fold=, drop_symbols=)`, `unique_slug(start=,
+  max_length=)`.
+* markup: `html_to_text`, `html_remove_elements`, `markdown_split_title`,
+  `markdown_to_text`, `sanitize_data_image`, `xml_strip_invalid`,
+  `xml_parse_safe`, `svg_sanitize`, and a new `rite.markup.ical` group
+  (`ical_escape_text`, `ical_unescape_text`, `ical_fold_line`,
+  `ical_format_utc`, `ical_build_vtimezone`).
+* filesystem: `path_confine`, `path_relative_clean`,
+  `zlib_inflate_bounded`, `zip_read_member`, `GzipStream`,
+  `file_handle_size`, `filename_truncate`, `filename_unique`,
+  `filename_date_regex`; `filename_sanitize(ascii_only=, lowercase=,
+  fallback=, suffix=)`; `mimetype_sniff` detects SVG, TIFF, WebM/MKV, M4A,
+  BMP, ICO, WOFF and executables.
+* conversion: `units_bytes_to_string`, `formats_base64url_encode/decode`,
+  `formats_base32_encode/decode`, `formats_data_url_encode/decode`,
+  `formats_text_decode`, `types_to_bounded_int/float`, `types_to_id`;
+  `strict=` on the base64 and hex decoders, `finite=` on the float and
+  number converters.
+* serialization: `csv_neutralise`, `csv_neutralise_row`, `csv_text`,
+  `csv_sniff_dialect`, `JsonEncoder`, `json_canonical`,
+  `json_canonical_hash`, `json_extract`, `json_repair`, `jsonl_read`,
+  `jsonl_write`; more `json_dumps`/`json_dump` options (`atomic=`).
+* net: new `rite.net.ip` (`ip_parse`, `ip_strip_port`, `ip_is_public`,
+  `ip_resolve_public`, `ip_in_networks`, `ip_truncate`) and
+  `rite.net.email` (`email_domain`, `email_split`) groups;
+  `url_with_query`, `url_has_allowed_host_and_scheme`,
+  `url_is_local_path`, `url_check_outbound`, `url_hostname`,
+  `url_host_within`, `request_open_public` (SSRF-safe request),
+  `http_forwarded_client`, `http_parse_authorization`,
+  `http_bearer_token`, `http_parse_retry_after`, `http_date_format`,
+  `http_date_parse`, `http_signature_timestamped_sign/verify`,
+  `http_is_retryable_status`, `http_accept_quality`, `validation_is_ipv6`,
+  `mime_essence`.
+* temporal: `format_iso8601_utc`, `datetime_parse_iso`, `date_parse_iso`,
+  `duration_parse`, `duration_format`, `duration_format_clock`,
+  `duration_format_compact`, `duration_format_minutes`,
+  `calendar_easter_sunday`, business-day helpers, `calendar_add_months`,
+  `calendar_month_bounds`, `calendar_doy_to_month_day`,
+  `calendar_quarter`, `range_clamp_dates`, `timezone_format_offset`,
+  `timezone_normalize_wall_time`, `timezone_as_utc_instant`.
+* numeric: `statistics_percentile`, `statistics_weighted_mean`,
+  `default=` on mean and median, and a `rite.numeric.formatting` group
+  (`format_decimal`, `format_percent`, locale table).
+* collections and functional: `dict_flatten`, `dict_unflatten`,
+  `dict_pick`, `dict_omit`, `dict_rename_keys`, `list_compact`,
+  `list_first`, `list_chunk_iter`, `list_unique(key=)`; `dict_deep_get`
+  takes any Mapping, list indexes and dotted paths; caches take a default,
+  hold a lock and LFU is O(1); `memoization_memoize(maxsize=)` handles
+  unhashable arguments.
+* crypto: `hash_new`, `hash_hmac`, `hash_compare`, `hash_verify`,
+  `hash_json`, `hash_parts`, `hash_file`, `hash_unit_interval`,
+  `random_string`; `errors=` on every hash function.
+* diagnostics and system: `errors_backoff_delay`; `errors_retry` gains
+  `max_delay`, jitter, `on_retry`, `logger` and async support; public
+  `LoggingJSONFormatter`; `env_bool`, `env_int`, `env_split`,
+  `env_read_dotenv`, `process_rss_mb`, `process_cgroup_bytes`,
+  `process_limit_memory`; `importing_load_function(require_callable=)`.
+
+### 🐛 Bug Fixes
+
+* Security: `sanitize_html` kept `on*` handlers and `javascript:` links;
+  `markdown_to_html` passed raw HTML through; `sanitize_url` accepted
+  control characters, backslashes, `//host` and `https:host`;
+  `validation_is_email` and `validation_is_url` accepted a trailing
+  newline; `path_safe_join` let `..` escape an empty base; `request_get`
+  opened `file://`; `SQLiteServer` built SQL from unchecked identifiers;
+  `xml_format` parsed DTDs; `filename_sanitize` kept NUL and bidi
+  characters; `gzip_uncompress` had no output cap.
+* `BaseHTTPServer` answered every request with 501 (`do_get` instead of
+  `do_GET`); `errors_retry(max_attempts=0)` raised `TypeError`; the TTL
+  cache evicted the wrong key; debounce slept before every call;
+  `gzip_uncompress` renamed `a.gzip.tar.gz` to `aip.tar`;
+  `mimetype_sniff` reported any `\xff\xe0` data as MP3.
+* Conversions: `to_bool` crashed on NaN; `"1%"` became 100; exponents and
+  huge numbers were refused or overflowed; `clamp` turned NaN into the
+  upper bound; coordinates between -1 and 0 lost their sign; RFC 3339
+  output had no offset for naive times; locale-dependent date output.
+* Logging: the JSON formatter dropped tracebacks and raised on values JSON
+  cannot encode; the colour formatter leaked ANSI codes into other
+  handlers; `profiling_memory` measured the wrong thing; histogram
+  percentiles were off by one; metrics were not thread-safe.
+* MD5 and SHA-1 use `usedforsecurity=False`; ini values with `%` work;
+  CSV reads drop the BOM; `http_parse_headers` handles `\n` and repeated
+  headers; `inspection_get_methods` finds builtin methods; many wrong
+  doctests fixed.
+* CLI: `file-hash` hashes binary files; flake8 F541 and the mypy `Any`
+  return in `cli.py` fixed.
+* Lint: every pre-commit hook passes on `src` and `tst` (black, isort,
+  flake8, mypy, bandit 1.9.4, pydocstyle, codespell); bandit 1.7.5
+  crashed on import.
+
 ### 📦 Build
 
 * Move from Poetry to uv: PEP 621 `[project]` metadata and

@@ -68,3 +68,25 @@ def test_version_fallback() -> None:
     assert ver is not None
     assert isinstance(ver, str)
     assert len(ver) > 0
+
+
+def test_version_fallback_when_not_installed(monkeypatch) -> None:
+    """Without package metadata the hard-coded fallback is used."""
+    # Import | Standard Library
+    import importlib
+    import importlib.metadata
+    from pathlib import Path
+
+    expected = (Path(__file__).parents[2] / "VERSION").read_text().strip()
+    module = importlib.import_module("rite.__version__")
+
+    def not_installed(_name: str) -> str:
+        raise importlib.metadata.PackageNotFoundError(_name)
+
+    monkeypatch.setattr(importlib.metadata, "version", not_installed)
+    try:
+        importlib.reload(module)
+        assert module.__version__ == expected
+    finally:
+        monkeypatch.undo()
+        importlib.reload(module)

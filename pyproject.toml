@@ -7,7 +7,7 @@
 
 [project]
 name = "rite"
-version = "0.2.6"
+version = "0.3.0"
 description = "Python Utility Package"
 authors = [{ name = "Scape Agency", email = "info@scape.agency" }]
 license = "MIT"

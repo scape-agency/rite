@@ -9,17 +9,11 @@ Open work only. Finished items move to `CHANGELOG.md`.
 
 ## Checks that fail on dev (found during the uv move, not caused by it)
 
--   [ ] `ci.yml` and `ci-cd.yml` run the same tests and linters twice;
-        keep one.
 -   [ ] CI/CD "Build Documentation" (`sphinx-build -W`): docstring
-        warnings (e.g. `rite.diagnostics.error_handler` retry_operation
-        section underline, duplicate object descriptions between `api/` and
+        warnings (e.g. duplicate object descriptions between `api/` and
         `api_generated/`, a broken code block in `doc/api/temporal.md`).
--   [ ] Docker "Security Scan": the Trivy SARIF upload needs
-        `permissions: security-events: write` (fails on every run since
-        2026-04).
 
 ## Dependencies held at the current major
 
--   [ ] isort 9, mypy 2, sphinx 9, pymdown-extensions 12 are out; the
-        ranges in `pyproject.toml` stop below them.
+-   [ ] mypy 2: `src/rite` is clean under mypy 2.4 since 0.3.0; widen
+        the range in `pyproject.toml` and drop the Dependabot ignore.
