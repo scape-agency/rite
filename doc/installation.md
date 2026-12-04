@@ -2,9 +2,9 @@
 
 ## Requirements
 
--   **Python**: >=3.12, <4.0
+-   **Python**: >=3.11
 -   **Operating System**: Linux, macOS, Windows
--   **Package Manager**: pip or Poetry (recommended)
+-   **Package Manager**: pip or uv (recommended)
 
 ## Installation Methods
 
@@ -21,17 +21,17 @@ pip install "rite==<version>"
 pip install --upgrade rite
 ```
 
-### Using Poetry (Recommended for Development)
+### Using uv (Recommended for Development)
 
 ```bash
 # Add to project
-poetry add rite
+uv add rite
 
 # Add specific version
-poetry add "rite@<version>"
+uv add "rite==<version>"
 
-# Add with development dependencies
-poetry add rite --group dev
+# Add to a dependency group
+uv add rite --group dev
 ```
 
 ### From Source
@@ -41,8 +41,8 @@ poetry add rite --group dev
 git clone https://github.com/scape-agency/rite.git
 cd rite
 
-# Install with Poetry
-poetry install
+# Install with uv (dev and doc groups)
+uv sync
 
 # Or install with pip
 pip install -e .
@@ -82,13 +82,13 @@ source .venv/bin/activate
 pip install rite
 ```
 
-### Using Poetry
+### Using uv
 
-Poetry automatically creates and manages virtual environments:
+uv creates and manages the virtual environment (`.venv`) for you:
 
 ```bash
-poetry install
-poetry shell
+uv sync
+uv run python
 ```
 
 ## Docker
@@ -131,13 +131,13 @@ pip install --user rite
 
 Or use a virtual environment (recommended).
 
-### Poetry Issues
+### uv Issues
 
-If Poetry is not found:
+If uv is not found:
 
 ```bash
-# Install Poetry
-curl -sSL https://install.python-poetry.org | python3 -
+# Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Add to PATH
 export PATH="$HOME/.local/bin:$PATH"

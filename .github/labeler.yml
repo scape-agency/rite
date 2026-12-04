@@ -16,7 +16,7 @@ ci:
 
 # Dependencies
 dependencies:
-  - any: ["pyproject.toml", "poetry.lock", "requirements*.txt"]
+  - any: ["pyproject.toml", "uv.lock", "requirements*.txt"]
 
 # Core modules
 crypto:

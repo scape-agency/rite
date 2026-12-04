@@ -108,10 +108,10 @@
 pip install rite
 ```
 
-**Using Poetry:**
+**Using uv:**
 
 ```sh
-poetry add rite
+uv add rite
 ```
 
 **From Source:**
@@ -119,7 +119,7 @@ poetry add rite
 ```sh
 git clone https://github.com/scape-agency/rite.git
 cd rite
-poetry install
+uv sync
 ```
 
 [View on PyPI](https://pypi.org/project/rite/)
@@ -241,11 +241,11 @@ Please refer to the [contribution guidelines](CONTRIBUTING.md) for details on:
 git clone https://github.com/scape-agency/rite.git
 cd rite
 
-# Install dependencies
-poetry install --with dev
+# Install dependencies (dev and doc groups)
+uv sync
 
 # Install pre-commit hooks
-poetry run pre-commit install
+uv run pre-commit install
 
 # Run tests
 make test

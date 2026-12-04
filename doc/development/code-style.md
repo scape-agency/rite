@@ -603,11 +603,11 @@ make format
 make check
 
 # Individual tools
-poetry run black src/ tst/
-poetry run isort src/ tst/
-poetry run flake8 src/
-poetry run pylint src/
-poetry run mypy src/
+uv run black src/ tst/
+uv run isort src/ tst/
+uv run flake8 src/
+uv run pylint src/
+uv run mypy src/
 ```
 
 ## Resources

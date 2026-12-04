@@ -12,8 +12,9 @@ on:
   workflow_dispatch:
 
 env:
-  PYTHON_VERSION_MIN: "3.12"
-  PYTHON_VERSION_MAX: "3.12"
+  UV_VERSION: "0.13.10"
+  PYTHON_VERSION_MIN: "3.11"
+  PYTHON_VERSION_MAX: "3.14"
 
 jobs:
   # ==========================================================================
@@ -25,15 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION_MIN }}
-
-      - name: Install pre-commit
-        run: |
-          python -m pip install --upgrade pip
-          pip install pre-commit
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Cache pre-commit
         uses: actions/cache@v6
@@ -42,7 +41,7 @@ jobs:
           key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run pre-commit
-        run: pre-commit run --all-files --show-diff-on-failure
+        run: uvx pre-commit run --all-files --show-diff-on-failure
 
   # ==========================================================================
   # Code Quality Checks
@@ -53,47 +52,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION_MIN }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
-        with:
-          version: latest
-          virtualenvs-create: true
-          virtualenvs-in-project: true
-
-      - name: Cache dependencies
-        uses: actions/cache@v6
-        with:
-          path: .venv
-          key: venv-${{ runner.os }}-${{ hashFiles('**/poetry.lock') }}
-
-      - name: Verify poetry.lock is up to date
-        run: poetry check --lock
-
-      - name: Install dependencies
-        run: poetry install --no-interaction --with dev
+      - name: Install dependencies (fails when uv.lock is stale)
+        run: uv sync --locked
 
       - name: Check formatting with Black
-        run: poetry run black --check src/ tst/
+        run: uv run black --check src/ tst/
 
       - name: Check import sorting with isort
-        run: poetry run isort --check-only src/ tst/
+        run: uv run isort --check-only src/ tst/
 
       - name: Lint with Flake8
-        run: poetry run flake8 src/
+        run: uv run flake8 src/
 
       - name: Analyze with Pylint
-        run: poetry run pylint src/ --fail-under=8.0
+        run: uv run pylint src/ --fail-under=8.0
 
       - name: Type check with Mypy
-        run: poetry run mypy src/
+        run: uv run mypy src/
 
       - name: Security scan with Bandit
-        run: poetry run bandit -r src/ -c pyproject.toml
+        run: uv run bandit -r src/ -c pyproject.toml
 
   # ==========================================================================
   # Test Suite
@@ -105,50 +91,28 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - name: Install uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python-version }}
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
-        with:
-          version: latest
-          virtualenvs-create: true
-          virtualenvs-in-project: true
-
-      - name: Add Poetry to PATH (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $poetryPath = "$env:APPDATA\Python\Scripts"
-          if (Test-Path $poetryPath) {
-            echo "$poetryPath" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          }
-          $poetryPath2 = "$env:USERPROFILE\.local\bin"
-          if (Test-Path $poetryPath2) {
-            echo "$poetryPath2" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          }
-
-      - name: Cache dependencies
-        uses: actions/cache@v6
-        with:
-          path: .venv
-          key: venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Install dependencies
-        run: poetry install --no-interaction --with dev
+        shell: bash
+        run: uv sync --locked
 
       - name: Run tests with coverage
-        run: poetry run pytest --cov=rite --cov-report=xml --cov-report=term
+        run: uv run pytest --cov=rite --cov-report=xml --cov-report=term
 
       - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10'
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
         uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
@@ -165,21 +129,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION_MIN }}
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Install dependencies
-        run: poetry install --no-interaction --with dev
+        run: uv sync --locked
 
       - name: Build documentation
         run: |
           cd doc
-          poetry run sphinx-build -W -b html . _build/html
+          uv run sphinx-build -W -b html . _build/html
 
       - name: Upload documentation artifact
         uses: actions/upload-artifact@v7
@@ -197,16 +161,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION_MIN }}
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Build package
-        run: poetry build
+        run: uv build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
@@ -215,9 +179,7 @@ jobs:
           path: dist/
 
       - name: Check package metadata
-        run: |
-          pip install twine
-          twine check dist/*
+        run: uvx twine check dist/*
 
   # ==========================================================================
   # Dependency Security Scan

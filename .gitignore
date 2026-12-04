@@ -62,9 +62,6 @@ env.bak/
 venv.bak/
 .python-version
 
-# Poetry
-poetry.lock
-
 # IDEs - Keep .vscode/ for project settings
 .idea/
 *.swp

@@ -11,7 +11,7 @@ This directory contains the configuration for the Rite development container, pr
 ## Features
 
 -   **Python 3.15** with all necessary development tools
--   **Poetry** for dependency management
+-   **uv** for dependency management
 -   **Pre-configured VS Code** with Python extensions
 -   **Git** with Git LFS support
 -   **GitHub CLI** for repository management
@@ -64,7 +64,7 @@ Defines the container image with:
 
 -   Python 3.15 base image
 -   System dependencies
--   Poetry installation
+-   uv installation (pinned image)
 -   Non-root user setup
 -   Zsh and Oh My Zsh
 -   Development tools
@@ -97,7 +97,7 @@ Persistent volumes are created for:
 
 -   Bash history
 -   Zsh history
--   Poetry cache
+-   uv cache
 -   VS Code extensions
 
 This ensures your development environment persists across container rebuilds.
@@ -117,14 +117,13 @@ Pre-configured environment variables:
 -   `PYTHONDONTWRITEBYTECODE=1`
 -   `PYTHONUNBUFFERED=1`
 -   `RITE_ENV=development`
--   `POETRY_VIRTUALENVS_IN_PROJECT=true`
 
 ## Installed Tools
 
 The container comes with these tools pre-installed:
 
 -   Python 3.15
--   Poetry 1.8.0
+-   uv 0.13.10
 -   Git with Git LFS
 -   GitHub CLI
 -   Zsh with Oh My Zsh
@@ -208,13 +207,13 @@ The container runs as non-root user `vscode` (UID 1000). If you encounter permis
 sudo chown -R vscode:vscode /workspace
 ```
 
-### Poetry issues
+### uv issues
 
-If Poetry fails to install dependencies:
+If uv fails to install dependencies:
 
 ```bash
-poetry cache clear pypi --all
-poetry install --no-interaction --with dev
+uv cache clean
+uv sync --locked --reinstall
 ```
 
 ### Port conflicts
@@ -256,7 +255,7 @@ The container:
 
 -   [VS Code Dev Containers Documentation](https://code.visualstudio.com/docs/devcontainers/containers)
 -   [Docker Documentation](https://docs.docker.com/)
--   [Poetry Documentation](https://python-poetry.org/docs/)
+-   [uv Documentation](https://docs.astral.sh/uv/)
 -   [Rite Documentation](../../README.md)
 
 ## Support

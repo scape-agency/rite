@@ -49,7 +49,7 @@ def test_units_meters_to_feet(meters: float, expected: float) -> None:
     "feet,expected",
     [
         (3.28084, 1.0),
-        (10.0, pytest.approx(3.05, rel=1e-2)),
+        (10.0, 3.05),
     ],
 )
 def test_units_feet_to_meters(feet: float, expected: float) -> None:

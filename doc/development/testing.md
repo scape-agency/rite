@@ -18,38 +18,38 @@ make test
 make coverage
 
 # Run specific test file
-poetry run pytest tst/path/to/test_file.py
+uv run pytest tst/path/to/test_file.py
 
 # Run specific test class
-poetry run pytest tst/path/to/test_file.py::TestClassName
+uv run pytest tst/path/to/test_file.py::TestClassName
 
 # Run specific test method
-poetry run pytest tst/path/to/test_file.py::TestClassName::test_method
+uv run pytest tst/path/to/test_file.py::TestClassName::test_method
 
 # Run with verbose output
-poetry run pytest -v
+uv run pytest -v
 
 # Run with output capture disabled
-poetry run pytest -s
+uv run pytest -s
 ```
 
 ### Using Test Markers
 
 ```bash
 # Run only unit tests
-poetry run pytest -m unit
+uv run pytest -m unit
 
 # Run only integration tests
-poetry run pytest -m integration
+uv run pytest -m integration
 
 # Run only slow tests
-poetry run pytest -m slow
+uv run pytest -m slow
 
 # Run everything except slow tests
-poetry run pytest -m "not slow"
+uv run pytest -m "not slow"
 
 # Combine markers
-poetry run pytest -m "unit and not slow"
+uv run pytest -m "unit and not slow"
 ```
 
 ## Test Structure
@@ -284,13 +284,13 @@ def test_with_fixture(sample_data: dict[str, Any]) -> None:
 
 ```bash
 # Run tests with coverage
-poetry run pytest --cov=rite --cov-report=html --cov-report=term
+uv run pytest --cov=rite --cov-report=html --cov-report=term
 
 # Open HTML report
 open htmlcov/index.html
 
 # Generate XML report (for CI)
-poetry run pytest --cov=rite --cov-report=xml
+uv run pytest --cov=rite --cov-report=xml
 ```
 
 ### Coverage Goals
@@ -474,7 +474,7 @@ Tests run automatically in CI:
 ```yaml
 # .github/workflows/ci-cd.yml
 - name: Run tests with coverage
-  run: poetry run pytest --cov=rite --cov-report=xml
+  run: uv run pytest --cov=rite --cov-report=xml
 
 - name: Upload coverage
   uses: codecov/codecov-action@v4
@@ -489,7 +489,7 @@ Test across Python versions:
 make tox
 
 # Or directly
-poetry run tox -e py310,py311,py312
+uv run tox -e py311,py312,py313,py314
 ```
 
 ## Performance Testing
@@ -508,10 +508,10 @@ def test_performance(benchmark):
 
 ```bash
 # Profile tests
-poetry run pytest --profile
+uv run pytest --profile
 
 # With detailed output
-poetry run pytest --profile-svg
+uv run pytest --profile-svg
 ```
 
 ## Debugging Tests
@@ -520,10 +520,10 @@ poetry run pytest --profile-svg
 
 ```bash
 # Show print output
-poetry run pytest -s
+uv run pytest -s
 
 # Show local variables on failure
-poetry run pytest -l
+uv run pytest -l
 ```
 
 ### Using pdb
@@ -539,7 +539,7 @@ def test_debug() -> None:
 Run with:
 
 ```bash
-poetry run pytest --pdb
+uv run pytest --pdb
 ```
 
 ## Common Patterns

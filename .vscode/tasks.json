@@ -4,7 +4,7 @@
     {
       "label": "Install Dependencies",
       "type": "shell",
-      "command": "poetry install --no-interaction --with dev",
+      "command": "uv sync",
       "group": "none",
       "problemMatcher": []
     },
@@ -18,7 +18,7 @@
     {
       "label": "Run Tests",
       "type": "shell",
-      "command": "poetry run pytest tst/",
+      "command": "uv run pytest tst/",
       "group": {
         "kind": "test",
         "isDefault": true
@@ -28,35 +28,35 @@
     {
       "label": "Run Tests with Coverage",
       "type": "shell",
-      "command": "poetry run pytest --cov=rite --cov-report=html --cov-report=term tst/",
+      "command": "uv run pytest --cov=rite --cov-report=html --cov-report=term tst/",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "Type Check",
       "type": "shell",
-      "command": "poetry run mypy src/",
+      "command": "uv run mypy src/",
       "group": "none",
       "problemMatcher": []
     },
     {
       "label": "Lint with Flake8",
       "type": "shell",
-      "command": "poetry run flake8 src/",
+      "command": "uv run flake8 src/",
       "group": "none",
       "problemMatcher": []
     },
     {
       "label": "Analyze with Pylint",
       "type": "shell",
-      "command": "poetry run pylint src/",
+      "command": "uv run pylint src/",
       "group": "none",
       "problemMatcher": []
     },
     {
       "label": "Security Scan",
       "type": "shell",
-      "command": "poetry run bandit -r src/ -c pyproject.toml",
+      "command": "uv run bandit -r src/ -c pyproject.toml",
       "group": "none",
       "problemMatcher": []
     },
@@ -73,7 +73,7 @@
     {
       "label": "Build Documentation",
       "type": "shell",
-      "command": "cd doc && poetry run sphinx-build -b html . _build/html",
+      "command": "cd doc && uv run sphinx-build -b html . _build/html",
       "group": "none",
       "problemMatcher": []
     },
@@ -87,14 +87,14 @@
     {
       "label": "Run Pre-commit",
       "type": "shell",
-      "command": "poetry run pre-commit run --all-files",
+      "command": "uv run pre-commit run --all-files",
       "group": "none",
       "problemMatcher": []
     },
     {
       "label": "Update Dependencies",
       "type": "shell",
-      "command": "poetry update",
+      "command": "uv lock --upgrade && uv sync",
       "group": "none",
       "problemMatcher": []
     }

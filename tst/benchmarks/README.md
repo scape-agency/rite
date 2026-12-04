@@ -7,29 +7,29 @@ Performance benchmarks for the Rite library using `pytest-benchmark`.
 ### Run all benchmarks
 
 ```bash
-poetry run pytest tst/benchmarks/ --benchmark-only
+uv run pytest tst/benchmarks/ --benchmark-only
 ```
 
 ### Run specific benchmark module
 
 ```bash
-poetry run pytest tst/benchmarks/test_benchmark_text.py --benchmark-only
+uv run pytest tst/benchmarks/test_benchmark_text.py --benchmark-only
 ```
 
 ### Generate JSON output
 
 ```bash
-poetry run pytest tst/benchmarks/ --benchmark-only --benchmark-json=output.json
+uv run pytest tst/benchmarks/ --benchmark-only --benchmark-json=output.json
 ```
 
 ### Compare with baseline
 
 ```bash
 # Save baseline
-poetry run pytest tst/benchmarks/ --benchmark-only --benchmark-save=baseline
+uv run pytest tst/benchmarks/ --benchmark-only --benchmark-save=baseline
 
 # Compare with baseline
-poetry run pytest tst/benchmarks/ --benchmark-only --benchmark-compare=baseline
+uv run pytest tst/benchmarks/ --benchmark-only --benchmark-compare=baseline
 ```
 
 ## Benchmark Modules

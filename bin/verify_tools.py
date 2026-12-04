@@ -79,42 +79,42 @@ def main() -> int:
 
     # Test Black
     success, _ = run_command(
-        ["poetry", "run", "black", "--version"],
+        ["uv", "run", "black", "--version"],
         "Black - Code Formatter",
     )
     results["Black"] = success
 
     # Test isort
     success, _ = run_command(
-        ["poetry", "run", "isort", "--version"],
+        ["uv", "run", "isort", "--version"],
         "isort - Import Sorter",
     )
     results["isort"] = success
 
     # Test Flake8
     success, _ = run_command(
-        ["poetry", "run", "flake8", "--version"],
+        ["uv", "run", "flake8", "--version"],
         "Flake8 - Linter",
     )
     results["Flake8"] = success
 
     # Test Pylint
     success, _ = run_command(
-        ["poetry", "run", "pylint", "--version"],
+        ["uv", "run", "pylint", "--version"],
         "Pylint - Static Analyzer",
     )
     results["Pylint"] = success
 
     # Test Mypy
     success, _ = run_command(
-        ["poetry", "run", "mypy", "--version"],
+        ["uv", "run", "mypy", "--version"],
         "Mypy - Type Checker",
     )
     results["Mypy"] = success
 
     # Test Pytest
     success, _ = run_command(
-        ["poetry", "run", "pytest", "--version"],
+        ["uv", "run", "pytest", "--version"],
         "Pytest - Test Framework",
     )
     results["Pytest"] = success
@@ -122,7 +122,7 @@ def main() -> int:
     # Test Black on sample file
     success, _ = run_command(
         [
-            "poetry",
+            "uv",
             "run",
             "black",
             "--check",
@@ -135,7 +135,7 @@ def main() -> int:
     # Test isort on sample file
     success, _ = run_command(
         [
-            "poetry",
+            "uv",
             "run",
             "isort",
             "--check-only",
@@ -147,14 +147,14 @@ def main() -> int:
 
     # Test Flake8 on sample file
     success, _ = run_command(
-        ["poetry", "run", "flake8", "src/rite/crypto/uuid/__init__.py"],
+        ["uv", "run", "flake8", "src/rite/crypto/uuid/__init__.py"],
         "Flake8 - Lint Sample File",
     )
     results["Flake8 Lint"] = success
 
     # Test Mypy on sample file
     success, _ = run_command(
-        ["poetry", "run", "mypy", "src/rite/crypto/uuid/__init__.py"],
+        ["uv", "run", "mypy", "src/rite/crypto/uuid/__init__.py"],
         "Mypy - Type Check Sample File",
     )
     results["Mypy Check"] = success
@@ -162,7 +162,7 @@ def main() -> int:
     # Test Pylint on sample file
     success, _ = run_command(
         [
-            "poetry",
+            "uv",
             "run",
             "pylint",
             "--rcfile=.pylintrc",

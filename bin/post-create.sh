@@ -9,14 +9,10 @@ set -e
 
 echo "🚀 Setting up Rite development environment..."
 
-# Update pip
-echo "📦 Updating pip..."
-python -m pip install --upgrade pip
-
-# Install dependencies with Poetry
+# Install dependencies with uv (dev and doc groups, from uv.lock)
 if [ -f "pyproject.toml" ]; then
     echo "📦 Installing project dependencies..."
-    poetry install --no-interaction --with dev
+    uv sync --locked
     echo "✅ Dependencies installed"
 else
     echo "⚠️  No pyproject.toml found, skipping dependency installation"
@@ -25,8 +21,8 @@ fi
 # Install pre-commit hooks
 if [ -f ".pre-commit-config.yaml" ]; then
     echo "🪝 Installing pre-commit hooks..."
-    poetry run pre-commit install --install-hooks
-    poetry run pre-commit install --hook-type commit-msg
+    uv run pre-commit install --install-hooks
+    uv run pre-commit install --hook-type commit-msg
     echo "✅ Pre-commit hooks installed"
 fi
 
@@ -40,12 +36,12 @@ git config --global pull.rebase false
 # Verify tools
 echo "🔍 Verifying development tools..."
 echo "Python: $(python --version)"
-echo "Poetry: $(poetry --version)"
+echo "uv: $(uv --version)"
 echo "Git: $(git --version)"
 
 # Show installed Python packages
 echo "📋 Installed Python packages:"
-poetry show --tree
+uv tree --depth 1
 
 # Create necessary directories
 echo "📁 Creating necessary directories..."

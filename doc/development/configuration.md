@@ -17,7 +17,7 @@ This eliminates:
 
 | Tool       | Config File      | Purpose                           |
 | ---------- | ---------------- | --------------------------------- |
-| **Poetry** | `pyproject.toml` | Package metadata and dependencies |
+| **uv** | `pyproject.toml`, `uv.lock` | Package metadata, dependency groups and lock |
 | **Black**  | `pyproject.toml` | Code formatting                   |
 | **isort**  | `.isort.cfg`     | Import sorting                    |
 | **Pytest** | `pytest.ini`     | Test framework                    |
@@ -254,14 +254,14 @@ Verify all tools are configured correctly:
 
 ```bash
 # Run verification script
-poetry run python bin/verify_tools.py
+uv run python bin/verify_tools.py
 
 # Or manually
-poetry run black --version
-poetry run isort --version
-poetry run flake8 --version
-poetry run pylint --version
-poetry run mypy --version
+uv run black --version
+uv run isort --version
+uv run flake8 --version
+uv run pylint --version
+uv run mypy --version
 ```
 
 ## Updating Configuration

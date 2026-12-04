@@ -16,11 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    POETRY_VERSION=1.8.0 \
-    POETRY_HOME=/opt/poetry \
-    POETRY_VIRTUALENVS_IN_PROJECT=true \
-    POETRY_NO_INTERACTION=1 \
-    PATH="/opt/poetry/bin:${PATH}"
+    UV_LINK_MODE=copy
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -65,9 +61,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Poetry
-RUN curl -sSL https://install.python-poetry.org | python3 - \
-    && chmod +x /opt/poetry/bin/poetry
+# Install uv (pinned by digest)
+COPY --from=ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f /uv /uvx /usr/local/bin/
 
 # Create non-root user
 ARG USERNAME=vscode
@@ -89,14 +84,13 @@ RUN sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master
 
 # Configure Zsh
 RUN echo 'export PYTHONPATH="/workspace/src:$PYTHONPATH"' >> ~/.zshrc \
-    && echo 'export PATH="/opt/poetry/bin:$PATH"' >> ~/.zshrc \
     && echo 'alias ll="ls -lah"' >> ~/.zshrc \
-    && echo 'alias pytest="poetry run pytest"' >> ~/.zshrc \
-    && echo 'alias black="poetry run black"' >> ~/.zshrc \
-    && echo 'alias isort="poetry run isort"' >> ~/.zshrc \
-    && echo 'alias mypy="poetry run mypy"' >> ~/.zshrc \
-    && echo 'alias flake8="poetry run flake8"' >> ~/.zshrc \
-    && echo 'alias pylint="poetry run pylint"' >> ~/.zshrc
+    && echo 'alias pytest="uv run pytest"' >> ~/.zshrc \
+    && echo 'alias black="uv run black"' >> ~/.zshrc \
+    && echo 'alias isort="uv run isort"' >> ~/.zshrc \
+    && echo 'alias mypy="uv run mypy"' >> ~/.zshrc \
+    && echo 'alias flake8="uv run flake8"' >> ~/.zshrc \
+    && echo 'alias pylint="uv run pylint"' >> ~/.zshrc
 
 # Set working directory
 WORKDIR /workspace

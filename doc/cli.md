@@ -202,8 +202,8 @@ exit_code = cli_main()
 Run the CLI in development mode:
 
 ```bash
-# Using poetry
-poetry run python -m rite info
+# Using uv
+uv run python -m rite info
 
 # Direct Python
 python -m rite info

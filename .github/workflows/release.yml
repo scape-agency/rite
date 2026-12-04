@@ -1,61 +1,187 @@
-name: Create Release
+# =============================================================================
+# GitHub Actions Workflow: Release
+# =============================================================================
+# One workflow for every release path (replaces release.yml, publish.yml,
+# semantic-release.yml and deploy_docs.yml):
+#
+# - Push to main/dev: semantic-release reads the conventional commits and,
+#   when a release is due, sets the version (pyproject.toml, uv.lock,
+#   VERSION, src/rite/__version__.py), updates CHANGELOG.md, tags and
+#   creates the GitHub release. dev releases are betas (prereleases).
+# - Push of a version tag (v1.2.3, made by hand): build and publish that
+#   tag. The version in pyproject.toml must match the tag.
+#
+# A stable release (main, or a hand-made tag) is built with uv, attached to
+# the GitHub release, published to PyPI and its docs are deployed. Betas
+# from dev stay on GitHub only.
+#
+# Tags pushed by semantic-release use GITHUB_TOKEN and so do not start this
+# workflow again.
+
+name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*" # Trigger only on version tags
+    branches: [main, dev]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: "0.13.10"
+  PYTHON_VERSION: "3.12"
 
 jobs:
-  release:
+  # ==========================================================================
+  # Semantic Release (branch pushes)
+  # ==========================================================================
+  semantic-release:
+    name: Semantic Release
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
-
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
-      # Checkout the repository
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      # Set up Python environment
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.12"
+          fetch-depth: 0
+          persist-credentials: false
 
-      # Cache Poetry dependencies for faster builds
-      - name: Cache Poetry dependencies
-        uses: actions/cache@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
-          path: |
-            ~/.cache/pypoetry
-            ~/.venv
-          key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-poetry-
+          node-version: "20"
 
-      # Install Poetry
-      - name: Install Poetry
-        run: curl -sSL https://install.python-poetry.org | python3 -
+      # prepareCmd in .releaserc.json runs `uv version` + bin/sync_version.py
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
 
-      # Install dependencies using Poetry
-      - name: Install dependencies
-        run: poetry install --no-root
+      - name: Install semantic-release
+        run: |
+          npm install -g \
+            semantic-release \
+            @semantic-release/changelog \
+            @semantic-release/git \
+            @semantic-release/exec \
+            conventional-changelog-conventionalcommits
 
-      # Build the package using Poetry
+      # successCmd in .releaserc.json writes released/tag to GITHUB_OUTPUT
+      - name: Run semantic-release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
+        run: npx semantic-release
+
+  # ==========================================================================
+  # Build and Publish (stable releases)
+  # ==========================================================================
+  publish:
+    name: Build and Publish
+    needs: semantic-release
+    if: >-
+      always() && (github.ref_type == 'tag' ||
+      (github.ref == 'refs/heads/main' &&
+      needs.semantic-release.outputs.released == 'true'))
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SR_TAG: ${{ needs.semantic-release.outputs.tag }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then tag="$REF_NAME"; else tag="$SR_TAG"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Check the version matches the tag
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "v$version" = "$TAG" || { echo "pyproject.toml has $version, tag is $TAG"; exit 1; }
+          test "$version" = "$(tr -d '[:space:]' < VERSION)" || { echo "VERSION differs from pyproject.toml"; exit 1; }
+
+      - name: Check uv.lock is up to date
+        run: uv lock --check
+
       - name: Build the package
-        run: poetry build
+        run: uv build
 
-      # Create a release on GitHub
-      - name: Create GitHub Release
+      - name: Check package metadata
+        run: uvx twine check dist/*
+
+      # Creates the release for a hand-made tag; for a semantic-release tag
+      # the release exists and only the files are attached.
+      - name: GitHub release
         uses: ncipollo/release-action@v1
         with:
-          tag: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
-          body: |
-            This release contains the following:
-            - Version: ${{ github.ref_name }}
-            - Package built with Poetry.
+          tag: ${{ steps.tag.outputs.tag }}
+          name: Release ${{ steps.tag.outputs.tag }}
+          artifacts: dist/*
+          generateReleaseNotes: true
+          allowUpdates: true
+          omitNameDuringUpdate: true
+          omitBodyDuringUpdate: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Verify the release (optional step)
-      - name: Verify release success
-        run: |
-          echo "Release created for ${{ github.ref_name }}."
+      - name: Publish to PyPI
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: uv publish
+
+  # ==========================================================================
+  # Deploy Docs (stable releases)
+  # ==========================================================================
+  docs:
+    name: Deploy Docs
+    needs: publish
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.publish.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install doc dependencies
+        run: uv sync --locked --only-group doc
+
+      - name: Deploy to GitHub Pages
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: uv run --no-sync mkdocs gh-deploy --force

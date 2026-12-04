@@ -10,7 +10,7 @@ help:
 	@echo "========================="
 	@echo ""
 	@echo "Available targets:"
-	@echo "  install      - Install dependencies using Poetry"
+	@echo "  install      - Install dependencies using uv"
 	@echo "  dev          - Install development dependencies"
 	@echo "  verify       - Verify all tools are configured correctly"
 	@echo "  test         - Run tests with pytest"
@@ -29,45 +29,45 @@ help:
 
 # Installation
 install:
-	poetry install
+	uv sync
 
 dev:
-	poetry install --with dev
-	poetry run pre-commit install
+	uv sync
+	uv run pre-commit install
 
 # Verification
 verify:
 	@echo "Verifying tool configuration..."
-	python verify_tools.py
+	uv run python bin/verify_tools.py
 
 # Testing
 test:
-	poetry run pytest tst/
+	uv run pytest tst/
 
 coverage:
-	poetry run pytest --cov=rite --cov-report=html --cov-report=xml --cov-report=term --cov-report=json tst/
+	uv run pytest --cov=rite --cov-report=html --cov-report=xml --cov-report=term --cov-report=json tst/
 
 # Formatting
 format:
-	poetry run black src/ tst/
-	poetry run isort src/ tst/
+	uv run black src/ tst/
+	uv run isort src/ tst/
 
 format-check:
-	poetry run black --check src/ tst/
-	poetry run isort --check-only src/ tst/
+	uv run black --check src/ tst/
+	uv run isort --check-only src/ tst/
 
 # Linting
 lint:
-	poetry run flake8 src/
-	poetry run pylint src/
+	uv run flake8 src/
+	uv run pylint src/
 
 # Type checking
 type-check:
-	poetry run mypy src/
+	uv run mypy src/
 
 # Security
 security:
-	poetry run bandit -r src/ -c pyproject.toml
+	uv run bandit -r src/ -c pyproject.toml
 
 # Combined checks
 check: format-check lint type-check security
@@ -77,23 +77,23 @@ all: format lint type-check security test
 
 # Tox multi-environment testing
 tox:
-	poetry run tox
+	uv run tox
 
 tox-lint:
-	poetry run tox -e lint
+	uv run tox -e lint
 
 tox-type:
-	poetry run tox -e type
+	uv run tox -e type
 
 tox-security:
-	poetry run tox -e security
+	uv run tox -e security
 
 # Pre-commit
 pre-commit:
-	poetry run pre-commit run --all-files
+	uv run pre-commit run --all-files
 
 pre-commit-update:
-	poetry run pre-commit autoupdate
+	uv run pre-commit autoupdate
 
 # Clean
 clean:
@@ -119,7 +119,7 @@ ci: check test coverage
 .PHONY: docs
 docs:
 	@echo "📚 Building documentation..."
-	cd doc && poetry run sphinx-build -W -b html . _build/html
+	cd doc && uv run sphinx-build -W -b html . _build/html
 	@echo "✅ Documentation built in doc/_build/html/"
 
 .PHONY: docs-serve
@@ -133,22 +133,22 @@ docs-serve: docs
 .PHONY: env-info
 env-info:
 	@echo "📋 Environment Information:"
-	@echo "Python: $$(poetry run python --version)"
-	@echo "Poetry: $$(poetry --version)"
-	@echo "Virtual env: $$(poetry env info --path)"
-	@poetry run python -m pip list
+	@echo "Python: $$(uv run python --version)"
+	@echo "uv: $$(uv --version)"
+	@echo "Virtual env: $$(pwd)/.venv"
+	@uv pip list
 
 .PHONY: update-deps
 update-deps:
 	@echo "⬆️  Updating dependencies..."
-	poetry update
-	poetry lock --no-update
+	uv lock --upgrade
+	uv sync
 	@echo "✅ Dependencies updated"
 
 .PHONY: show-outdated
 show-outdated:
 	@echo "📦 Outdated packages:"
-	poetry show --outdated
+	uv tree --outdated --depth 1
 
 # Git Hooks
 # ==============================================================================
@@ -156,20 +156,20 @@ show-outdated:
 .PHONY: hooks-install
 hooks-install:
 	@echo "🪝 Installing git hooks..."
-	poetry run pre-commit install --install-hooks
-	poetry run pre-commit install --hook-type commit-msg
+	uv run pre-commit install --install-hooks
+	uv run pre-commit install --hook-type commit-msg
 	@echo "✅ Git hooks installed"
 
 .PHONY: hooks-uninstall
 hooks-uninstall:
 	@echo "🗑️  Uninstalling git hooks..."
-	poetry run pre-commit uninstall
+	uv run pre-commit uninstall
 	@echo "✅ Git hooks uninstalled"
 
 .PHONY: hooks-update
 hooks-update:
 	@echo "⬆️  Updating git hooks..."
-	poetry run pre-commit autoupdate
+	uv run pre-commit autoupdate
 	@echo "✅ Git hooks updated"
 
 # Release
@@ -182,22 +182,22 @@ version:
 .PHONY: bump-patch
 bump-patch:
 	@echo "⬆️  Bumping patch version..."
-	poetry version patch
-	poetry version -s > VERSION
+	uv version --bump patch --no-sync
+	python3 bin/sync_version.py
 	@echo "✅ Version bumped to $$(cat VERSION)"
 
 .PHONY: bump-minor
 bump-minor:
 	@echo "⬆️  Bumping minor version..."
-	poetry version minor
-	poetry version -s > VERSION
+	uv version --bump minor --no-sync
+	python3 bin/sync_version.py
 	@echo "✅ Version bumped to $$(cat VERSION)"
 
 .PHONY: bump-major
 bump-major:
 	@echo "⬆️  Bumping major version..."
-	poetry version major
-	poetry version -s > VERSION
+	uv version --bump major --no-sync
+	python3 bin/sync_version.py
 	@echo "✅ Version bumped to $$(cat VERSION)"
 
 # Docker
@@ -211,9 +211,9 @@ docker-build:
 
 .PHONY: docker-test
 docker-test: docker-build
-	@echo "🐳 Running tests in Docker..."
-	docker run --rm rite:latest poetry run pytest
-	@echo "✅ Docker tests passed"
+	@echo "🐳 Checking the Docker image..."
+	docker run --rm rite:latest python -c "import rite; print(rite.__version__)"
+	@echo "✅ Docker image works"
 
 .PHONY: docker-dev
 docker-dev:

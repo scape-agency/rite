@@ -13,6 +13,9 @@ permissions:
   contents: write
   pull-requests: write
 
+env:
+  UV_VERSION: "0.13.10"
+
 jobs:
   format:
     name: Auto-format Code
@@ -24,22 +27,22 @@ jobs:
           ref: ${{ github.head_ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: "3.12"
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Install dependencies
-        run: poetry install --no-interaction --with dev
+        run: uv sync --locked
 
       - name: Run Black formatter
-        run: poetry run black src/ tst/
+        run: uv run black src/ tst/
 
       - name: Run isort
-        run: poetry run isort src/ tst/
+        run: uv run isort src/ tst/
 
       - name: Check for changes
         id: check_changes

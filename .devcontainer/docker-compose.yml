@@ -25,8 +25,8 @@ services:
       - devcontainer-bashhistory:/home/vscode/.bash_history
       # Persist zsh history
       - devcontainer-zshhistory:/home/vscode/.zsh_history
-      # Persist poetry cache
-      - devcontainer-poetry-cache:/home/vscode/.cache/pypoetry
+      # Persist uv cache
+      - devcontainer-uv-cache:/home/vscode/.cache/uv
       # Persist vscode extensions
       - devcontainer-vscode-extensions:/home/vscode/.vscode-server/extensions
 
@@ -41,7 +41,6 @@ services:
       - PYTHONDONTWRITEBYTECODE=1
       - PYTHONUNBUFFERED=1
       - RITE_ENV=development
-      - POETRY_VIRTUALENVS_IN_PROJECT=true
 
     # Network configuration
     ports:
@@ -72,5 +71,5 @@ services:
 volumes:
   devcontainer-bashhistory:
   devcontainer-zshhistory:
-  devcontainer-poetry-cache:
+  devcontainer-uv-cache:
   devcontainer-vscode-extensions:

@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### 📦 Build
+
+* Move from Poetry to uv: PEP 621 `[project]` metadata and
+  `[dependency-groups]` (dev, doc) in `pyproject.toml`, `uv.lock` replaces
+  `poetry.lock`, hatchling build backend; `poetry.toml`, `setup.py` and
+  `setup.cfg` removed. The wheel holds the same files as before.
+* Version 0.2.6 in `pyproject.toml`, `VERSION` and the
+  `src/rite/__version__.py` fallback; `bin/sync_version.py` keeps them
+  equal (used by `make bump-*` and semantic-release).
+* Fresh lock with the latest versions in range (takes in the open
+  Dependabot updates: black 26, myst-parser 5, pymdown-extensions 11,
+  tzdata 2026.6, …); tox builds its environments with tox-uv and the
+  test env uses the dev group.
+* Devcontainer and production Dockerfile install with a pinned uv image.
+
+### 👷 CI/CD
+
+* All workflows install with `astral-sh/setup-uv` and `uv sync --locked`;
+  test matrices cover Python 3.11–3.14.
+* One `release.yml` replaces `release.yml`, `publish.yml`,
+  `semantic-release.yml` and `deploy_docs.yml`: semantic-release on
+  main/dev, hand-made `v*.*.*` tags, `uv build` + `uv publish`
+  (`PYPI_API_TOKEN`), docs deployed for stable releases.
+* Dependabot uses the `uv` ecosystem; pre-commit checks the lock with the
+  `uv-lock` hook.
+* Nightly no longer fails when no test carries the `slow` marker.
+
+### ✅ Tests
+
+* `test_units_feet_to_meters`: no nested `pytest.approx` (pytest 9.2).
+
+### 📚 Documentation
+
+* README, CONTRIBUTING, docs, devcontainer README and Copilot
+  instructions describe uv; `AGENTS.md` added (agents never commit as
+  author/committer, uv workflow).
+
 ## [0.2.3-beta.3](https://github.com/scape-agency/rite/compare/v0.2.3-beta.2...v0.2.3-beta.3) (2025-12-28)
 
 ### 🐛 Bug Fixes

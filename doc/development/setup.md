@@ -4,9 +4,9 @@ This guide will help you set up your development environment for Rite.
 
 ## Prerequisites
 
--   **Python**: 3.10, 3.11, or 3.12
+-   **Python**: 3.11 or newer (uv can install it for you)
 -   **Git**: For version control
--   **Poetry**: 1.8.0 or higher (recommended)
+-   **uv**: 0.13 or newer
 -   **Docker**: Optional, for Dev Container
 
 ## Initial Setup
@@ -18,40 +18,37 @@ git clone https://github.com/scape-agency/rite.git
 cd rite
 ```
 
-### 2. Install Poetry
+### 2. Install uv
 
-If you don't have Poetry installed:
+If you don't have uv installed:
 
 ```bash
 # Linux, macOS, Windows (WSL)
-curl -sSL https://install.python-poetry.org | python3 -
-
-# Add to PATH
-export PATH="$HOME/.local/bin:$PATH"
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Verify installation
-poetry --version
+uv --version
 ```
 
 ### 3. Install Dependencies
 
 ```bash
-# Install all dependencies including dev tools
-poetry install --with dev
+# Install all dependencies including dev and doc tools (from uv.lock)
+uv sync
 
 # Verify installation
-poetry run python -c "import rite; print(rite.__version__)"
+uv run python -c "import rite; print(rite.__version__)"
 ```
 
 ### 4. Set Up Pre-commit Hooks
 
 ```bash
 # Install pre-commit hooks
-poetry run pre-commit install --install-hooks
-poetry run pre-commit install --hook-type commit-msg
+uv run pre-commit install --install-hooks
+uv run pre-commit install --hook-type commit-msg
 
 # Test hooks
-poetry run pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ## Development Tools
@@ -81,8 +78,8 @@ make format-check
 make lint
 
 # Or individually
-poetry run flake8 src/
-poetry run pylint src/
+uv run flake8 src/
+uv run pylint src/
 ```
 
 ### Type Checking
@@ -94,7 +91,7 @@ poetry run pylint src/
 make type-check
 
 # Or directly
-poetry run mypy src/
+uv run mypy src/
 ```
 
 ### Security
@@ -106,7 +103,7 @@ poetry run mypy src/
 make security
 
 # Or directly
-poetry run bandit -r src/ -c pyproject.toml
+uv run bandit -r src/ -c pyproject.toml
 ```
 
 ### Testing
@@ -122,11 +119,11 @@ make test
 make coverage
 
 # Run specific test
-poetry run pytest tst/path/to/test.py
+uv run pytest tst/path/to/test.py
 
 # Run with markers
-poetry run pytest -m unit
-poetry run pytest -m integration
+uv run pytest -m unit
+uv run pytest -m integration
 ```
 
 ## Configuration Files
@@ -230,16 +227,16 @@ Verify your setup is correct:
 
 ```bash
 # Run automated verification
-poetry run python bin/verify_tools.py
+uv run python bin/verify_tools.py
 
 # Or manually check each tool
-poetry run black --version
-poetry run isort --version
-poetry run flake8 --version
-poetry run pylint --version
-poetry run mypy --version
-poetry run pytest --version
-poetry run coverage --version
+uv run black --version
+uv run isort --version
+uv run flake8 --version
+uv run pylint --version
+uv run mypy --version
+uv run pytest --version
+uv run coverage --version
 ```
 
 ## Environment Variables
@@ -258,45 +255,45 @@ RITE_DEBUG=true
 
 ## Troubleshooting
 
-### Poetry Installation Issues
+### uv Installation Issues
 
 ```bash
 # Clear cache
-poetry cache clear pypi --all
+uv cache clean
 
 # Reinstall
-poetry install --with dev --no-cache
+uv sync --reinstall
 ```
 
 ### Python Version Issues
 
 ```bash
-# Show Poetry's Python
-poetry env info
+# Show the environment's Python
+uv run python --version
 
-# Use specific Python
-poetry env use python3.10
-poetry env use python3.11
-poetry env use python3.12
+# Use a specific Python (recreates .venv)
+uv sync --python 3.11
+uv sync --python 3.12
+uv sync --python 3.13
+uv sync --python 3.14
 
-# Remove and recreate
-poetry env remove python
-poetry install --with dev
+# Pin the default Python for this checkout
+uv python pin 3.14
 ```
 
 ### Pre-commit Hook Issues
 
 ```bash
 # Reinstall hooks
-poetry run pre-commit uninstall
-poetry run pre-commit install --install-hooks
+uv run pre-commit uninstall
+uv run pre-commit install --install-hooks
 
 # Update hooks
-poetry run pre-commit autoupdate
+uv run pre-commit autoupdate
 
 # Clean and reinstall
-poetry run pre-commit clean
-poetry run pre-commit install --install-hooks
+uv run pre-commit clean
+uv run pre-commit install --install-hooks
 ```
 
 ### Permission Issues
@@ -353,9 +350,9 @@ make test          # Tests
 make tox
 
 # Test specific environment
-poetry run tox -e py310
-poetry run tox -e py311
-poetry run tox -e py312
+uv run tox -e py311
+uv run tox -e py312
+uv run tox -e py313
 ```
 
 ## Next Steps
@@ -367,7 +364,7 @@ poetry run tox -e py312
 
 ## Resources
 
--   [Poetry Documentation](https://python-poetry.org/docs/)
+-   [uv Documentation](https://docs.astral.sh/uv/)
 -   [Pre-commit Documentation](https://pre-commit.com/)
 -   [Pytest Documentation](https://docs.pytest.org/)
 -   [Black Documentation](https://black.readthedocs.io/)

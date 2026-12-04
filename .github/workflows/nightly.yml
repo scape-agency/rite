@@ -10,6 +10,9 @@ on:
     - cron: "0 2 * * *"
   workflow_dispatch:
 
+env:
+  UV_VERSION: "0.13.10"
+
 jobs:
   nightly:
     name: Nightly Test Suite
@@ -18,28 +21,31 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13-dev"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - name: Install uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.1
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python-version }}
-          allow-prereleases: true
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - name: Install dependencies
-        run: poetry install --no-interaction --with dev
+        shell: bash
+        run: uv sync --locked
 
       - name: Run full test suite
-        run: poetry run pytest -v --cov=rite --cov-report=term
+        shell: bash
+        run: uv run pytest -v --cov=rite --cov-report=term
 
+      # Exit code 5 = no test carries the slow marker (yet).
       - name: Run slow tests
-        run: poetry run pytest -v -m slow
+        shell: bash
+        run: uv run pytest -v -m slow || test $? -eq 5
 
       - name: Create issue if nightly fails
         if: failure() && github.event_name == 'schedule'

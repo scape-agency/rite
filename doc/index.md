@@ -93,13 +93,13 @@ Date and time utilities, timestamp operations, formatting.
 # Using pip
 pip install rite
 
-# Using Poetry
-poetry add rite
+# Using uv
+uv add rite
 
 # From source
 git clone https://github.com/scape-agency/rite.git
 cd rite
-poetry install
+uv sync
 ```
 
 ## Basic Usage

@@ -57,13 +57,20 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "poetry version ${nextRelease.version} && echo ${nextRelease.version} > VERSION"
+        "prepareCmd": "uv version ${nextRelease.version} --no-sync && python3 bin/sync_version.py",
+        "successCmd": "echo released=true >> \"$GITHUB_OUTPUT\" && echo tag=${nextRelease.gitTag} >> \"$GITHUB_OUTPUT\""
       }
     ],
     [
       "@semantic-release/git",
       {
-        "assets": ["CHANGELOG.md", "pyproject.toml", "VERSION"],
+        "assets": [
+          "CHANGELOG.md",
+          "pyproject.toml",
+          "uv.lock",
+          "VERSION",
+          "src/rite/__version__.py"
+        ],
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ],

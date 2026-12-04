@@ -6,29 +6,29 @@ help: ## Show this help message
 	@echo 'Available targets:'
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \\033[36m%-15s\\033[0m %s\\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Install dependencies
-	poetry install
+install: ## Install dependencies (dev and doc groups)
+	uv sync
 
 dev: install ## Install development dependencies
-	poetry run pre-commit install
+	uv run pre-commit install
 
 test: ## Run tests with coverage
-	poetry run pytest --cov=rite --cov-report=term-missing --cov-report=html tst/
+	uv run pytest --cov=rite --cov-report=term-missing --cov-report=html tst/
 
 test-fast: ## Run tests without coverage
-	poetry run pytest tst/
+	uv run pytest tst/
 
 lint: ## Run linters
-	poetry run flake8 src/ --max-line-length=88 --extend-ignore=E203,W503
-	poetry run isort --check-only --profile black src/
-	poetry run black --check src/
+	uv run flake8 src/ --max-line-length=88 --extend-ignore=E203,W503
+	uv run isort --check-only --profile black src/
+	uv run black --check src/
 
 format: ## Format code with black and isort
-	poetry run black src/ tst/
-	poetry run isort --profile black src/ tst/
+	uv run black src/ tst/
+	uv run isort --profile black src/ tst/
 
 type-check: ## Run type checking with mypy
-	poetry run mypy src/rite --ignore-missing-imports
+	uv run mypy src/rite --ignore-missing-imports
 
 clean: ## Clean build artifacts and cache
 	rm -rf build/
@@ -43,28 +43,29 @@ clean: ## Clean build artifacts and cache
 	find . -type f -name '*.pyo' -delete
 
 build: clean ## Build distribution packages
-	poetry build
+	uv build
 
-publish: build ## Publish to PyPI
-	poetry publish
+publish: build ## Publish to PyPI (token in UV_PUBLISH_TOKEN)
+	uv publish
 
 publish-test: build ## Publish to Test PyPI
-	poetry publish --repository testpypi
+	uv publish --publish-url https://test.pypi.org/legacy/
 
 docs: ## Build documentation
-	cd docs && poetry run mkdocs build
+	uv run mkdocs build
 
 docs-serve: ## Serve documentation locally
-	cd docs && poetry run mkdocs serve
+	uv run mkdocs serve
 
 pre-commit: ## Run pre-commit hooks on all files
-	poetry run pre-commit run --all-files
+	uv run pre-commit run --all-files
 
 update: ## Update dependencies
-	poetry update
+	uv lock --upgrade
+	uv sync
 
-lock: ## Update poetry.lock file
-	poetry lock --no-update
+lock: ## Update uv.lock without upgrading
+	uv lock
 
 check: lint type-check test ## Run all checks (lint, type-check, test)
 

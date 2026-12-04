@@ -18,7 +18,7 @@
 
 -   **Runtime:** ZERO external dependencies in `src/`
 -   **Use only:** Python standard library
--   **Dev dependencies:** Only in `[tool.poetry.group.dev.dependencies]`
+-   **Dev dependencies:** Only in `[dependency-groups]` (`dev`, `doc`) in `pyproject.toml`
 
 ### 3. Code Structure
 
@@ -333,7 +333,7 @@ src/rite/
 
 ### Quality Checklist:
 
--   [ ] Python 3.10+ syntax used
+-   [ ] Python 3.11+ syntax used
 -   [ ] `from __future__ import annotations` present
 -   [ ] Four-section structure followed
 -   [ ] Correct module prefix in filename
@@ -349,22 +349,22 @@ src/rite/
 ### Format code:
 
 ```bash
-poetry run black src/ tst/
-poetry run isort src/ tst/
+uv run black src/ tst/
+uv run isort src/ tst/
 ```
 
 ### Check quality:
 
 ```bash
-poetry run flake8 src/
-poetry run pylint src/
-poetry run mypy src/
+uv run flake8 src/
+uv run pylint src/
+uv run mypy src/
 ```
 
 ### Run tests:
 
 ```bash
-poetry run pytest tst/
+uv run pytest tst/
 ```
 
 ### All at once:

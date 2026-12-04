@@ -20,15 +20,15 @@ cd rite
 ### 2. Set Up Development Environment
 
 ```bash
-# Install Poetry if needed
-curl -sSL https://install.python-poetry.org | python3 -
+# Install uv if needed
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Install dependencies
-poetry install --with dev
+# Install dependencies (dev and doc groups)
+uv sync
 
 # Install pre-commit hooks
-poetry run pre-commit install --install-hooks
-poetry run pre-commit install --hook-type commit-msg
+uv run pre-commit install --install-hooks
+uv run pre-commit install --hook-type commit-msg
 ```
 
 ### 3. Create a Branch
@@ -130,7 +130,7 @@ make test
 make coverage
 
 # Run specific tests
-poetry run pytest tst/path/to/test_file.py
+uv run pytest tst/path/to/test_file.py
 
 # Run tests in Docker
 make docker-test

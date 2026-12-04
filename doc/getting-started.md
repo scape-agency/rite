@@ -10,10 +10,10 @@ Rite is a modern Python utility library targeting Python 3.10+ with zero externa
 pip install rite
 ```
 
-### Using Poetry
+### Using uv
 
 ```bash
-poetry add rite
+uv add rite
 ```
 
 ## Basic Usage
