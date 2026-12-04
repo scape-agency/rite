@@ -20,6 +20,7 @@ from __future__ import annotations
 # Import | Standard Library
 import re
 from typing import Any
+import unicodedata
 
 # Import | Local Modules
 from ..sanitize.sanitize_strip_nul import NUL
@@ -42,6 +43,7 @@ def text_fold(
     *,
     strip_accents: bool = False,
     strip_punctuation: bool = False,
+    alnum_only: bool = False,
 ) -> str:
     """
     Return ``text`` folded for comparison.
@@ -51,12 +53,17 @@ def text_fold(
     ``"STRASSE"`` fold alike). With ``strip_accents`` letters lose their
     accents (``"Café"`` → ``"cafe"``); with ``strip_punctuation`` every
     character that is not a letter, digit, underscore or space counts as a
-    space. ``None`` gives ``""``.
+    space. With ``alnum_only`` only letters and digits are kept and
+    everything else (white space, underscores, punctuation) is dropped
+    (``"Invoice-Date"`` → ``"invoicedate"``), which suits matching column
+    headers; with ``strip_accents`` too the text is decomposed (NFKD), not
+    composed again. ``None`` gives ``""``.
 
     Args:
         text: The text (anything; ``str()`` is taken).
         strip_accents: Drop accents (``text_strip_accents``).
         strip_punctuation: Treat punctuation as white space.
+        alnum_only: Keep only letters and digits (``str.isalnum``).
 
     Returns:
         The folded text.
@@ -66,8 +73,16 @@ def text_fold(
         'ada lovelace'
         >>> text_fold("Café, s'il!", strip_accents=True, strip_punctuation=True)
         'cafe s il'
+        >>> text_fold("Datum (één)", strip_accents=True, alnum_only=True)
+        'datumeen'
     """
     value = ("" if text is None else str(text)).replace(NUL, "")
+    if alnum_only:
+        if strip_accents:
+            # Decomposed (NFKD), accents are combining marks, which are no
+            # letters, so they drop out with the rest.
+            value = unicodedata.normalize("NFKD", value)
+        return "".join(char for char in value.casefold() if char.isalnum())
     if strip_accents:
         value = text_strip_accents(value)
     value = value.casefold()

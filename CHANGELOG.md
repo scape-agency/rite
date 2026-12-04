@@ -38,6 +38,9 @@ All notable changes to this project will be documented in this file.
   default.
 * markup: `ical_unfold_lines` splits iCalendar/vCard text into content
   lines (CRLF, CR or LF) and joins folded continuations (space or tab).
+* text: `text_fold(alnum_only=)` keeps only letters and digits (with
+  `strip_accents=True`: NFKD, casefold, alphanumerics), for matching
+  column headers.
 
 ### 📦 Build
 
