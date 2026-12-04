@@ -108,3 +108,44 @@ def test_types_to_bool_word_sets_are_frozen() -> None:
     assert isinstance(TRUTHY, frozenset)
     assert isinstance(FALSY, frozenset)
     assert not TRUTHY & FALSY
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("1", True),
+        ("Ja", True),
+        ("J", True),
+        ("yes", True),
+        ("Y", True),
+        ("true", True),
+        ("Waar", True),
+        ("on", True),
+        ("0", False),
+        ("nee", False),
+        ("N", False),
+        ("no", False),
+        ("false", False),
+        ("ONWAAR", False),
+        ("off", False),
+        ("", False),
+        ("  ", False),
+        ("misschien", None),
+        ("x", None),
+    ],
+)
+def test_types_to_bool_dutch_spreadsheet_words(
+    value: str, expected: bool | None
+) -> None:
+    """The yes/no words of Dutch spreadsheets ("x" needs true_words)."""
+    assert types_to_bool(value) is expected
+
+
+def test_types_to_bool_custom_words() -> None:
+    """true_words and false_words replace the default sets."""
+    assert types_to_bool("x", true_words=TRUTHY | {"x"}) is True
+    assert types_to_bool(" X ", true_words=TRUTHY | {"x"}) is True
+    assert types_to_bool("yes", true_words={"x"}) is None
+    assert types_to_bool("-", false_words={"-"}) is False
+    assert types_to_bool("no", false_words={"-"}) is None
+    assert types_to_bool(1, true_words=set(), false_words=set()) is True

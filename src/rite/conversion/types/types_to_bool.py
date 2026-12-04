@@ -28,6 +28,7 @@ True
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Collection
 from decimal import Decimal
 import math
 from numbers import Number
@@ -39,12 +40,24 @@ from typing import Any, cast
 
 #: Words (lowercase, trimmed) read as ``True``.
 TRUTHY: frozenset[str] = frozenset(
-    {"true", "t", "yes", "y", "1", "on", "ja", "oui", "si"}
+    {"true", "t", "yes", "y", "1", "on", "ja", "j", "waar", "oui", "si"}
 )
 
 #: Words (lowercase, trimmed) read as ``False``; the empty string is one.
 FALSY: frozenset[str] = frozenset(
-    {"false", "f", "no", "n", "0", "off", "", "nee", "nein", "non"}
+    {
+        "false",
+        "f",
+        "no",
+        "n",
+        "0",
+        "off",
+        "",
+        "nee",
+        "onwaar",
+        "nein",
+        "non",
+    }
 )
 
 # =============================================================================
@@ -52,7 +65,13 @@ FALSY: frozenset[str] = frozenset(
 # =============================================================================
 
 
-def types_to_bool(x: Any, default: bool | None = None) -> bool | None:
+def types_to_bool(
+    x: Any,
+    default: bool | None = None,
+    *,
+    true_words: Collection[str] | None = None,
+    false_words: Collection[str] | None = None,
+) -> bool | None:
     """
     Convert a value to a boolean.
 
@@ -64,13 +83,18 @@ def types_to_bool(x: Any, default: bool | None = None) -> bool | None:
       ``x != 0``, so ``0.5`` is ``True``; NaN → ``default``.
     - strings, case-insensitive and trimmed, matched against
       :data:`TRUTHY` and :data:`FALSY` (English, Dutch, German, French,
-      Italian/Spanish words included).
+      Italian/Spanish words included), or ``true_words`` and
+      ``false_words`` when given.
 
     Anything else (unknown words, bytes, other objects) gives ``default``.
 
     Args:
         x: Value to convert.
         default: Value returned when ``x`` is not recognised.
+        true_words: Lowercase words read as ``True`` instead of
+            :data:`TRUTHY` (``TRUTHY | {"x"}`` adds a word).
+        false_words: Lowercase words read as ``False`` instead of
+            :data:`FALSY`.
 
     Returns:
         The boolean, or ``default``.
@@ -88,6 +112,8 @@ def types_to_bool(x: Any, default: bool | None = None) -> bool | None:
         True
         >>> types_to_bool(float("nan"), False)
         False
+        >>> types_to_bool("X", true_words=TRUTHY | {"x"})
+        True
     """
     if x is None:
         return default
@@ -106,10 +132,10 @@ def types_to_bool(x: Any, default: bool | None = None) -> bool | None:
     if isinstance(x, str):
         normalized = x.strip().lower()
 
-        if normalized in TRUTHY:
+        if normalized in (TRUTHY if true_words is None else true_words):
             return True
 
-        if normalized in FALSY:
+        if normalized in (FALSY if false_words is None else false_words):
             return False
 
     return default

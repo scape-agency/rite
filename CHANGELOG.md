@@ -29,6 +29,9 @@ All notable changes to this project will be documented in this file.
 * text: `redact_secrets` masks, for logs, the values of `name=value`
   pairs whose name holds a secret word (`SECRET_WORDS`, or `words=`),
   bearer tokens and given literal secrets (4+ characters); linear time.
+* conversion: `types_to_bool` also reads the Dutch `j`, `waar` (true) and
+  `onwaar` (false), and takes `true_words=` / `false_words=` to replace
+  the word sets (e.g. `TRUTHY | {"x"}`).
 
 ### 📦 Build
 
