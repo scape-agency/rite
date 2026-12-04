@@ -109,6 +109,16 @@ def test_non_string_components() -> None:
     assert path_safe_join(Path("/x"), "y") == "/x/y"
 
 
+def test_pathlike_component() -> None:
+    """Other os.PathLike objects go through os.fspath."""
+
+    class _Like:
+        def __fspath__(self) -> str:
+            return "a/b"
+
+    assert path_safe_join("/x", _Like()) == "/x/a/b"
+
+
 def test_resolve_symlinks_inside(tmp_path: Path) -> None:
     """With resolve_symlinks the real path is returned when inside."""
     (tmp_path / "sub").mkdir()

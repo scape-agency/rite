@@ -20,6 +20,7 @@ from __future__ import annotations
 
 # Import | Standard Library
 import os
+from pathlib import PurePath
 import posixpath
 from typing import Any
 
@@ -28,6 +29,25 @@ from typing import Any
 # =============================================================================
 
 _OUTSIDE = "the joined path is located outside of the base path"
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+def _as_text(value: Any) -> str:
+    """Return ``value`` as a path string, path objects in POSIX form.
+
+    On Windows ``os.fspath(Path("/x"))`` gives a backslash path;
+    ``as_posix`` keeps the forward slashes this function works with.
+    """
+    if isinstance(value, PurePath):
+        return value.as_posix()
+    if isinstance(value, os.PathLike):
+        text: str = os.fspath(value)
+        return text
+    return str(value)
+
 
 # =============================================================================
 # Functions
@@ -72,18 +92,14 @@ def path_safe_join(
         ValueError: the joined path is located outside of the base path
 
     """
-    base = os.fspath(base_directory_path)
+    base = _as_text(base_directory_path)
     if "\x00" in base:
         raise ValueError("the base path contains a NUL byte")
 
     parts: list[str] = []
     depth = 0
     for component in path_components:
-        text = (
-            os.fspath(component)
-            if isinstance(component, os.PathLike)
-            else str(component)
-        )
+        text = _as_text(component)
         if "\x00" in text or "\\" in text:
             raise ValueError(f"unsafe path component: {text!r}")
         if text.startswith("/"):

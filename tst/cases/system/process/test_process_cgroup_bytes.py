@@ -32,7 +32,7 @@ def test_first_readable_number_wins(tmp_path: Path) -> None:
     (tmp_path / "memory.max").write_text("max\n")
     (tmp_path / "memory").mkdir()
     (tmp_path / "memory" / "memory.limit_in_bytes").write_text("536870912\n")
-    (tmp_path / "junk").write_text("١٢٣")
+    (tmp_path / "junk").write_text("١٢٣", encoding="utf-8")
     names = ("missing", "memory.max", "junk", "memory/memory.limit_in_bytes")
     assert process_cgroup_bytes(*names, root=tmp_path) == 536870912
     assert process_cgroup_bytes(*names, root=str(tmp_path)) == 536870912

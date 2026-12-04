@@ -21,6 +21,7 @@ from __future__ import annotations
 # Import | Standard Library
 import io
 import os
+import stat
 from typing import Any
 
 # =============================================================================
@@ -55,8 +56,26 @@ def _read_full(read: Any, n: int) -> bytes | None:
     return b"".join(chunks)[:n]
 
 
+def _is_stream(obj: Any) -> bool:
+    """Return whether ``obj`` is backed by a pipe or socket descriptor.
+
+    Windows reports a raw pipe as seekable (``tell`` gives 0), so the
+    descriptor type is checked first.
+    """
+    fileno = getattr(obj, "fileno", None)
+    if not callable(fileno):
+        return False
+    try:
+        mode = os.fstat(fileno()).st_mode
+    except _ERRORS:
+        return False
+    return stat.S_ISFIFO(mode) or stat.S_ISSOCK(mode)
+
+
 def _seekable(obj: Any) -> bool:
     """Return whether ``obj`` can save and restore its position."""
+    if _is_stream(obj):
+        return False
     seekable = getattr(obj, "seekable", None)
     if callable(seekable):
         try:

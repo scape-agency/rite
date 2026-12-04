@@ -62,7 +62,9 @@ def process_cgroup_bytes(
     base = _CGROUP_ROOT if root is None else Path(root)
     for name in names:
         part = Path(name)
-        if part.is_absolute() or ".." in part.parts:
+        # root/drive too: on Windows "/etc" has a root but no drive, so
+        # is_absolute() is False for it
+        if part.is_absolute() or part.root or part.drive or ".." in part.parts:
             raise ValueError(f"cgroup file name must be relative: {name!r}")
     for name in names:
         try:

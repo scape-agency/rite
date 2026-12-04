@@ -24,6 +24,24 @@ import stat
 from typing import Any
 
 # =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+def _is_stream(handle: Any) -> bool:
+    """Return whether ``handle`` is backed by a pipe or socket descriptor.
+
+    Windows reports a raw pipe as seekable (``tell`` gives 0), so the
+    descriptor type is checked before seeking.
+    """
+    try:
+        mode = os.fstat(handle.fileno()).st_mode
+    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
+        return False
+    return stat.S_ISFIFO(mode) or stat.S_ISSOCK(mode)
+
+
+# =============================================================================
 # Functions
 # =============================================================================
 
@@ -53,6 +71,8 @@ def file_handle_size(handle: Any, *, remaining: bool = False) -> int | None:
     size = getattr(handle, "size", None)
     if isinstance(size, int) and not isinstance(size, bool) and not remaining:
         return size
+    if _is_stream(handle):
+        return None
 
     try:
         position = handle.tell()

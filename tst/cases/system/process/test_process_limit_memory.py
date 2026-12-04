@@ -16,6 +16,7 @@ from __future__ import annotations
 # Import | Standard Library
 import builtins
 import io
+import os
 import sys
 import types
 
@@ -48,7 +49,8 @@ def _fake_resource(
 def linux(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
     """Pretend to be Linux with a 100-page process of 4 KiB pages."""
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr("os.sysconf", lambda _name: 4096)
+    # os.sysconf does not exist on Windows: add it there
+    monkeypatch.setattr(os, "sysconf", lambda _name: 4096, raising=False)
     real_open = builtins.open
 
     def fake_open(path: object, *args: object, **kwargs: object) -> object:

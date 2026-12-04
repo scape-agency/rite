@@ -68,13 +68,15 @@ def test_dump_utf8_and_options(tmp_path: Path) -> None:
 def test_dump_atomic(tmp_path: Path) -> None:
     """Atomic writes replace the file and keep its permissions."""
     path = tmp_path / "o.json"
+    # Windows has no POSIX permission bits (chmod only sets read-only)
+    posix = os.name == "posix"
     json_dump(path, {"a": 1}, atomic=True)
     assert json.loads(path.read_text()) == {"a": 1}
-    assert path.stat().st_mode & 0o777 == 0o644
+    assert not posix or path.stat().st_mode & 0o777 == 0o644
     os.chmod(path, 0o600)
     json_dump(path, {"a": 2}, atomic=True)
     assert json.loads(path.read_text()) == {"a": 2}
-    assert path.stat().st_mode & 0o777 == 0o600
+    assert not posix or path.stat().st_mode & 0o777 == 0o600
     assert [p.name for p in tmp_path.iterdir()] == ["o.json"]
 
 
