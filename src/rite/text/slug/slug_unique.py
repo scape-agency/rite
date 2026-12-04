@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Unique Slug Function
-=====================
+Unique Slug
+===========
 
-Generate unique slugs with incremental numbers.
+Make a slug unique among existing ones by numbering it.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,6 +17,9 @@ Generate unique slugs with incremental numbers.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+from collections.abc import Iterable
+
 # =============================================================================
 # Functions
 # =============================================================================
@@ -25,47 +27,70 @@ from __future__ import annotations
 
 def unique_slug(
     slug: str,
-    existing_slugs: set[str] | list[str],
+    existing_slugs: Iterable[str],
     delimiter: str = "-",
+    *,
+    start: int = 2,
+    max_length: int | None = None,
 ) -> str:
     """
-    Generate a unique slug by appending an incremental number.
+    Return ``slug``, numbered when it is taken.
 
-    If the slug already exists in the set of existing slugs, appends
-    an incremental number (starting from 1) until a unique slug is found.
+    A free slug is returned as it is; a taken one gets ``delimiter`` and
+    the first free number from ``start`` on (``hello-2``, ``hello-3``, …:
+    the second ``hello`` is ``hello-2``). With ``max_length`` the base is
+    cut (and its trailing delimiters dropped) so that the numbered slug
+    fits.
 
     Args:
-        slug: The original slug.
-        existing_slugs: A set or list of existing slugs to check against.
-        delimiter: The delimiter used in the slug (default: "-").
+        slug: The slug wanted.
+        existing_slugs: The slugs already taken (any iterable).
+        delimiter: What joins the slug and its number.
+        start: The first number tried.
+        max_length: The longest slug, or ``None`` for no limit.
 
     Returns:
-        A unique slug with an incremental number if needed.
+        A slug not in ``existing_slugs``.
+
+    Raises:
+        ValueError: When ``max_length`` leaves no room for a number.
 
     Example:
         >>> unique_slug("hello-world", {"hello-world"})
-        'hello-world-1'
-        >>> unique_slug("hello-world", {"hello-world", "hello-world-1"})
         'hello-world-2'
-        >>> unique_slug("hello-world", [])
-        'hello-world'
+        >>> unique_slug("hello-world", {"hello-world", "hello-world-2"})
+        'hello-world-3'
+        >>> unique_slug("hello", [], max_length=3)
+        'hel'
+        >>> unique_slug("hello", {"hel"}, max_length=3, start=1)
+        'h-1'
     """
-    # Convert to set for O(1) lookup
-    if isinstance(existing_slugs, list):
-        existing_slugs = set(existing_slugs)
-
-    # If slug is unique, return it as is
-    if slug not in existing_slugs:
+    taken = (
+        existing_slugs
+        if isinstance(existing_slugs, (set, frozenset))
+        else set(existing_slugs)
+    )
+    if max_length is not None:
+        slug = slug[:max_length]
+    if slug not in taken:
         return slug
-
-    # Generate incremental slug
-    counter = 1
-    new_slug = f"{slug}{delimiter}{counter}"
-    while new_slug in existing_slugs:
-        counter += 1
-        new_slug = f"{slug}{delimiter}{counter}"
-
-    return new_slug
+    number = start
+    while True:
+        tail = f"{delimiter}{number}"
+        base = slug
+        if max_length is not None:
+            room = max_length - len(tail)
+            if room <= 0:
+                raise ValueError(
+                    f"max_length {max_length} leaves no room for {tail!r}"
+                )
+            base = slug[:room]
+            if delimiter:
+                base = base.rstrip(delimiter) or base
+        candidate = f"{base}{tail}"
+        if candidate not in taken:
+            return candidate
+        number += 1
 
 
 # =============================================================================

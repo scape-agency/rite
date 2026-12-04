@@ -31,3 +31,16 @@ def test_to_kebab_case() -> None:
     result = to_kebab_case("hello world")
     assert isinstance(result, str)
     assert len(result) > 0
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("HTTPServer", "http-server"),
+        ("caf\u00e9 au_lait", "caf\u00e9-au-lait"),
+        ("", ""),
+    ],
+)
+def test_to_kebab_case_words(text: str, expected: str) -> None:
+    """Acronyms, camelCase input and non-ASCII letters keep their words."""
+    assert to_kebab_case(text) == expected

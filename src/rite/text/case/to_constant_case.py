@@ -4,12 +4,11 @@
 
 """
 Constant Case Conversion
-=========================
+========================
 
 Convert text to CONSTANT_CASE format.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,8 +17,8 @@ Convert text to CONSTANT_CASE format.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
+# Import | Local Modules
+from .split_words import split_words
 
 # =============================================================================
 # Functions
@@ -30,9 +29,9 @@ def to_constant_case(text: str) -> str:
     """
     Convert text to CONSTANT_CASE.
 
-    Converts the input text to constant case (screaming snake case) by
-    replacing spaces and special characters with underscores and converting
-    to uppercase.
+    The text is split into words (``split_words``: separators, case
+    changes and acronym ends), which are upper-cased and joined with
+    ``"_"``. Letters of every script are kept.
 
     Args:
         text: The text to convert.
@@ -45,13 +44,10 @@ def to_constant_case(text: str) -> str:
         'HELLO_WORLD'
         >>> to_constant_case("helloWorld")
         'HELLO_WORLD'
+        >>> to_constant_case("maxHTTPRetries")
+        'MAX_HTTP_RETRIES'
     """
-    # Handle camelCase and PascalCase
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
-    # Replace non-alphanumeric characters with underscores
-    text = re.sub(r"[^a-zA-Z0-9]+", "_", text)
-    # Convert to uppercase and strip leading/trailing underscores
-    return text.upper().strip("_")
+    return "_".join(word.upper() for word in split_words(text))
 
 
 # =============================================================================

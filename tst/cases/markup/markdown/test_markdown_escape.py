@@ -13,48 +13,43 @@ Tests for rite.markup.markdown.markdown_escape.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
-from rite.markup.markdown.markdown_escape import (
-    markdown_escape,
-)
+from rite.markup.markdown.markdown_escape import markdown_escape
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_markdown_escape() -> None:
-    """Test markdown_escape() function."""
-    # Test escaping markdown special characters
-    assert markdown_escape("*not italic*") == "\\\\*not italic\\\\*"
-    assert markdown_escape("_not italic_") == "\\\\_not italic\\\\_"
-    assert markdown_escape("# Not a heading") == "\\\\# Not a heading"
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("# Not a heading", r"\# Not a heading"),
+        ("[not](link)", r"\[not\](link)"),
+        ("*stars* and `code`", r"\*stars\* and \`code\`"),
+        ("a\\b", r"a\\b"),
+        ("<b>&amp; & x", r"\<b\>\&amp; & x"),
+        ("x|y ~z~", r"x\|y \~z\~"),
+        ("snake_case _em_", r"snake_case \_em\_"),
+        ("> quote", r"\> quote"),
+        ("  - item", r"  \- item"),
+        ("+ plus\n= setext", "\\+ plus\n\\= setext"),
+        ("1. item", r"1\. item"),
+        ("2) item", r"2\) item"),
+        ("3.14 is pi", "3.14 is pi"),
+        ("plain text", "plain text"),
+        ("", ""),
+    ],
+)
+def test_markdown_escape(text: str, expected: str) -> None:
+    """One backslash per markup character; plain text unchanged."""
+    assert markdown_escape(text) == expected
 
-    # Test brackets and parentheses
-    assert markdown_escape("[not](link)") == "\\\\[not\\\\]\\\\(link\\\\)"
 
-    # Test backticks
-    assert markdown_escape("`not code`") == "\\\\`not code\\\\`"
-
-    # Test tilde
-    assert (
-        markdown_escape("~not strikethrough~") == "\\\\~not strikethrough\\\\~"
-    )
-
-    # Test empty string
-    assert markdown_escape("") == ""
-
-    # Test plain text with no special characters
-    assert markdown_escape("Plain text") == "Plain text"
-
-    # Test multiple special characters
-    assert (
-        markdown_escape("*_#[]()`~")
-        == "\\\\*\\\\_\\\\#\\\\[\\\\]\\\\(\\\\)\\\\`\\\\~"
-    )
-
-    # Test mixed content
-    assert (
-        markdown_escape("Visit *my site* at [example](http://example.com)")
-        == "Visit \\\\*my site\\\\* at \\\\[example\\\\]\\\\(http://example.com\\\\)"
-    )
+def test_markdown_escape_single_backslash() -> None:
+    """The escape is one backslash, not two."""
+    assert markdown_escape("*") == "\\*"
+    assert len(markdown_escape("*")) == 2

@@ -13,6 +13,9 @@ Tests for rite.text.case.to_sentence_case.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.text.case.to_sentence_case import (
     to_sentence_case,
@@ -54,3 +57,17 @@ def test_to_sentence_case_single_char() -> None:
     """Test to_sentence_case with single character."""
     assert to_sentence_case("a") == "A"
     assert to_sentence_case("A") == "A"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("  'quoted' START", "  'Quoted' start"),
+        ("123 abc", "123 Abc"),
+        ("123", "123"),
+        ("", ""),
+    ],
+)
+def test_to_sentence_case_words(text: str, expected: str) -> None:
+    """Acronyms, camelCase input and non-ASCII letters keep their words."""
+    assert to_sentence_case(text) == expected

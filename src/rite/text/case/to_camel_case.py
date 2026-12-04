@@ -4,12 +4,11 @@
 
 """
 Camel Case Conversion
-======================
+=====================
 
 Convert text to camelCase format.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,8 +17,8 @@ Convert text to camelCase format.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
+# Import | Local Modules
+from .split_words import split_words
 
 # =============================================================================
 # Functions
@@ -30,8 +29,10 @@ def to_camel_case(text: str) -> str:
     """
     Convert text to camelCase.
 
-    Converts the input text to camel case where the first word is lowercase
-    and subsequent words are capitalized.
+    The text is split into words (``split_words``: separators, case
+    changes and acronym ends, so camelCase input keeps its words), then
+    the first word is lower-cased and the others capitalised (an acronym becomes ``Http``).
+    Letters of every script are kept.
 
     Args:
         text: The text to convert.
@@ -44,21 +45,19 @@ def to_camel_case(text: str) -> str:
         'helloWorld'
         >>> to_camel_case("Hello World")
         'helloWorld'
-
+        >>> to_camel_case("userID2Name")
+        'userId2Name'
+        >>> to_camel_case("getHTTPResponse")
+        'getHttpResponse'
     """
-
-    # Split on non-alphanumeric characters
-    words = re.split(r"[^a-zA-Z0-9]+", text)
-    words = [w for w in words if w]  # Remove empty strings
-
+    words = split_words(text)
     if not words:
         return ""
-
-    return words[0].lower() + "".join(word.capitalize() for word in words[1:])
+    return words[0].lower() + "".join(w.capitalize() for w in words[1:])
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [

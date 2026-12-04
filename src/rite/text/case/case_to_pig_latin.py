@@ -3,16 +3,15 @@ def to_pig_latin_case(text: str) -> str:
     Translates text into Pig Latin.
     Example: 'hello' -> 'ellohay'
 
-    Parameters:
-    text (str): The text to translate.
+    Args:
+        text: The text to translate.
 
-    Returns
-    -------
-    str: The text in Pig Latin.
+    Returns:
+        The text in Pig Latin.
     """
 
     def convert_word(word):
-        if word[0] in "aeiou":
+        if word[0].lower() in "aeiou":
             return word + "way"
         return word[1:] + word[0] + "ay"
 

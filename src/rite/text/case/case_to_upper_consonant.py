@@ -1,14 +1,13 @@
 def to_consonant_uppercase_case(text: str) -> str:
     """
     Convert all consonants in the text to uppercase.
-    Example: 'Hello World' -> 'hEllO wOrld'
+    Example: 'Hello World' -> 'HeLLo WoRLD'
 
-    Parameters:
-    text (str): The text to convert.
+    Args:
+        text: The text to convert.
 
-    Returns
-    -------
-    str: The text with uppercase consonants.
+    Returns:
+        The text with uppercase consonants.
     """
     vowels = "aeiou"
     return "".join(

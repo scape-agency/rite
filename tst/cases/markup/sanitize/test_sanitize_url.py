@@ -3,7 +3,7 @@
 # =============================================================================
 
 """
-Tests for rite.markup.sanitize.sanitize_url.
+Tests for rite.markup.sanitize.sanitize_url (hostile input included).
 """
 
 # =============================================================================
@@ -18,6 +18,8 @@ import pytest
 
 # Import | Local Modules
 from rite.markup.sanitize.sanitize_url import (
+    HOST_URL_SCHEMES,
+    SAFE_URL_SCHEMES,
     sanitize_url,
 )
 
@@ -26,87 +28,100 @@ from rite.markup.sanitize.sanitize_url import (
 # =============================================================================
 
 
-def test_sanitize_url_valid_http() -> None:
-    """Test sanitize_url with valid HTTP URL."""
-    result = sanitize_url("http://example.com")
-    assert result == "http://example.com"
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com",
+        "http://example.com/path?q=1#frag",
+        "HTTPS://EXAMPLE.COM",
+        "mailto:someone@example.com",
+        "https://example.com/?a=1&amp;b=2",
+    ],
+)
+def test_sanitize_url_keeps_safe(url: str) -> None:
+    """Allowed schemes with a host pass unchanged."""
+    assert sanitize_url(url) == url
 
 
-def test_sanitize_url_valid_https() -> None:
-    """Test sanitize_url with valid HTTPS URL."""
-    result = sanitize_url("https://example.com")
-    assert result == "https://example.com"
-
-
-def test_sanitize_url_javascript_blocked() -> None:
-    """Test sanitize_url blocks javascript: scheme."""
-    result = sanitize_url("javascript:alert('xss')")
-    assert result == ""
-
-
-def test_sanitize_url_data_blocked() -> None:
-    """Test sanitize_url blocks data: scheme."""
-    result = sanitize_url("data:text/html,<script>alert()</script>")
-    assert result == ""
-
-
-def test_sanitize_url_custom_scheme() -> None:
-    """Test sanitize_url with custom allowed schemes."""
-    result = sanitize_url("ftp://server.com", ["ftp"])
-    assert result == "ftp://server.com"
-
-
-def test_sanitize_url_custom_scheme_blocked() -> None:
-    """Test sanitize_url blocks non-allowed custom schemes."""
-    result = sanitize_url("ftp://server.com", ["http"])
-    assert result == ""
-
-
-def test_sanitize_url_invalid_format() -> None:
-    """Test sanitize_url with invalid URL format."""
-    result = sanitize_url("not a valid url")
-    assert result == ""
-
-
-def test_sanitize_url_empty_string() -> None:
-    """Test sanitize_url with empty string."""
-    result = sanitize_url("")
-    assert result == ""
+def test_sanitize_url_strips() -> None:
+    """The returned URL is stripped."""
+    assert sanitize_url("  https://example.com/ \n") == "https://example.com/"
 
 
 @pytest.mark.parametrize(
-    "url,allowed,expected",
+    "url",
     [
-        ("https://test.com", ["https"], "https://test.com"),
-        ("http://test.com", ["https"], ""),
-        ("ftp://test.com", ["http", "https"], ""),
-        ("https://Test.com", ["HTTPS"], "https://Test.com"),
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        " javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "java\nscript:alert(1)",
+        "java\x00script:alert(1)",
+        "javascript\x7f:alert(1)",
+        "https://ex\x85ample.com",
+        "data:text/html;base64,PHNjcmlwdD4=",
+        "vbscript:msgbox(1)",
+        "file:///etc/passwd",
+        "https:evil.example",
+        "http:/evil.example",
+        "//evil.example/x",
+        "/\\evil.example",
+        "\\\\evil.example",
+        "relative/path",
+        "#fragment",
+        "",
+        "   ",
+        "http://[::1",
     ],
 )
-def test_sanitize_url_parametrized(
-    url: str, allowed: list[str], expected: str
-) -> None:
-    """Test sanitize_url with various parameters."""
-    result = sanitize_url(url, allowed)
-    assert result == expected
+def test_sanitize_url_refuses_hostile(url: str) -> None:
+    """Dangerous schemes, control characters, host-less and relative URLs."""
+    assert sanitize_url(url) == ""
 
 
-def test_sanitize_url_exception_handling() -> None:
-    """Test sanitize_url handles exceptions gracefully (line 67)."""
-    # A URL that might cause issues during parsing but shouldn't crash
-    result = sanitize_url("://broken", ["http"])
-    assert result == ""
+@pytest.mark.parametrize(
+    "url", ["/docs/", "page.html", "?q=1", "#top", "a/b:c", "./x", "../y"]
+)
+def test_sanitize_url_relative_allowed(url: str) -> None:
+    """Paths, queries and fragments pass with allow_relative."""
+    assert sanitize_url(url, allow_relative=True) == url
 
 
-def test_sanitize_url_exception_from_urlparse() -> None:
-    """Test sanitize_url exception handler (line 67)."""
-    # Import | Standard Library
-    from unittest.mock import patch
+@pytest.mark.parametrize(
+    "url",
+    [
+        "//evil.example",
+        "/\\evil.example",
+        "\\/evil.example",
+        "javascript&colon;alert(1)",
+        "&#106;avascript:alert(1)",
+        "java&#9;script:alert(1)",
+        "javascript:alert(1)",
+        "evil:payload",
+        "x:/y",
+    ],
+)
+def test_sanitize_url_relative_hostile(url: str) -> None:
+    """Scheme-relative URLs and hidden schemes stay refused."""
+    assert sanitize_url(url, allow_relative=True) == ""
 
-    # Mock urlparse to raise an exception
-    with patch(
-        "rite.markup.sanitize.sanitize_url.urlparse",
-        side_effect=ValueError("parse error"),
-    ):
-        result = sanitize_url("https://test.com")
-        assert result == ""
+
+def test_sanitize_url_custom_schemes() -> None:
+    """The allowlist can be replaced; comparison ignores case."""
+    assert sanitize_url("ftp://server.com/f", ["FTP"]) == "ftp://server.com/f"
+    assert sanitize_url("ftp:server.com", ["ftp"]) == ""
+    assert sanitize_url("tel:+3100", {"tel"}) == "tel:+3100"
+    assert sanitize_url("https://example.com", ["ftp"]) == ""
+    assert sanitize_url("mailto:a@b.c", []) == ""
+
+
+def test_sanitize_url_non_strings() -> None:
+    """None gives an empty string; other values are read with str()."""
+    assert sanitize_url(None) == ""
+    assert sanitize_url(123) == ""
+
+
+def test_sanitize_url_constants() -> None:
+    """The default allowlist and host schemes."""
+    assert SAFE_URL_SCHEMES == {"http", "https", "mailto"}
+    assert {"http", "https"} <= HOST_URL_SCHEMES

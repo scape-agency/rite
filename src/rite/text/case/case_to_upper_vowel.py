@@ -3,12 +3,11 @@ def to_vowel_uppercase_case(text: str) -> str:
     Convert all vowels in the text to uppercase.
     Example: 'Hello World' -> 'HEllO WOrld'
 
-    Parameters:
-    text (str): The text to convert.
+    Args:
+        text: The text to convert.
 
-    Returns
-    -------
-    str: The text with uppercase vowels.
+    Returns:
+        The text with uppercase vowels.
     """
     vowels = "aeiou"
     return "".join(

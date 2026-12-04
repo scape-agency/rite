@@ -11,7 +11,7 @@ Encode text to HTML entities.
 Examples
 --------
 >>> from rite.markup.entities import entities_encode
->>> entities_encode("café")
+>>> entities_encode("café", ascii_only=True)
 'caf&#233;'
 
 """

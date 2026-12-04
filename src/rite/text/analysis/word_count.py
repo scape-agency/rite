@@ -10,7 +10,6 @@ Count words in text.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -23,12 +22,12 @@ from __future__ import annotations
 # =============================================================================
 
 
-def word_count(text: str) -> int:
+def word_count(text: str | None) -> int:
     """
     Count the number of words in text.
 
     Args:
-        text: Input text string
+        text: Input text string (``None`` counts as no words)
 
     Returns:
         Number of words
@@ -36,8 +35,10 @@ def word_count(text: str) -> int:
     Example:
         >>> word_count("hello world")
         2
+        >>> word_count(None)
+        0
     """
-    if not text or not text.strip():
+    if not text:
         return 0
     return len(text.split())
 

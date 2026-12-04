@@ -10,7 +10,6 @@ Convert text to Sentence case format.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -28,7 +27,8 @@ def to_sentence_case(text: str) -> str:
     Convert text to Sentence case.
 
     Converts the input text to sentence case where only the first letter
-    of the first word is capitalized and the rest is lowercase.
+    of the text is capitalized and the rest is lowercase (leading spaces,
+    quotes or digits are kept as they are).
 
     Args:
         text: The text to convert.
@@ -41,10 +41,14 @@ def to_sentence_case(text: str) -> str:
         'Hello world'
         >>> to_sentence_case("HELLO WORLD")
         'Hello world'
+        >>> to_sentence_case("  'quoted' start")
+        "  'Quoted' start"
     """
-    if not text:
-        return text
-    return text[0].upper() + text[1:].lower()
+    lowered = text.lower()
+    for index, char in enumerate(lowered):
+        if char.isalpha():
+            return lowered[:index] + char.upper() + lowered[index + 1 :]
+    return lowered
 
 
 # =============================================================================

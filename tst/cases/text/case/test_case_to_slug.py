@@ -31,3 +31,9 @@ def test_to_slug_case() -> None:
     result = to_slug_case("hello")
     assert isinstance(result, str)
     assert len(result) > 0
+
+
+def test_to_slug_case_is_slugify() -> None:
+    """Punctuation never stays in the slug."""
+    assert to_slug_case("Hello World!") == "hello-world"
+    assert to_slug_case("Caf\u00e9 & Bar") == "cafe-bar"

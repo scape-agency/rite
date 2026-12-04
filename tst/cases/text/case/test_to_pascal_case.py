@@ -31,3 +31,17 @@ def test_to_pascal_case() -> None:
     result = to_pascal_case("hello world")
     assert isinstance(result, str)
     assert len(result) > 0
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("getHTTPResponse", "GetHttpResponse"),
+        ("helloWorld", "HelloWorld"),
+        ("caf\u00e9 au lait", "Caf\u00e9AuLait"),
+        ("", ""),
+    ],
+)
+def test_to_pascal_case_words(text: str, expected: str) -> None:
+    """Acronyms, camelCase input and non-ASCII letters keep their words."""
+    assert to_pascal_case(text) == expected

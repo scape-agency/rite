@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-Markdown Escape
-===============
+Markdown Escaping
+=================
 
-Escape Markdown special characters.
-
-Examples
---------
->>> from rite.markup.markdown import markdown_escape
->>> markdown_escape("*not italic*")
-'\\\\*not italic\\\\*'
+Escape the characters Markdown reads as markup, so text shows as written.
 
 """
 
@@ -27,36 +21,62 @@ from __future__ import annotations
 import re
 
 # =============================================================================
+# Constants
+# =============================================================================
+
+#: Inline markup: backslash, code, emphasis, links, HTML, tables, strike,
+#: an underscore at a word edge and ``&`` before an entity.
+_INLINE = re.compile(r"[\\`*\[\]<>|~]|(?<![^\W_])_|_(?![^\W_])|&(?=#?\w+;)")
+
+#: A heading, quote, list or setext mark at the start of a line.
+_LINE_START = re.compile(
+    r"^([ \t]*)([#>+=-]|\d+(?=[.)](?:[ \t]|$)))", re.MULTILINE
+)
+
+# =============================================================================
 # Functions
 # =============================================================================
 
 
 def markdown_escape(text: str) -> str:
-    """
-    Escape Markdown special characters.
+    r"""
+    Escape Markdown markup characters with one backslash each.
+
+    Escaped: ``\`` (first, so existing backslashes stay literal),
+    `````, ``*``, ``[``, ``]``, ``<``, ``>``, ``|``, ``~``, ``&`` before
+    an entity, ``_`` at a word edge (not inside ``snake_case``), and at
+    the start of a line ``#``, ``>``, ``-``, ``+``, ``=`` and the dot or
+    parenthesis after a number (``1.``).
 
     Args:
         text: Text to escape.
 
     Returns:
-        Escaped text.
+        The text, safe to put in Markdown as literal text.
 
     Examples:
-        >>> markdown_escape("# Not a heading")
-        '\\\\# Not a heading'
-        >>> markdown_escape("[not](link)")
-        '\\\\[not\\\\]\\\\(link\\\\)'
-
-    Notes:
-        Escapes: *, _, #, [, ], (, ), `, ~
-        Prevents Markdown interpretation.
+        >>> print(markdown_escape("# Not a heading"))
+        \# Not a heading
+        >>> print(markdown_escape("[not](link) and *stars*"))
+        \[not\](link) and \*stars\*
+        >>> print(markdown_escape("snake_case _em_"))
+        snake_case \_em\_
+        >>> print(markdown_escape("1. item"))
+        1\. item
     """
-    special_chars = r"[\*_#\[\]\(\)`~]"
-    return re.sub(special_chars, r"\\\\\g<0>", text)
+    escaped = _INLINE.sub(lambda match: "\\" + match.group(0), text)
+
+    def _line(match: re.Match[str]) -> str:
+        indent, mark = match.group(1), match.group(2)
+        if mark[0].isdigit():
+            return indent + mark + "\\"
+        return indent + "\\" + mark
+
+    return _LINE_START.sub(_line, escaped)
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = ["markdown_escape"]

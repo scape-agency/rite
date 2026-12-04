@@ -9,7 +9,8 @@ Manipulation Module
 Text manipulation utilities.
 
 This submodule provides utilities for manipulating text including
-truncation, padding, and wrapping.
+truncation (by characters, words or bytes), clipping, excerpts,
+padding, and wrapping.
 
 Examples
 --------
@@ -29,9 +30,12 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .text_clip import text_clip
+from .text_excerpt import text_excerpt
 from .text_pad_left import text_pad_left
 from .text_pad_right import text_pad_right
 from .text_truncate import text_truncate
+from .text_truncate_bytes import text_truncate_bytes
 from .text_wrap import text_wrap
 
 # =============================================================================
@@ -39,8 +43,11 @@ from .text_wrap import text_wrap
 # =============================================================================
 
 __all__: list[str] = [
-    "text_truncate",
+    "text_clip",
+    "text_excerpt",
     "text_pad_left",
     "text_pad_right",
+    "text_truncate",
+    "text_truncate_bytes",
     "text_wrap",
 ]

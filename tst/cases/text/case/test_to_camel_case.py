@@ -13,6 +13,9 @@ Tests for rite.text.case.to_camel_case.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.text.case.to_camel_case import (
     to_camel_case,
@@ -76,3 +79,18 @@ def test_to_camel_case_leading_trailing_spaces() -> None:
     """Test to_camel_case with leading and trailing spaces."""
     result = to_camel_case("  hello world  ")
     assert "hello" in result.lower() and "world" in result.lower()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("getHTTPResponse", "getHttpResponse"),
+        ("userID2Name", "userId2Name"),
+        ("helloWorld", "helloWorld"),
+        ("caf\u00e9 au lait", "caf\u00e9AuLait"),
+        ("!!!", ""),
+    ],
+)
+def test_to_camel_case_words(text: str, expected: str) -> None:
+    """Acronyms, camelCase input and non-ASCII letters keep their words."""
+    assert to_camel_case(text) == expected

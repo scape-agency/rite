@@ -6,19 +6,8 @@
 XML Module
 ==========
 
-XML processing utilities.
-
-This submodule provides utilities for escaping, unescaping,
-and formatting XML content.
-
-Examples
---------
->>> from rite.markup.xml import (
-...     xml_escape,
-...     xml_unescape
-... )
->>> xml_escape("<tag>value</tag>")
-'&lt;tag&gt;value&lt;/tag&gt;'
+Escape and unescape XML, strip characters XML 1.0 refuses, parse XML from
+outside safely, and pretty-print it.
 
 """
 
@@ -32,6 +21,8 @@ from __future__ import annotations
 # Import | Local Modules
 from .xml_escape import xml_escape
 from .xml_format import xml_format
+from .xml_parse_safe import MAX_XML_BYTES, XML_DECLARATIONS, xml_parse_safe
+from .xml_strip_invalid import XML_INVALID, xml_strip_invalid
 from .xml_unescape import xml_unescape
 
 # =============================================================================
@@ -39,7 +30,12 @@ from .xml_unescape import xml_unescape
 # =============================================================================
 
 __all__: list[str] = [
+    "MAX_XML_BYTES",
+    "XML_DECLARATIONS",
+    "XML_INVALID",
     "xml_escape",
-    "xml_unescape",
     "xml_format",
+    "xml_parse_safe",
+    "xml_strip_invalid",
+    "xml_unescape",
 ]

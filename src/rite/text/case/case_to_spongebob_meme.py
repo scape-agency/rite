@@ -1,15 +1,14 @@
 def to_spongebob_meme_case(text: str) -> str:
     """
-    Alternates the case of each letter in a mocking manner, starting with
-    uppercase.
-    Example: 'spongebob case' -> 'SpOnGeBoB cAsE'
+    Alternates the case of each character in a mocking manner, starting with
+    lowercase.
+    Example: 'spongebob case' -> 'sPoNgEbOb cAsE'
 
-    Parameters:
-    text (str): The text to convert.
+    Args:
+        text: The text to convert.
 
-    Returns
-    -------
-    str: The text in Spongebob Meme case.
+    Returns:
+        The text in Spongebob Meme case.
     """
     return "".join(
         char.upper() if i % 2 else char.lower() for i, char in enumerate(text)

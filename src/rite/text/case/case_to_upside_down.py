@@ -3,12 +3,11 @@ def to_upside_down_case(text: str) -> str:
     Flips the text upside down.
     Note: This method uses a limited character set for flipping.
 
-    Parameters:
-    text (str): The text to flip.
+    Args:
+        text: The text to flip.
 
-    Returns
-    -------
-    str: The flipped text.
+    Returns:
+        The flipped text.
     """
     flip_dict = {
         "a": "ɐ",
@@ -102,7 +101,6 @@ def to_upside_down_case(text: str) -> str:
         "$": "$",
         "%": "%",
         "^": "︿",
-        "&": "⅋",
         "*": "*",
         "~": "~",
     }

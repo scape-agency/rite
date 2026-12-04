@@ -4,12 +4,11 @@
 
 """
 Pascal Case Conversion
-=======================
+======================
 
 Convert text to PascalCase format.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,8 +17,8 @@ Convert text to PascalCase format.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
+# Import | Local Modules
+from .split_words import split_words
 
 # =============================================================================
 # Functions
@@ -30,8 +29,10 @@ def to_pascal_case(text: str) -> str:
     """
     Convert text to PascalCase.
 
-    Converts the input text to Pascal case where all words are capitalized
-    and joined without separators.
+    The text is split into words (``split_words``: separators, case
+    changes and acronym ends, so camelCase input keeps its words), then
+    every word is capitalised (an acronym becomes ``Http``).
+    Letters of every script are kept.
 
     Args:
         text: The text to convert.
@@ -44,12 +45,10 @@ def to_pascal_case(text: str) -> str:
         'HelloWorld'
         >>> to_pascal_case("hello_world")
         'HelloWorld'
+        >>> to_pascal_case("getHTTPResponse")
+        'GetHttpResponse'
     """
-    # Split on non-alphanumeric characters
-    words = re.split(r"[^a-zA-Z0-9]+", text)
-    words = [w for w in words if w]  # Remove empty strings
-
-    return "".join(word.capitalize() for word in words)
+    return "".join(word.capitalize() for word in split_words(text))
 
 
 # =============================================================================

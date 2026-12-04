@@ -4,12 +4,11 @@
 
 """
 Kebab Case Conversion
-======================
+=====================
 
 Convert text to kebab-case format.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,8 +17,8 @@ Convert text to kebab-case format.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
+# Import | Local Modules
+from .split_words import split_words
 
 # =============================================================================
 # Functions
@@ -30,8 +29,9 @@ def to_kebab_case(text: str) -> str:
     """
     Convert text to kebab-case.
 
-    Converts the input text to kebab case by replacing spaces and special
-    characters with hyphens and converting to lowercase.
+    The text is split into words (``split_words``: separators, case
+    changes and acronym ends), which are lower-cased and joined with
+    ``"-"``. Letters of every script are kept.
 
     Args:
         text: The text to convert.
@@ -44,13 +44,10 @@ def to_kebab_case(text: str) -> str:
         'hello-world'
         >>> to_kebab_case("helloWorld")
         'hello-world'
+        >>> to_kebab_case("getHTTPResponse")
+        'get-http-response'
     """
-    # Handle camelCase and PascalCase
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", text)
-    # Replace non-alphanumeric characters with hyphens
-    text = re.sub(r"[^a-zA-Z0-9]+", "-", text)
-    # Convert to lowercase and strip leading/trailing hyphens
-    return text.lower().strip("-")
+    return "-".join(word.lower() for word in split_words(text))
 
 
 # =============================================================================

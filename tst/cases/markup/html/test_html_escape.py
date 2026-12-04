@@ -53,3 +53,10 @@ def test_html_escape() -> None:
         html_escape("<script>alert('xss')</script>")
         == "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;"
     )
+
+
+def test_html_escape_any_value() -> None:
+    """None gives an empty string; others are read with str()."""
+    assert html_escape(None) == ""
+    assert html_escape(5) == "5"
+    assert html_escape("'") == "&#x27;"

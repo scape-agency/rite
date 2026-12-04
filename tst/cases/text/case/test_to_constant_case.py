@@ -31,3 +31,16 @@ def test_to_constant_case() -> None:
     result = to_constant_case("hello")
     assert isinstance(result, str)
     assert len(result) > 0
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("maxHTTPRetries", "MAX_HTTP_RETRIES"),
+        ("caf\u00e9", "CAF\u00c9"),
+        ("", ""),
+    ],
+)
+def test_to_constant_case_words(text: str, expected: str) -> None:
+    """Acronyms, camelCase input and non-ASCII letters keep their words."""
+    assert to_constant_case(text) == expected

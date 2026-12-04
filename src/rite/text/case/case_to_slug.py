@@ -1,14 +1,16 @@
+# Import | Local Modules
+from ..slug.slugify import slugify
+
+
 def to_slug_case(text: str) -> str:
     """
-    Convert the text to slug case (URL-friendly format).
-    Example: 'Hello World' -> 'hello-world'
+    Convert the text to slug case (URL-friendly format), as ``slugify``.
+    Example: 'Hello World!' -> 'hello-world'
 
-    Parameters:
-    text (str): The text to convert to slug case.
+    Args:
+        text: The text to convert to slug case.
 
-    Returns
-    -------
-    str: The text in slug case.
+    Returns:
+        The text in slug case.
     """
-    words = text.split()
-    return "-".join(word.lower() for word in words)
+    return slugify(text)

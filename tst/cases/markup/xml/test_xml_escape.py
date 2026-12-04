@@ -13,6 +13,9 @@ Tests for rite.markup.xml.xml_escape.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
 from rite.markup.xml.xml_escape import (
     xml_escape,
@@ -53,3 +56,18 @@ def test_xml_escape() -> None:
         xml_escape('<root attr="val">text & more</root>')
         == "&lt;root attr=&quot;val&quot;&gt;text &amp; more&lt;/root&gt;"
     )
+
+
+def test_xml_escape_strips_invalid() -> None:
+    """Characters XML 1.0 refuses are left out unless asked."""
+    assert xml_escape("a\x0bb\x00c<") == "abc&lt;"
+    assert xml_escape("a\x0bb", strip_invalid=False) == "a\x0bb"
+    assert xml_escape("t\tn\n") == "t\tn\n"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"), [(None, ""), (5, "5"), ("'", "&apos;")]
+)
+def test_xml_escape_any_value(value: object, expected: str) -> None:
+    """None gives an empty string; others are read with str()."""
+    assert xml_escape(value) == expected

@@ -80,3 +80,34 @@ def test_xml_format_malformed_xml() -> None:
     malformed_xml = "<root>text</root><extra>"
     with pytest.raises(ValueError):
         xml_format(malformed_xml)
+
+
+def test_xml_format_idempotent() -> None:
+    """Formatting formatted XML gives the same result."""
+    once = xml_format("<root><a>1</a><b><c/></b></root>")
+    assert xml_format(once) == once
+    assert "\n\n" not in once
+
+
+def test_xml_format_keeps_text() -> None:
+    """Text with content (not only white space) is kept."""
+    assert "<a> x </a>" in xml_format("<root><a> x </a></root>")
+
+
+@pytest.mark.parametrize(
+    "xml",
+    [
+        '<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>',
+        '<!DOCTYPE x SYSTEM "file:///etc/passwd"><x/>',
+    ],
+)
+def test_xml_format_refuses_declarations(xml: str) -> None:
+    """DTDs and entity declarations are refused."""
+    with pytest.raises(ValueError, match="not allowed"):
+        xml_format(xml)
+
+
+def test_xml_format_size_cap() -> None:
+    """Input over the cap is refused."""
+    with pytest.raises(ValueError, match="larger"):
+        xml_format("<r>xxxxxxxx</r>", max_bytes=5)

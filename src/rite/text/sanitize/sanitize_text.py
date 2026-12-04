@@ -10,7 +10,6 @@ Sanitize text to create safe ASCII identifiers.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -44,7 +43,6 @@ def sanitize(
         str: The sanitized text with only ASCII alphanumeric characters.
 
     """
-
     normalized = (
         unicodedata.normalize("NFKD", text)
         .encode("ascii", "ignore")

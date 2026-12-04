@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-XML Formatter
-=============
+XML Formatting
+==============
 
-Format XML with proper indentation.
-
-Examples
---------
->>> from rite.markup.xml import xml_format
->>> xml_format("<root><child>text</child></root>")  # doctest: +SKIP
-'<root>\\n  <child>text</child>\\n</root>'
+Pretty-print XML with indentation, refusing DTDs and entity declarations.
 
 """
 
@@ -24,45 +18,78 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from typing import Any
 import xml.dom.minidom
+
+# Import | Local Modules
+from .xml_parse_safe import MAX_XML_BYTES, XML_DECLARATIONS
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def xml_format(xml_string: str, indent: str = "  ") -> str:
+def _drop_blank_text(node: Any) -> None:
     """
-    Format XML string with indentation.
+    Remove whitespace-only text nodes, so formatted input is not spaced
+    out again.
 
     Args:
-        xml_string: Unformatted XML string.
+        node: The node whose descendants are cleaned.
+    """
+    for child in list(node.childNodes):
+        if child.nodeType == child.TEXT_NODE and not child.data.strip():
+            node.removeChild(child)
+        else:
+            _drop_blank_text(child)
+
+
+def xml_format(
+    xml_string: str,
+    indent: str = "  ",
+    *,
+    max_bytes: int = MAX_XML_BYTES,
+) -> str:
+    """
+    Format an XML string with indentation.
+
+    Whitespace-only text between elements is dropped first, so formatting
+    already formatted XML gives the same result (no doubled blank lines).
+    A DTD or entity declaration is refused, as ``xml_parse_safe`` does, and
+    so is input longer than ``max_bytes`` characters.
+
+    Args:
+        xml_string: The XML.
         indent: Indentation string (default: 2 spaces).
+        max_bytes: The longest input accepted.
 
     Returns:
-        Formatted XML string.
+        The formatted XML, with an XML declaration.
+
+    Raises:
+        ValueError: When the XML is unsafe, too large or malformed.
 
     Examples:
-        >>> xml = "<root><child>text</child></root>"
-        >>> formatted = xml_format(xml)  # doctest: +SKIP
-        >>> print(formatted)  # doctest: +SKIP
+        >>> print(xml_format("<root><child>text</child></root>"), end="")
+        <?xml version="1.0" ?>
         <root>
           <child>text</child>
         </root>
-
-    Notes:
-        Uses xml.dom.minidom for formatting.
-        May fail on malformed XML.
     """
+    if len(xml_string) > max_bytes:
+        raise ValueError(f"XML is larger than {max_bytes} bytes")
+    if XML_DECLARATIONS.search(xml_string):
+        raise ValueError("DTD and entity declarations are not allowed")
     try:
         dom = xml.dom.minidom.parseString(xml_string)
-        return dom.toprettyxml(indent=indent)
-    except Exception as e:
-        raise ValueError(f"Invalid XML: {e}") from e
+    except Exception as error:
+        raise ValueError(f"Invalid XML: {error}") from error
+    _drop_blank_text(dom)
+    return dom.toprettyxml(indent=indent)
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = ["xml_format"]

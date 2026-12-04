@@ -38,3 +38,9 @@ def test_word_count() -> None:
 
     # Test single word
     assert word_count("hello") == 1
+
+
+def test_word_count_none() -> None:
+    """None counts as no words."""
+    assert word_count(None) == 0
+    assert word_count("  \n ") == 0

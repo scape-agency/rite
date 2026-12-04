@@ -4,12 +4,11 @@
 
 """
 Path Case Conversion
-=====================
+====================
 
 Convert text to path/case format.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,8 +17,8 @@ Convert text to path/case format.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
+# Import | Local Modules
+from .split_words import split_words
 
 # =============================================================================
 # Functions
@@ -30,8 +29,9 @@ def to_path_case(text: str) -> str:
     """
     Convert text to path/case.
 
-    Converts the input text to path case by replacing spaces and special
-    characters with forward slashes and converting to lowercase.
+    The text is split into words (``split_words``: separators, case
+    changes and acronym ends), which are lower-cased and joined with
+    ``"/"``. Letters of every script are kept.
 
     Args:
         text: The text to convert.
@@ -45,12 +45,7 @@ def to_path_case(text: str) -> str:
         >>> to_path_case("helloWorld")
         'hello/world'
     """
-    # Handle camelCase and PascalCase
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\1/\2", text)
-    # Replace non-alphanumeric characters with slashes
-    text = re.sub(r"[^a-zA-Z0-9]+", "/", text)
-    # Convert to lowercase and strip leading/trailing slashes
-    return text.lower().strip("/")
+    return "/".join(word.lower() for word in split_words(text))
 
 
 # =============================================================================

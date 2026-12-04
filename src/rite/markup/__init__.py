@@ -6,50 +6,30 @@
 Markup Module
 =============
 
-Comprehensive markup language processing utilities.
-
-This module provides utilities for HTML, XML, Markdown processing,
-entity encoding/decoding, and content sanitization.
+Markup language processing utilities.
 
 Submodules
 ----------
-- html: HTML cleaning, escaping, unescaping, tag stripping
-- xml: XML escaping, unescaping, formatting
-- markdown: Markdown to HTML conversion, escaping
-- entities: HTML entity encoding and decoding
-- sanitize: URL, filename, and HTML sanitization
+- entities: HTML entity encoding
+- html: HTML escaping, unescaping, shown text, element removal
+- ical: iCalendar/vCard text escaping, line folding, UTC times, VTIMEZONE
+- markdown: Markdown escaping, safe subset to HTML, to text, title split
+- sanitize: URL, data-image, filename and HTML (allowlist) sanitization
+- svg: SVG sanitization
+- xml: XML escaping, invalid-character stripping, safe parsing, formatting
 
 Examples
 --------
-HTML:
-    >>> from rite.markup import html_clean, html_escape
-    >>> html_clean("<p>Hello</p>")
+    >>> from rite.markup import html_to_text, html_escape
+    >>> html_to_text("<p>Hello</p>")
     'Hello'
     >>> html_escape("<tag>")
     '&lt;tag&gt;'
-
-XML:
-    >>> from rite.markup import xml_escape
-    >>> xml_escape("<tag>value</tag>")
-    '&lt;tag&gt;value&lt;/tag&gt;'
-
-Markdown:
-    >>> from rite.markup import markdown_to_html
-    >>> markdown_to_html("**bold**")
-    '<strong>bold</strong>'
-
-Entities:
-    >>> from rite.markup import entities_encode
-    >>> entities_encode("©")
-    '&#169;'
-
-Sanitize:
     >>> from rite.markup import sanitize_url
     >>> sanitize_url("javascript:alert(1)")
     ''
 
 """
-
 
 # =============================================================================
 # Imports
@@ -59,35 +39,100 @@ Sanitize:
 from __future__ import annotations
 
 # Import | Local Modules
-from .entities import entities_decode, entities_encode
-from .html import html_clean, html_escape, html_strip_tags, html_unescape
-from .markdown import markdown_escape, markdown_to_html
-from .sanitize import sanitize_filename, sanitize_html, sanitize_url
-from .xml import xml_escape, xml_format, xml_unescape
+from .entities import (
+    entities_encode,
+)
+from .html import (
+    html_escape,
+    html_remove_elements,
+    html_to_text,
+    html_unescape,
+)
+from .ical import (
+    ical_build_vtimezone,
+    ical_escape_text,
+    ical_fold_line,
+    ical_format_utc,
+    ical_unescape_text,
+    ICAL_UTC_FORMAT,
+    MAX_LINE_OCTETS,
+    MAX_VTIMEZONE_SPAN_YEARS,
+)
+from .markdown import (
+    markdown_escape,
+    markdown_split_title,
+    markdown_to_html,
+    markdown_to_text,
+)
+from .sanitize import (
+    ALLOWED_ATTRIBUTES,
+    ALLOWED_TAGS,
+    DATA_IMAGE_TYPES,
+    DROPPED_TAGS,
+    HOST_URL_SCHEMES,
+    LINK_REL,
+    SAFE_URL_SCHEMES,
+    sanitize_data_image,
+    sanitize_html,
+    sanitize_url,
+)
+from .svg import (
+    SVG_NS,
+    svg_sanitize,
+    XLINK_NS,
+)
+from .xml import (
+    MAX_XML_BYTES,
+    XML_DECLARATIONS,
+    xml_escape,
+    xml_format,
+    XML_INVALID,
+    xml_parse_safe,
+    xml_strip_invalid,
+    xml_unescape,
+)
 
 # =============================================================================
 # Exports
 # =============================================================================
 
 __all__: list[str] = [
-    # HTML
-    # HTML
-    "html_clean",
-    "html_escape",
-    "html_unescape",
-    "html_strip_tags",
-    # XML
-    "xml_escape",
-    "xml_unescape",
-    "xml_format",
-    # Markdown
-    "markdown_to_html",
-    "markdown_escape",
-    # Entities
+    "ALLOWED_ATTRIBUTES",
+    "ALLOWED_TAGS",
+    "DATA_IMAGE_TYPES",
+    "DROPPED_TAGS",
+    "HOST_URL_SCHEMES",
+    "ICAL_UTC_FORMAT",
+    "LINK_REL",
+    "MAX_LINE_OCTETS",
+    "MAX_VTIMEZONE_SPAN_YEARS",
+    "MAX_XML_BYTES",
+    "SAFE_URL_SCHEMES",
+    "SVG_NS",
+    "XLINK_NS",
+    "XML_DECLARATIONS",
+    "XML_INVALID",
     "entities_encode",
-    "entities_decode",
-    # Sanitize
-    "sanitize_url",
-    "sanitize_filename",
+    "html_escape",
+    "html_remove_elements",
+    "html_to_text",
+    "html_unescape",
+    "ical_build_vtimezone",
+    "ical_escape_text",
+    "ical_fold_line",
+    "ical_format_utc",
+    "ical_unescape_text",
+    "markdown_escape",
+    "markdown_split_title",
+    "markdown_to_html",
+    "markdown_to_text",
+    "sanitize_data_image",
     "sanitize_html",
+    "sanitize_url",
+    "svg_sanitize",
+    "xml_escape",
+    "xml_format",
+    "xml_parse_safe",
+    "xml_strip_invalid",
+    "xml_unescape",
 ]

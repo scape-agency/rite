@@ -1,0 +1,31 @@
+# =============================================================================
+# Docstring
+# =============================================================================
+
+"""
+Text Normalization Module
+=========================
+
+Fold text for comparison and take accents off letters.
+
+"""
+
+# =============================================================================
+# Imports
+# =============================================================================
+
+# Import | Future
+from __future__ import annotations
+
+# Import | Local Modules
+from .text_fold import text_fold
+from .text_strip_accents import text_strip_accents
+
+# =============================================================================
+# Exports
+# =============================================================================
+
+__all__: list[str] = [
+    "text_fold",
+    "text_strip_accents",
+]

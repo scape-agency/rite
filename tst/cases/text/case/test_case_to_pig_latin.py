@@ -48,3 +48,8 @@ def test_to_pig_latin_case_multiple_words() -> None:
     """Test pig latin for multiple words."""
     assert to_pig_latin_case("hello world") == "ellohay orldway"
     assert to_pig_latin_case("i love you") == "iway ovelay ouyay"
+
+
+def test_pig_latin_capital_vowel() -> None:
+    """A capital vowel counts as a vowel."""
+    assert to_pig_latin_case("Apple") == "Appleway"

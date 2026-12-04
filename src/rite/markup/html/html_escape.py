@@ -25,18 +25,20 @@ from __future__ import annotations
 
 # Import | Standard Library
 import html
+from typing import Any
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def html_escape(text: str) -> str:
+def html_escape(text: Any) -> str:
     """
     Escape special HTML characters.
 
     Args:
-        text: Text to escape.
+        text: Text to escape (``None`` gives ``""``, anything else
+            ``str()``).
 
     Returns:
         HTML-escaped text.
@@ -46,12 +48,14 @@ def html_escape(text: str) -> str:
         '5 &lt; 10 &amp; 10 &gt; 5'
         >>> html_escape('"quoted"')
         '&quot;quoted&quot;'
+        >>> html_escape(None)
+        ''
 
     Notes:
         Escapes: &, <, >, ", '
         Uses html.escape from standard library.
     """
-    return html.escape(text, quote=True)
+    return html.escape("" if text is None else str(text), quote=True)
 
 
 # =============================================================================

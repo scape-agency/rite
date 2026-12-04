@@ -58,3 +58,16 @@ def test_xml_unescape() -> None:
 
     # Test mixed content
     assert xml_unescape("Hello &lt;World&gt;!") == "Hello <World>!"
+
+
+def test_xml_unescape_character_references() -> None:
+    """Decimal and hexadecimal references are read; one pass only."""
+    assert xml_unescape("&#169; &#xA9; &#x1F600;") == "\xa9 \xa9 \U0001f600"
+    assert xml_unescape("&amp;lt;") == "&lt;"
+    assert xml_unescape("&amp;#38;") == "&#38;"
+
+
+def test_xml_unescape_invalid_references_kept() -> None:
+    """References XML cannot hold and unknown entities stay as written."""
+    for text in ("&#0;", "&#xD800;", "&#x110000;", "&copy;", "&#;", "& x"):
+        assert xml_unescape(text) == text
