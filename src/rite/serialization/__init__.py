@@ -19,6 +19,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .csv import (
+    csv_count_delimiter,
     csv_detect_delimiter,
     CSV_FORMULA_PREFIXES,
     csv_neutralise,
@@ -53,6 +54,7 @@ from .toml import toml_load, toml_loads
 __all__: list[str] = [
     "CSV_FORMULA_PREFIXES",
     "JsonEncoder",
+    "csv_count_delimiter",
     "csv_detect_delimiter",
     "csv_neutralise",
     "csv_neutralise_row",

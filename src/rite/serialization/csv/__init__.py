@@ -18,6 +18,7 @@ Read, write and build CSV, sniff dialects, and neutralise formula cells.
 from __future__ import annotations
 
 # Import | Local Modules
+from .csv_count_delimiter import csv_count_delimiter
 from .csv_detect_delimiter import csv_detect_delimiter
 from .csv_neutralise import CSV_FORMULA_PREFIXES, csv_neutralise
 from .csv_neutralise_row import csv_neutralise_row
@@ -32,6 +33,7 @@ from .csv_write import csv_write
 
 __all__: list[str] = [
     "CSV_FORMULA_PREFIXES",
+    "csv_count_delimiter",
     "csv_detect_delimiter",
     "csv_neutralise",
     "csv_neutralise_row",

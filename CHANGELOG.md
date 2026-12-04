@@ -41,6 +41,9 @@ All notable changes to this project will be documented in this file.
 * text: `text_fold(alnum_only=)` keeps only letters and digits (with
   `strip_accents=True`: NFKD, casefold, alphanumerics), for matching
   column headers.
+* serialization: `csv_count_delimiter` picks `;`, `,` or tab (or given
+  candidates) by counting them in the first line; ties go to the first
+  candidate, none gives `default` (`,`).
 
 ### 📦 Build
 
