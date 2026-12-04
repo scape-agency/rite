@@ -32,6 +32,10 @@ All notable changes to this project will be documented in this file.
 * conversion: `types_to_bool` also reads the Dutch `j`, `waar` (true) and
   `onwaar` (false), and takes `true_words=` / `false_words=` to replace
   the word sets (e.g. `TRUTHY | {"x"}`).
+* temporal: `duration_parse(decimal_comma=, trailing_minutes=)`: a comma
+  between digits as decimal point (`"1,5"`, `"1,5h 15m"`) and bare digits
+  after an hour unit as minutes (`"1h30"`, `"1h 30"`); both off by
+  default.
 
 ### 📦 Build
 

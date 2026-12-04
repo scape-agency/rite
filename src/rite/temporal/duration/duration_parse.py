@@ -76,17 +76,42 @@ _UNITS = re.compile(
 
 _PLAIN = re.compile(_NUMBER)
 
+#: A comma between digits, read as a decimal point with ``decimal_comma``.
+_DECIMAL_COMMA = re.compile(r"(?<=[0-9]),(?=[0-9])")
+
+#: Hour units after which bare trailing digits are minutes (``1h30``).
+_HOUR_UNITS: tuple[str, ...] = ("h", "hr", "hrs", "hour", "hours")
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def _parse_text(text: str, bare_unit: str) -> timedelta:
+def _trailing_minutes(body: str) -> str:
+    """Give bare digits after an hour unit a minute unit (``1h30``)."""
+    head = body.rstrip("0123456789")
+    if not head or head == body:
+        return body
+    digits = body[len(head) :]
+    head = head.rstrip()
+    if not head.endswith(_HOUR_UNITS):
+        return body
+    return f"{head} {digits}m"
+
+
+def _parse_text(
+    text: str,
+    bare_unit: str,
+    decimal_comma: bool = False,
+    trailing_minutes: bool = False,
+) -> timedelta:
     """Parse a duration text; raise ``ValueError`` when it is none."""
     body = text.strip().lower()
     negative = body.startswith("-")
     if body[:1] in ("+", "-"):
         body = body[1:].lstrip()
+    if decimal_comma:
+        body = _DECIMAL_COMMA.sub(".", body)
 
     result: timedelta | None = None
 
@@ -101,7 +126,9 @@ def _parse_text(text: str, bare_unit: str) -> timedelta:
         )
 
     if result is None and body:
-        units = _UNITS.fullmatch(body)
+        units = _UNITS.fullmatch(
+            _trailing_minutes(body) if trailing_minutes else body
+        )
         if units and any(units.groups()):
             result = timedelta(
                 days=float(units.group("days") or 0),
@@ -124,6 +151,8 @@ def duration_parse(
     *,
     bare_unit: Unit = ...,
     number_unit: Unit = ...,
+    decimal_comma: bool = ...,
+    trailing_minutes: bool = ...,
 ) -> timedelta: ...
 
 
@@ -133,6 +162,8 @@ def duration_parse(
     *,
     bare_unit: Unit = ...,
     number_unit: Unit = ...,
+    decimal_comma: bool = ...,
+    trailing_minutes: bool = ...,
     default: _D,
 ) -> timedelta | _D: ...
 
@@ -142,6 +173,8 @@ def duration_parse(
     *,
     bare_unit: Unit = "minutes",
     number_unit: Unit = "hours",
+    decimal_comma: bool = False,
+    trailing_minutes: bool = False,
     default: Any = _Missing.MISSING,
 ) -> Any:
     """
@@ -163,10 +196,18 @@ def duration_parse(
     Text may carry a leading ``+`` or ``-`` that applies to the whole
     duration (``"-1:30"`` is minus 1 h 30 min). Only ASCII digits count.
 
+    With ``decimal_comma`` a comma between digits is a decimal point
+    (``"1,5"``, ``"1,5h 15m"``); with ``trailing_minutes`` bare digits
+    after an hour unit are minutes (``"1h30"``, ``"1h 30"``). Both are off
+    by default, so ``"1,5h"`` and ``"1h30"`` stay invalid unless asked
+    for.
+
     Args:
         value: The duration.
         bare_unit: Unit of a bare number in text.
         number_unit: Unit of an ``int`` or ``float``.
+        decimal_comma: Read a comma between digits as a decimal point.
+        trailing_minutes: Read bare digits after an hour unit as minutes.
         default: Returned instead of raising for a value that is no
             duration.
 
@@ -188,6 +229,10 @@ def duration_parse(
         datetime.timedelta(seconds=90)
         >>> duration_parse("soon", default=None) is None
         True
+        >>> duration_parse("1,5", bare_unit="hours", decimal_comma=True)
+        datetime.timedelta(seconds=5400)
+        >>> duration_parse("1h30", trailing_minutes=True)
+        datetime.timedelta(seconds=5400)
     """
     for unit in (bare_unit, number_unit):
         if unit not in _UNIT_SECONDS:
@@ -201,7 +246,9 @@ def duration_parse(
         if isinstance(value, (int, float)):
             return timedelta(seconds=value * _UNIT_SECONDS[number_unit])
         if isinstance(value, str):
-            return _parse_text(value, bare_unit)
+            return _parse_text(
+                value, bare_unit, decimal_comma, trailing_minutes
+            )
         raise ValueError(f"Cannot parse duration: {value!r}")
     except (ValueError, OverflowError) as exc:
         if default is not _Missing.MISSING:

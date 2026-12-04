@@ -128,3 +128,69 @@ def test_duration_parse_hostile_input_is_fast(value: str) -> None:
     with pytest.raises(ValueError):
         duration_parse(value)
     assert time.perf_counter() - start < 1.0
+
+
+#: The time-sheet reading: bare numbers are hours, decimal commas and
+#: minutes after hours allowed.
+TIMESHEET = {
+    "bare_unit": "hours",
+    "decimal_comma": True,
+    "trailing_minutes": True,
+}
+
+
+@pytest.mark.parametrize(
+    "value, minutes",
+    [
+        ("0", 0),
+        ("8", 480),
+        ("1:30", 90),
+        ("0:45", 45),
+        ("1,5", 90),
+        ("1.5", 90),
+        ("0.25", 15),
+        ("0,25", 15),
+        ("90m", 90),
+        ("15 m", 15),
+        ("2h", 120),
+        ("2H", 120),
+        ("1h30", 90),
+        ("1h 30", 90),
+        ("1 h 30", 90),
+        ("1hr30", 90),
+        ("1 hours 30", 90),
+        ("1h 30m", 90),
+        ("1,5h", 90),
+        ("1,5h 15m", 105),
+        ("1,5h15", 105),
+        ("24", 1440),
+        ("24:00", 1440),
+    ],
+)
+def test_duration_parse_timesheet_forms(value: str, minutes: int) -> None:
+    """Every form a time sheet accepts."""
+    result = duration_parse(value, **TIMESHEET)  # type: ignore[arg-type]
+    assert result == timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize(
+    "value", ["abc", "1:75", "h", "m", "1,5,5", "1m30", "1d 30", "1h 30s 5"]
+)
+def test_duration_parse_timesheet_rejects(value: str) -> None:
+    """Text that is no duration stays invalid with the options on."""
+    with pytest.raises(ValueError):
+        duration_parse(value, **TIMESHEET)  # type: ignore[arg-type]
+
+
+def test_duration_parse_options_are_off_by_default() -> None:
+    """Without the options a decimal comma and 1h30 stay invalid."""
+    for value in ("1,5", "1,5h", "1h30", "1h 30"):
+        with pytest.raises(ValueError):
+            duration_parse(value)
+    assert duration_parse("1,5h", decimal_comma=True) == timedelta(hours=1.5)
+    assert duration_parse("1h30", trailing_minutes=True) == timedelta(
+        minutes=90
+    )
+    assert duration_parse("-1h30", trailing_minutes=True) == -timedelta(
+        minutes=90
+    )
