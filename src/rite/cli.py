@@ -19,18 +19,14 @@ from __future__ import annotations
 
 # Import | Standard Library
 import argparse
+from collections.abc import Callable, Sequence
 from pathlib import Path
 import sys
 
 # Import | Local Modules
 import rite
-from rite.crypto.hash import hash_md5, hash_sha256
+from rite.crypto.hash import hash_file, hash_md5, hash_sha256
 from rite.crypto.uuid import uuid_hex, uuid_random
-from rite.filesystem import (
-    file_read_text,
-    file_write_text,
-    path_exists,
-)
 from rite.text import (
     slugify,
     to_camel_case,
@@ -113,37 +109,32 @@ def cmd_case(args: argparse.Namespace) -> int:
 
 
 def cmd_file_hash(args: argparse.Namespace) -> int:
-    """Hash file contents."""
+    """Hash file contents (the raw bytes, streamed)."""
     file_path = Path(args.file)
+    algorithm = args.algorithm.lower()
 
-    if not path_exists(file_path):
+    if algorithm not in ("sha256", "md5"):
+        print(f"Error: Unknown algorithm '{algorithm}'", file=sys.stderr)
+        return 1
+    if not file_path.is_file():
         print(f"Error: File not found: {file_path}", file=sys.stderr)
         return 1
 
     try:
-        content = file_read_text(file_path)
-        algorithm = args.algorithm.lower()
-
-        if algorithm == "sha256":
-            result = hash_sha256(content)
-        elif algorithm == "md5":
-            result = hash_md5(content)
-        else:
-            print(f"Error: Unknown algorithm '{algorithm}'", file=sys.stderr)
-            return 1
-
-        print(f"{result}  {file_path}")
-        return 0
-    except Exception as e:
+        result = hash_file(file_path, algorithm)
+    except OSError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
+
+    print(f"{result}  {file_path}")
+    return 0
 
 
 def cmd_info(args: argparse.Namespace) -> int:
     """Display package information."""
     print(f"rite v{rite.__version__}")
-    print(f"\nA pure Python utility library with zero dependencies.")
-    print(f"\nAvailable modules:")
+    print("\nA pure Python utility library with zero dependencies.")
+    print("\nAvailable modules:")
     modules = [
         "collections",
         "conversion",
@@ -162,7 +153,7 @@ def cmd_info(args: argparse.Namespace) -> int:
     ]
     for module in modules:
         print(f"  - rite.{module}")
-    print(f"\nFor more information, visit: https://www.pyrites.dev")
+    print("\nFor more information, visit: https://www.pyrites.dev")
     return 0
 
 
@@ -258,16 +249,28 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def cli_main() -> int:
-    """Main CLI entry point."""
-    parser = create_parser()
-    args = parser.parse_args()
+def cli_main(argv: Sequence[str] | None = None) -> int:
+    """
+    Main CLI entry point.
 
-    if not hasattr(args, "func"):
+    Args:
+        argv: Arguments without the program name; ``None`` reads
+            ``sys.argv[1:]``.
+
+    Returns:
+        The exit code.
+    """
+    parser = create_parser()
+    args = parser.parse_args(argv)
+
+    func: Callable[[argparse.Namespace], int] | None = getattr(
+        args, "func", None
+    )
+    if func is None:
         parser.print_help()
         return 0
 
-    return args.func(args)
+    return func(args)
 
 
 # =============================================================================
@@ -281,6 +284,7 @@ __all__: list[str] = [
     "cmd_info",
     "cmd_hash",
     "cmd_uuid",
+    "cmd_version",
     "cmd_slug",
     "cmd_case",
     "cmd_file_hash",

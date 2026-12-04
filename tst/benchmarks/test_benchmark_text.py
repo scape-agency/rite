@@ -17,11 +17,11 @@ from __future__ import annotations
 import pytest
 
 # Import | Local Modules
+from rite.net.validation import validation_is_email
 from rite.text import (
     char_frequency,
     sanitize,
     slugify,
-    text_is_email,
     text_truncate,
     to_camel_case,
     to_kebab_case,
@@ -71,9 +71,9 @@ def test_benchmark_char_frequency(benchmark):
     assert isinstance(result, dict)
 
 
-def test_benchmark_text_is_email(benchmark):
+def test_benchmark_validation_is_email(benchmark):
     """Benchmark email validation."""
-    result = benchmark(text_is_email, "test@example.com")
+    result = benchmark(validation_is_email, "test@example.com")
     assert result is True
 
 

@@ -42,3 +42,9 @@ def test_main(monkeypatch, capsys) -> None:
     assert "rite v" in captured.out
     assert "collections" in captured.out
     assert "https://www.pyrites.dev" in captured.out
+
+
+def test_main_argv(capsys) -> None:
+    """main() passes an explicit argument list on."""
+    assert main(["slug", "Hello World"]) == 0
+    assert capsys.readouterr().out.strip() == "hello-world"

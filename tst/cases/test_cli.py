@@ -30,6 +30,7 @@ from rite.cli import (
     cmd_info,
     cmd_slug,
     cmd_uuid,
+    cmd_version,
     create_parser,
 )
 
@@ -273,3 +274,80 @@ def test_cli_main_info(capsys, monkeypatch):
     assert result == 0
     captured = capsys.readouterr()
     assert "rite v" in captured.out
+
+
+def test_cmd_file_hash_hashes_raw_bytes(capsys, tmp_path: Path):
+    """Binary files and CRLF are hashed byte for byte (like sha256sum)."""
+    # Import | Standard Library
+    import argparse
+    import hashlib
+
+    data = b"\x00\xff\r\nline\r\n"
+    test_file = tmp_path / "blob.bin"
+    test_file.write_bytes(data)
+
+    for algorithm in ("sha256", "md5"):
+        args = argparse.Namespace(file=str(test_file), algorithm=algorithm)
+        assert cmd_file_hash(args) == 0
+        digest = capsys.readouterr().out.split()[0]
+        assert digest == hashlib.new(algorithm, data).hexdigest()
+
+
+def test_cmd_file_hash_unknown_algorithm(capsys, tmp_path: Path):
+    """An algorithm the parser would refuse is also refused directly."""
+    # Import | Standard Library
+    import argparse
+
+    test_file = tmp_path / "f"
+    test_file.write_bytes(b"x")
+    args = argparse.Namespace(file=str(test_file), algorithm="sha1")
+    assert cmd_file_hash(args) == 1
+    assert "Unknown algorithm" in capsys.readouterr().err
+
+
+def test_cmd_file_hash_directory_and_read_error(
+    capsys, tmp_path: Path, monkeypatch
+):
+    """A directory is 'not found'; a read error is reported, not raised."""
+    # Import | Standard Library
+    import argparse
+
+    # Import | Local Modules
+    import rite.cli
+
+    args = argparse.Namespace(file=str(tmp_path), algorithm="sha256")
+    assert cmd_file_hash(args) == 1
+    assert "File not found" in capsys.readouterr().err
+
+    test_file = tmp_path / "f"
+    test_file.write_bytes(b"x")
+
+    def refuse(*_args: object, **_kwargs: object) -> str:
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(rite.cli, "hash_file", refuse)
+    args = argparse.Namespace(file=str(test_file), algorithm="sha256")
+    assert cmd_file_hash(args) == 1
+    assert "Error: denied" in capsys.readouterr().err
+
+
+def test_cli_main_argv(capsys):
+    """cli_main takes an explicit argument list."""
+    assert cli_main(["hash", "abc", "-a", "md5"]) == 0
+    assert (
+        capsys.readouterr().out.strip() == "900150983cd24fb0d6963f7d28e17f72"
+    )
+    assert cli_main([]) == 0
+    assert "usage" in capsys.readouterr().out.lower()
+
+
+def test_cmd_version(capsys):
+    """cmd_version prints the package version."""
+    # Import | Standard Library
+    import argparse
+
+    # Import | Local Modules
+    import rite
+
+    assert cmd_version(argparse.Namespace()) == 0
+    assert capsys.readouterr().out.strip() == f"rite v{rite.__version__}"

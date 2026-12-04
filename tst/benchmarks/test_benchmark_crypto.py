@@ -26,7 +26,7 @@ from rite.crypto.uuid import (
     uuid_hex,
     uuid_random,
 )
-from rite.crypto.uuid.uuid_is_valid import is_valid_uuid
+from rite.crypto.uuid.uuid_is_valid import uuid_is_valid
 
 # =============================================================================
 # Benchmark Tests
@@ -69,5 +69,5 @@ def test_benchmark_uuid_hex(benchmark):
 
 def test_benchmark_uuid_is_valid(benchmark):
     """Benchmark UUID validation."""
-    result = benchmark(is_valid_uuid, "550e8400-e29b-41d4-a716-446655440000")
+    result = benchmark(uuid_is_valid, "550e8400-e29b-41d4-a716-446655440000")
     assert result is True
