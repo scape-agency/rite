@@ -31,7 +31,7 @@ import json
 # =============================================================================
 
 
-def json_validate(text: str) -> bool:
+def json_validate(text: str | bytes) -> bool:
     """
     Validate JSON string.
 
@@ -50,12 +50,13 @@ def json_validate(text: str) -> bool:
         True
 
     Notes:
-        Returns False on any JSON decode error.
+        Returns False on any JSON decode error, for non-text input and
+        for nesting too deep to parse.
     """
     try:
         json.loads(text)
         return True
-    except json.JSONDecodeError:
+    except (ValueError, TypeError, RecursionError):
         return False
 
 

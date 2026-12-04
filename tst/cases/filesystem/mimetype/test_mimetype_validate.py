@@ -88,3 +88,35 @@ def test_validate_mimetype_forbidden_wildcard() -> None:
     png_stream = io.BytesIO(b"\x89PNG\r\n\x1a\nrest")
     with pytest.raises(MimeValidationError, match="not allowed"):
         validate_mimetype(png_stream, forbidden=["image/*"])
+
+
+def test_validate_mimetype_empty_allowed_fails_closed() -> None:
+    """An empty allow list allows nothing."""
+    with pytest.raises(MimeValidationError, match="Only the following"):
+        validate_mimetype(b"%PDF-1.7", allowed=[])
+
+
+def test_validate_mimetype_generator_allowed_message() -> None:
+    """A generator allow list is listed in the error message."""
+    with pytest.raises(MimeValidationError, match="image/png"):
+        validate_mimetype(
+            b"%PDF-1.7",
+            allowed=(t for t in ["image/png"]),
+        )
+
+
+def test_validate_mimetype_prefer_sniff() -> None:
+    """prefer_sniff trusts the content over the name."""
+
+    class _Named(io.BytesIO):
+        name = "evil.png"
+
+    upload = _Named(b"%PDF-1.7")
+    assert validate_mimetype(upload) == "image/png"
+    assert validate_mimetype(upload, prefer_sniff=True) == "application/pdf"
+
+
+def test_validate_mimetype_forbidden_without_match() -> None:
+    """A forbidden list that does not match lets the type through."""
+    mime = validate_mimetype(b"%PDF-1.7", forbidden=["image/*", "text/html"])
+    assert mime == "application/pdf"

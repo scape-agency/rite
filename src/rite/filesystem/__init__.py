@@ -6,31 +6,34 @@
 Filesystem Module
 =================
 
-Provides core filesystem operations for paths, files, folders, and extensions.
+Provides core filesystem operations for paths, files, folders, file names,
+extensions, MIME types and compression.
 
 Canonical functions are organized by domain:
 
-- **Path:** path_clean, path_exists, path_is_dir, path_is_file, path_leaf,
-  path_safe_join, path_secure
-- **File:** file_read_bytes, file_read_text, file_write_bytes, file_write_text,
-  copy_file, copy_files, delete_file, move_file, rename_file,
-  file_size_to_string, create_spooled_temporary_file
-- **Folder:** folder_ensure_exists, folder_list_files, folder_size_to_string
-- **Extension:** extension_normalize, extension_validate, EXTENSION_REGEX
-- **Compress:** compress_file, uncompress_file
-
-All public symbols follow a consistent domain-prefixed naming convention.
-
-Legacy symbols are available in the deprecated module for backwards compatibility.
+- **Path:** path_clean, path_confine, path_exists, path_is_dir,
+  path_is_file, path_leaf, path_relative_clean, path_safe_join, path_secure
+- **File:** file_read_bytes, file_read_text, file_write_bytes,
+  file_write_text, copy_file, copy_files, delete_file, move_file,
+  rename_file, file_handle_size, file_size_to_string,
+  create_spooled_temporary_file
+- **File name:** filename_sanitize, filename_truncate, filename_unique,
+  filename_date_regex, filename_to_datestring, filename_to_date
+- **Folder:** create_directory, delete_contents, folder_ensure_exists,
+  folder_list_files, folder_size_to_string, get_folder_size, list_folders
+- **Extension:** extension_construct, extension_normalize,
+  extension_validate, EXTENSION_REGEX
+- **MIME type:** mimetype_guess, mimetype_match, mimetype_sniff,
+  mimetype_verify, read_head_bytes, validate_mimetype
+- **Compress:** compress_file, uncompress_file, GzipStream,
+  zlib_inflate_bounded, zip_read_member
 
 Example:
-    >>> from rite.filesystem import path_leaf, file_read_text
+    >>> from rite.filesystem import path_leaf
     >>> path_leaf("/path/to/file.txt")
     'file.txt'
-    >>> text = file_read_text("docs/readme.md")
 
 """
-
 
 # =============================================================================
 # Imports
@@ -40,76 +43,128 @@ Example:
 from __future__ import annotations
 
 # Import | Local Modules
-# Compression operations
-from .compress.gzip_compress import compress_file
-from .compress.gzip_uncompress import uncompress_file
-
-# File operations
-from .file.file_copy import copy_file
-from .file.file_copy_multiple import copy_files
-from .file.file_delete import delete_file
-from .file.file_move import move_file
-from .file.file_read_bytes import file_read_bytes
-from .file.file_read_text import file_read_text
-from .file.file_rename import rename_file
-from .file.file_size_to_string import file_size_to_string
-from .file.file_spooled import create_spooled_temporary_file
-from .file.file_write_bytes import file_write_bytes
-from .file.file_write_text import file_write_text
-
-# Extension operations
-from .file_extension.extension_normalize import extension_normalize
-from .file_extension.extension_regex import EXTENSION_REGEX
-from .file_extension.extension_validate import extension_validate
-
-# Folder operations
-from .folder.folder_ensure_exists import folder_ensure_exists
-from .folder.folder_list_files import folder_list_files
-from .folder.folder_size_to_string import folder_size_to_string
-
-# Path operations
-from .path.path_clean import path_clean
-from .path.path_exists import path_exists
-from .path.path_is_dir import path_is_dir
-from .path.path_is_file import path_is_file
-from .path.path_leaf import path_leaf
-from .path.path_safe_join import path_safe_join
-from .path.path_secure import path_secure
+from .compress import (
+    compress_file,
+    GzipStream,
+    uncompress_file,
+    zip_read_member,
+    zlib_inflate_bounded,
+)
+from .file import (
+    copy_file,
+    copy_files,
+    create_spooled_temporary_file,
+    delete_file,
+    file_handle_size,
+    file_read_bytes,
+    file_read_text,
+    file_size_to_string,
+    file_write_bytes,
+    file_write_text,
+    move_file,
+    rename_file,
+)
+from .file_extension import (
+    extension_construct,
+    extension_normalize,
+    EXTENSION_REGEX,
+    extension_validate,
+)
+from .file_name import (
+    DATE_DIRECTIVES,
+    filename_date_regex,
+    filename_sanitize,
+    filename_to_date,
+    filename_to_datestring,
+    filename_truncate,
+    filename_unique,
+)
+from .folder import (
+    create_directory,
+    delete_contents,
+    folder_ensure_exists,
+    folder_list_files,
+    folder_size_to_string,
+    get_folder_size,
+    list_folders,
+)
+from .mimetype import (
+    HEIF_BRANDS,
+    mimetype_guess,
+    mimetype_match,
+    mimetype_sniff,
+    mimetype_verify,
+    MimeValidationError,
+    read_head_bytes,
+    validate_mimetype,
+)
+from .path import (
+    path_clean,
+    path_confine,
+    path_exists,
+    path_is_dir,
+    path_is_file,
+    path_leaf,
+    path_relative_clean,
+    path_safe_join,
+    path_secure,
+)
 
 # =============================================================================
 # Module Exports
 # =============================================================================
 
 __all__: list[str] = [
-    # Path operations
+    "DATE_DIRECTIVES",
+    "EXTENSION_REGEX",
+    "GzipStream",
+    "HEIF_BRANDS",
+    "MimeValidationError",
+    "compress_file",
+    "copy_file",
+    "copy_files",
+    "create_directory",
+    "create_spooled_temporary_file",
+    "delete_contents",
+    "delete_file",
+    "extension_construct",
+    "extension_normalize",
+    "extension_validate",
+    "file_handle_size",
+    "file_read_bytes",
+    "file_read_text",
+    "file_size_to_string",
+    "file_write_bytes",
+    "file_write_text",
+    "filename_date_regex",
+    "filename_sanitize",
+    "filename_to_date",
+    "filename_to_datestring",
+    "filename_truncate",
+    "filename_unique",
+    "folder_ensure_exists",
+    "folder_list_files",
+    "folder_size_to_string",
+    "get_folder_size",
+    "list_folders",
+    "mimetype_guess",
+    "mimetype_match",
+    "mimetype_sniff",
+    "mimetype_verify",
+    "move_file",
     "path_clean",
+    "path_confine",
     "path_exists",
     "path_is_dir",
     "path_is_file",
     "path_leaf",
+    "path_relative_clean",
     "path_safe_join",
     "path_secure",
-    # File operations
-    "copy_file",
-    "copy_files",
-    "delete_file",
-    "move_file",
+    "read_head_bytes",
     "rename_file",
-    "file_size_to_string",
-    "file_read_bytes",
-    "file_read_text",
-    "file_write_bytes",
-    "file_write_text",
-    "create_spooled_temporary_file",
-    # Folder operations
-    "folder_ensure_exists",
-    "folder_list_files",
-    "folder_size_to_string",
-    # Extension operations
-    "extension_normalize",
-    "extension_validate",
-    "EXTENSION_REGEX",
-    # Compression operations
-    "compress_file",
     "uncompress_file",
+    "validate_mimetype",
+    "zip_read_member",
+    "zlib_inflate_bounded",
 ]

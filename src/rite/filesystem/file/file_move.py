@@ -10,7 +10,6 @@ Provides utilities for moving files between directories.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -51,7 +50,6 @@ def move_file(
         If the destination directory doesn't exist, it will be created.
 
     """
-
     source_path = Path(directory_path) / file_name
     destination_directory_path = Path(new_directory)
     destination_path = destination_directory_path / file_name

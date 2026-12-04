@@ -51,11 +51,11 @@ class TestCsvDetectDelimiter:
         assert csv_detect_delimiter("data.dat") == ","
         assert csv_detect_delimiter("data") == ","
 
-    def test_detect_case_sensitive_extensions(self) -> None:
-        """Test that extension detection is case-sensitive."""
-        # Capital extensions should not match
+    def test_detect_case_insensitive_extensions(self) -> None:
+        """Extension detection ignores case and knows .tab."""
         assert csv_detect_delimiter("data.CSV") == ","
-        assert csv_detect_delimiter("data.TSV") == ","
+        assert csv_detect_delimiter("data.TSV") == "\t"
+        assert csv_detect_delimiter("data.tab") == "\t"
 
     def test_detect_with_multiple_dots(self) -> None:
         """Test detection with multiple dots in filename."""

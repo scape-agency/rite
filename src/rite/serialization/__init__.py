@@ -6,30 +6,8 @@
 Serialization Module
 ====================
 
-Data serialization and deserialization utilities.
+CSV, INI, JSON (and JSON Lines), pickle and TOML helpers.
 
-This module provides comprehensive utilities for working with various
-data formats including JSON, CSV, INI, Pickle, and TOML using only
-Python's standard library.
-
-Submodules
-----------
-- json: JSON file and string operations
-- csv: CSV file operations with delimiter detection
-- ini: INI/config file operations
-- pickle: Python object serialization
-- toml: TOML file operations (Python 3.11+)
-
-Examples
---------
->>> from rite.serialization import json_load, csv_read
->>> data = json_load("data.json")
->>> rows = csv_read("data.csv")
-
-Notes
------
-Legacy classes JSONHandler, INIHandler, and detect_delimiter
-are still available for backward compatibility.
 """
 
 # =============================================================================
@@ -40,44 +18,67 @@ are still available for backward compatibility.
 from __future__ import annotations
 
 # Import | Local Modules
-from .csv import csv_detect_delimiter, csv_read, csv_write
+from .csv import (
+    csv_detect_delimiter,
+    CSV_FORMULA_PREFIXES,
+    csv_neutralise,
+    csv_neutralise_row,
+    csv_read,
+    csv_sniff_dialect,
+    csv_text,
+    csv_write,
+)
 from .ini import ini_get, ini_read, ini_set, ini_write
 from .json import (
+    json_canonical,
+    json_canonical_hash,
     json_dump,
     json_dumps,
+    json_extract,
     json_load,
     json_loads,
+    json_repair,
     json_validate,
+    JsonEncoder,
+    jsonl_read,
+    jsonl_write,
 )
 from .pickle import pickle_dump, pickle_dumps, pickle_load, pickle_loads
 from .toml import toml_load, toml_loads
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [
-    # JSON
-    "json_load",
-    "json_dump",
-    "json_loads",
-    "json_dumps",
-    "json_validate",
-    # CSV
-    "csv_read",
-    "csv_write",
+    "CSV_FORMULA_PREFIXES",
+    "JsonEncoder",
     "csv_detect_delimiter",
-    # INI
-    "ini_read",
-    "ini_write",
+    "csv_neutralise",
+    "csv_neutralise_row",
+    "csv_read",
+    "csv_sniff_dialect",
+    "csv_text",
+    "csv_write",
     "ini_get",
+    "ini_read",
     "ini_set",
-    # Pickle
+    "ini_write",
+    "json_canonical",
+    "json_canonical_hash",
+    "json_dump",
+    "json_dumps",
+    "json_extract",
+    "json_load",
+    "json_loads",
+    "json_repair",
+    "json_validate",
+    "jsonl_read",
+    "jsonl_write",
     "pickle_dump",
-    "pickle_load",
     "pickle_dumps",
+    "pickle_load",
     "pickle_loads",
-    # TOML
     "toml_load",
     "toml_loads",
 ]

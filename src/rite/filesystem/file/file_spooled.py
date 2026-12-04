@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Spooled Temporary File Creation Module
-======================================
+Spooled Temporary File Module
+=============================
 
-Provides utilities for creating spooled temporary files.
+Create a spooled temporary file, optionally seeded from a path or a file.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -19,13 +18,20 @@ Provides utilities for creating spooled temporary files.
 from __future__ import annotations
 
 # Import | Standard Library
-from pathlib import Path
+import os
 from shutil import copyfileobj
 import tempfile
 from typing import IO
 
-# Import | Local Modules
-from .file_spooled_settings import settings
+# =============================================================================
+# Constants
+# =============================================================================
+
+#: Bytes kept in memory before the file rolls over to disk (5 MiB).
+DEFAULT_MAX_SIZE: int = 5 * 1024 * 1024
+
+#: Bytes copied per read (1 MiB).
+DEFAULT_CHUNK_SIZE: int = 1024 * 1024
 
 # =============================================================================
 # Functions
@@ -33,45 +39,49 @@ from .file_spooled_settings import settings
 
 
 def create_spooled_temporary_file(
-    filepath: str | Path | None = None,
+    filepath: str | os.PathLike[str] | None = None,
     fileobj: IO[bytes] | None = None,
-) -> tempfile.SpooledTemporaryFile:
-    """Create a spooled temporary file optionally seeded from a path or file.
+    *,
+    max_size: int = DEFAULT_MAX_SIZE,
+    tmp_dir: str | os.PathLike[str] | None = None,
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+) -> tempfile.SpooledTemporaryFile[bytes]:
+    """
+    Create a spooled temporary file optionally seeded from a path or file.
 
-    If ``filepath`` or ``fileobj`` is provided, the content is copied into the
-    new spooled file. Callers own the returned file object's lifecycle and
-    should close it when finished.
+    If ``filepath`` or ``fileobj`` is given, its content is copied into the
+    new file (a file object is read from its start). The returned file is
+    positioned at its start; the caller closes it.
 
     Args:
-    ----
-        filepath: Optional path to a file to copy into the spooled file.
-        fileobj: Optional file-like object to copy into the spooled file.
+        filepath: Optional path of a file to copy in (opened read-only).
+        fileobj: Optional binary file object to copy in.
+        max_size: Bytes kept in memory before rolling over to disk.
+        tmp_dir: Folder for the rolled-over file (system default if None).
+        chunk_size: Bytes copied per read.
 
     Returns:
-    -------
-        A spooled temporary file with the content copied if provided.
+        The spooled temporary file.
+
+    Example:
+        >>> f = create_spooled_temporary_file(max_size=1024)
+        >>> f.write(b"data")
+        4
 
     """
-    spooled_file = tempfile.SpooledTemporaryFile(
-        max_size=settings.TMP_FILE_MAX_SIZE,
-        dir=settings.TMP_DIR,
-        mode="w+b",
+    spooled_file: tempfile.SpooledTemporaryFile[bytes] = (
+        tempfile.SpooledTemporaryFile(
+            max_size=max_size,
+            dir=None if tmp_dir is None else os.fspath(tmp_dir),
+            mode="w+b",
+        )
     )
     if filepath:
-        with open(file=filepath, mode="r+b") as input_file:
-            input_file.seek(0)
-            copyfileobj(
-                fsrc=input_file,
-                fdst=spooled_file,
-                length=settings.TMP_FILE_READ_SIZE,
-            )
+        with open(filepath, mode="rb") as input_file:
+            copyfileobj(input_file, spooled_file, chunk_size)
     elif fileobj is not None:
         fileobj.seek(0)
-        copyfileobj(
-            fsrc=fileobj,
-            fdst=spooled_file,
-            length=settings.TMP_FILE_READ_SIZE,
-        )
+        copyfileobj(fileobj, spooled_file, chunk_size)
 
     spooled_file.seek(0)
     return spooled_file

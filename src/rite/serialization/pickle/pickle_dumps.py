@@ -32,7 +32,7 @@ from typing import Any
 
 
 def pickle_dumps(data: Any) -> bytes:
-    """
+    r"""
     Serialize object to bytes.
 
     Args:
@@ -43,7 +43,7 @@ def pickle_dumps(data: Any) -> bytes:
 
     Examples:
         >>> pickle_dumps({"key": "value"})
-        b'\\x80\\x04...'
+        b'\x80\x04...'
 
     Notes:
         Returns bytes for network transmission.

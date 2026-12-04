@@ -50,14 +50,16 @@ def ini_write(path: str | Path, data: dict[str, dict[str, str]]) -> None:
     Notes:
         Creates parent directories if needed.
         Uses ConfigParser for formatting.
+        Values are stored raw: ``%`` needs no escaping.
     """
     file_path = Path(path)
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
-    parser = configparser.ConfigParser()
+    parser = configparser.ConfigParser(interpolation=None)
 
     for section, values in data.items():
-        parser.add_section(section)
+        if section != parser.default_section:
+            parser.add_section(section)
         for key, value in values.items():
             parser.set(section, key, str(value))
 

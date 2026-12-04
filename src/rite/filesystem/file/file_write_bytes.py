@@ -10,7 +10,6 @@ Write bytes to a file, creating parent directories if needed.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -29,11 +28,9 @@ from pathlib import Path
 def file_write_bytes(path: str | Path, data: bytes) -> None:
     """Write bytes to a file, creating parent directories if needed.
 
-    Args
-    ----
+    Args:
         path: File path.
         data: Bytes content to write.
-
     """
     path_object = Path(path)
     path_object.parent.mkdir(parents=True, exist_ok=True)

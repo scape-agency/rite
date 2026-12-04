@@ -13,196 +13,206 @@ Tests for rite.filesystem.mimetype.mimetype_sniff.
 # Import | Future
 from __future__ import annotations
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
-from rite.filesystem.mimetype.mimetype_sniff import (
-    _check_iso_bmff,
-    _check_ogg_container,
-    _check_riff_container,
-    mimetype_sniff,
-)
+from rite.filesystem.mimetype.mimetype_sniff import HEIF_BRANDS, mimetype_sniff
+
+# =============================================================================
+# Helpers
+# =============================================================================
+
+#: A valid MPEG-1 layer III frame header: 128 kbit/s, 44.1 kHz (417 bytes).
+_MP3_FRAME = b"\xff\xfb\x90\x00" + b"\x00" * 413
+
+
+def _ftyp(major: bytes, *compatible: bytes) -> bytes:
+    """Return an ``ftyp`` box with the given brands."""
+    body = b"ftyp" + major + b"\x00\x00\x00\x00" + b"".join(compatible)
+    return (len(body) + 4).to_bytes(4, "big") + body + b"\x00" * 16
+
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_mimetype_sniff_common_signatures() -> None:
-    """Test that common magic numbers are detected correctly."""
-    assert mimetype_sniff(b"\x89PNG\r\n\x1a\nrest") == "image/png"
-    assert mimetype_sniff(b"\xff\xd8\xffrest") == "image/jpeg"
-    assert mimetype_sniff(b"GIF89arest") == "image/gif"
-    assert mimetype_sniff(b"%PDF-rest") == "application/pdf"
-    assert mimetype_sniff(b"PK\x03\x04rest") == "application/zip"
-    assert mimetype_sniff(b"\x1f\x8b\x08rest") == "application/gzip"
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b"\x89PNG\r\n\x1a\n\x00\x00", "image/png"),
+        (b"\xff\xd8\xff\xe0\x00\x10JFIF", "image/jpeg"),
+        (b"GIF87a....", "image/gif"),
+        (b"GIF89a....", "image/gif"),
+        (b"II*\x00\x08\x00", "image/tiff"),
+        (b"MM\x00*\x00\x00", "image/tiff"),
+        (b"\x00\x00\x01\x00\x01\x00", "image/vnd.microsoft.icon"),
+        (b"8BPS\x00\x01", "image/vnd.adobe.photoshop"),
+        (b"\xff\x0a\x00", "image/jxl"),
+        (b"\x00\x00\x00\x0cJXL \r\n\x87\n", "image/jxl"),
+        (b"BM\x36\x00\x00\x00\x00\x00\x00\x00\x36\x00\x00\x00", "image/bmp"),
+        (b"RIFF\x00\x00\x00\x00WEBPVP8 ", "image/webp"),
+        (b"RIFF\x00\x00\x00\x00WAVEfmt ", "audio/wav"),
+        (b"RIFF\x00\x00\x00\x00AVI LIST", "video/x-msvideo"),
+        (b"%PDF-1.7\n", "application/pdf"),
+        (b"\n\n%PDF-1.4", "application/pdf"),
+        (b"%!PS-Adobe-3.0 EPSF", "application/postscript"),
+        (b"\xc5\xd0\xd3\xc6\x00", "application/postscript"),
+        (b"wOF2\x00\x01", "font/woff2"),
+        (b"wOFF\x00\x01", "font/woff"),
+        (b"OTTO\x00\x0a", "font/otf"),
+        (b"\x00\x01\x00\x00\x00\x0c", "font/ttf"),
+        (b"true\x00\x0c", "font/ttf"),
+        (b"ttcf\x00\x01", "font/collection"),
+        (b"PK\x03\x04\x14\x00", "application/zip"),
+        (b"PK\x05\x06\x00\x00", "application/zip"),
+        (b"\x1f\x8b\x08\x00", "application/gzip"),
+        (b"BZh91AY", "application/x-bzip2"),
+        (b"\xfd7zXZ\x00\x00", "application/x-xz"),
+        (b"7z\xbc\xaf\x27\x1c\x00", "application/x-7z-compressed"),
+        (b"(\xb5/\xfd\x00", "application/zstd"),
+        (b"fLaC\x00\x00\x00\x22", "audio/flac"),
+        (b"MThd\x00\x00\x00\x06", "audio/midi"),
+        (b"SQLite format 3\x00\x10", "application/vnd.sqlite3"),
+        (b"\x00asm\x01\x00\x00\x00", "application/wasm"),
+        (b"ID3\x04\x00\x00\x00\x00\x00\x00\x00", "audio/mpeg"),
+        (_MP3_FRAME * 2, "audio/mpeg"),
+        (b"OggS" + b"\x00" * 24 + b"\x80theora", "video/ogg"),
+        (b"OggS" + b"\x00" * 24 + b"OpusHead", "audio/ogg"),
+        (b"OggS" + b"\x00" * 24 + b"\x01vorbis", "audio/ogg"),
+        (b"OggS\x00\x02", "application/ogg"),
+        (b"MZ\x90\x00", "application/vnd.microsoft.portable-executable"),
+        (b"\x7fELF\x02\x01", "application/x-elf"),
+        (b"\xcf\xfa\xed\xfe\x07", "application/x-mach-binary"),
+        (b"\xca\xfe\xba\xbe\x00", "application/x-mach-binary"),
+        (b"#!/bin/sh\necho hi", "text/x-shellscript"),
+    ],
+)
+def test_signatures(data: bytes, expected: str) -> None:
+    """Magic numbers map to MIME types."""
+    assert mimetype_sniff(data) == expected
 
 
-def test_mimetype_sniff_empty_buffer() -> None:
-    """Test empty buffer returns None."""
-    assert mimetype_sniff(b"") is None
-    assert mimetype_sniff(bytearray()) is None
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (_ftyp(b"isom", b"isom", b"avc1"), "video/mp4"),
+        (_ftyp(b"XXXX", b"mp42"), "video/mp4"),
+        (_ftyp(b"qt  "), "video/quicktime"),
+        (_ftyp(b"XXXX", b"qt  "), "video/quicktime"),
+        (b"\x00\x00\x00\x08moov" + b"\x00" * 8, "video/quicktime"),
+        (_ftyp(b"M4A ", b"isom"), "audio/mp4"),
+        (_ftyp(b"3gp5"), "video/3gpp"),
+        (_ftyp(b"3g2a"), "video/3gpp2"),
+        (_ftyp(b"heic", b"mif1", b"heic"), "image/heic"),
+        (_ftyp(b"mif1", b"mif1", b"heic"), "image/heic"),
+        (_ftyp(b"mif1", b"mif1", b"avif"), "image/avif"),
+        (_ftyp(b"mif1", b"mif1"), "image/heif"),
+        (_ftyp(b"msf1", b"hevc"), "image/heic-sequence"),
+        (_ftyp(b"avis"), "image/avif"),
+        (_ftyp(b"XXXX", b"avif"), "image/avif"),
+    ],
+)
+def test_iso_base_media(data: bytes, expected: str) -> None:
+    """ftyp brands decide between video, audio and HEIF images."""
+    assert mimetype_sniff(data) == expected
 
 
-def test_mimetype_sniff_gif87a() -> None:
-    """Test GIF87a signature detection."""
-    assert mimetype_sniff(b"GIF87arest") == "image/gif"
+def test_unknown_iso_brand_is_none() -> None:
+    """An unknown ftyp brand gives None (not octet-stream)."""
+    assert mimetype_sniff(_ftyp(b"unko", b"zzzz")) is None
 
 
-def test_mimetype_sniff_mp3_id3() -> None:
-    """Test MP3 ID3 tag detection."""
-    assert mimetype_sniff(b"ID3rest") == "audio/mpeg"
+def test_heif_brands_table() -> None:
+    """The HEIF brand table names the coded and generic brands."""
+    assert HEIF_BRANDS[b"heic"] == "image/heic"
+    assert HEIF_BRANDS[b"mif1"] == "image/heif"
 
 
-def test_mimetype_sniff_mp3_sync() -> None:
-    """Test MP3 sync word detection."""
-    # 0xFF 0xE0+ indicates MP3 frame sync
-    assert mimetype_sniff(b"\xff\xe0rest") == "audio/mpeg"
-    assert mimetype_sniff(b"\xff\xfbrest") == "audio/mpeg"
-
-
-def test_mimetype_sniff_flac() -> None:
-    """Test FLAC signature detection."""
-    assert mimetype_sniff(b"fLaCrest") == "audio/flac"
-
-
-def test_check_riff_container_webp() -> None:
-    """Test RIFF WebP detection."""
-    webp_header = b"RIFF\x00\x00\x00\x00WEBPrest"
-    assert _check_riff_container(memoryview(webp_header)) == "image/webp"
-    assert mimetype_sniff(webp_header) == "image/webp"
-
-
-def test_check_riff_container_wav() -> None:
-    """Test RIFF WAV detection."""
-    wav_header = b"RIFF\x00\x00\x00\x00WAVErest"
-    assert _check_riff_container(memoryview(wav_header)) == "audio/wav"
-    assert mimetype_sniff(wav_header) == "audio/wav"
-
-
-def test_check_riff_container_not_riff() -> None:
-    """Test RIFF container with non-RIFF header."""
-    assert _check_riff_container(memoryview(b"NOTRIFFrest")) is None
-
-
-def test_check_riff_container_short_buffer() -> None:
-    """Test RIFF container with short buffer."""
-    assert _check_riff_container(memoryview(b"RIFFxxx")) is None
-
-
-def test_check_riff_container_long_but_not_riff() -> None:
-    """Test RIFF check with long buffer but not RIFF (branch 57->59)."""
-    # Length >= 12 but first 4 bytes != RIFF
-    assert _check_riff_container(memoryview(b"NOTRIFFdataa")) is None
-
-
-def test_check_riff_container_riff_but_unknown_type() -> None:
-    """Test RIFF container with unknown type (branch 57->59)."""
-    # Starts with RIFF, but not WEBP or WAVE
-    riff_unknown = b"RIFF" + b"xxxx" + b"UNKN"
-    assert _check_riff_container(memoryview(riff_unknown)) is None
-
-
-def test_check_ogg_container_ogg() -> None:
-    """Test Ogg container detection."""
-    ogg_header = b"OggS" + b"\x00" * 60
-    assert mimetype_sniff(ogg_header) == "application/ogg"
-
-
-def test_check_ogg_container_opus() -> None:
-    """Test Ogg Opus detection."""
-    opus_header = b"OggS" + b"\x00" * 10 + b"OpusHead" + b"\x00" * 46
-    assert _check_ogg_container(memoryview(opus_header)) == "audio/opus"
-    assert mimetype_sniff(opus_header) == "audio/opus"
-
-
-def test_check_ogg_container_vorbis() -> None:
-    """Test Ogg Vorbis detection."""
-    vorbis_header = b"OggS" + b"\x00" * 10 + b"\x01vorbis" + b"\x00" * 43
-    assert _check_ogg_container(memoryview(vorbis_header)) == "audio/vorbis"
-    assert mimetype_sniff(vorbis_header) == "audio/vorbis"
-
-
-def test_check_ogg_container_theora() -> None:
-    """Test Ogg Theora detection."""
-    theora_header = b"OggS" + b"\x00" * 10 + b"\x80theora" + b"\x00" * 43
-    assert _check_ogg_container(memoryview(theora_header)) == "video/theora"
-    assert mimetype_sniff(theora_header) == "video/theora"
-
-
-def test_check_ogg_container_not_ogg() -> None:
-    """Test non-Ogg data returns None."""
-    assert _check_ogg_container(memoryview(b"NOTOggSrest")) is None
-
-
-def test_check_iso_bmff_mp4() -> None:
-    """Test ISO BMFF MP4 detection."""
-    mp4_header = b"\x00\x00\x00\x00ftypisom" + b"\x00" * 50
-    assert _check_iso_bmff(memoryview(mp4_header)) == "video/mp4"
-    assert mimetype_sniff(mp4_header) == "video/mp4"
-
-
-def test_check_iso_bmff_mp4_variants() -> None:
-    """Test ISO BMFF MP4 variants."""
-    for brand in [b"iso2", b"mp41", b"mp42", b"MSNV", b"avc1"]:
-        header = b"\x00\x00\x00\x00ftyp" + brand + b"\x00" * 50
-        assert mimetype_sniff(header) == "video/mp4"
-
-
-def test_check_iso_bmff_avif() -> None:
-    """Test ISO BMFF AVIF detection."""
-    avif_header = b"\x00\x00\x00\x00ftypavif" + b"\x00" * 50
-    assert _check_iso_bmff(memoryview(avif_header)) == "image/avif"
-    assert mimetype_sniff(avif_header) == "image/avif"
-
-    avis_header = b"\x00\x00\x00\x00ftypavis" + b"\x00" * 50
-    assert mimetype_sniff(avis_header) == "image/avif"
-
-
-def test_check_iso_bmff_heif() -> None:
-    """Test ISO BMFF HEIF detection."""
-    for brand in [b"heic", b"heix", b"hevc", b"hevx"]:
-        header = b"\x00\x00\x00\x00ftyp" + brand + b"\x00" * 50
-        assert mimetype_sniff(header) == "image/heif"
-
-
-def test_check_iso_bmff_unknown_brand() -> None:
-    """Test ISO BMFF with unknown brand returns octet-stream."""
-    unknown_header = b"\x00\x00\x00\x00ftypXXXX" + b"\x00" * 50
-    assert (
-        _check_iso_bmff(memoryview(unknown_header))
-        == "application/octet-stream"
+@pytest.mark.parametrize(
+    ("doctype", "expected"),
+    [(b"webm", "video/webm"), (b"matroska", "video/x-matroska")],
+)
+def test_ebml(doctype: bytes, expected: str) -> None:
+    """The EBML DocType decides between WebM and Matroska."""
+    data = (
+        b"\x1a\x45\xdf\xa3\x9f\x42\x86\x81\x01\x42\x82"
+        + bytes([0x80 | len(doctype)])
+        + doctype
     )
+    assert mimetype_sniff(data) == expected
 
 
-def test_check_iso_bmff_not_ftyp() -> None:
-    """Test non-ftyp data returns None."""
-    assert _check_iso_bmff(memoryview(b"\x00\x00\x00\x00XXXXisom")) is None
+def test_ebml_unknown_doctype() -> None:
+    """Unknown or missing DocTypes give None."""
+    assert mimetype_sniff(b"\x1a\x45\xdf\xa3\x42\x82\x83abc") is None
+    assert mimetype_sniff(b"\x1a\x45\xdf\xa3\x00\x00\x00") is None
+    assert mimetype_sniff(b"\x1a\x45\xdf\xa3\x00\x42\x82") is None
 
 
-def test_check_iso_bmff_short_buffer() -> None:
-    """Test ISO BMFF with short buffer."""
-    assert _check_iso_bmff(memoryview(b"\x00\x00\x00\x00ftyp")) is None
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"\xff\xe0" + b"\x00" * 100,
+        b"\xff\xfb\x90\x00" + b"\x00" * 10,
+        _MP3_FRAME + b"\xff\xf3\x90\x00" + b"\x00" * 10,
+        b"\xff\xfb\xf0\x00" + b"\x00" * 600,
+        b"\xff\xfd\x90\x00" + b"\x00" * 600,
+        b"\xff\xeb\x90\x00" + b"\x00" * 600,
+        b"\xff\xfb\x9c\x00" + b"\x00" * 600,
+        b"ID3\x09\x00\x00\x00\x00\x00\x00\x00",
+        b"ID3\x04",
+    ],
+)
+def test_mp3_false_positives(data: bytes) -> None:
+    """Frame-sync bytes alone are not MP3."""
+    assert mimetype_sniff(data) is None
 
 
-def test_mimetype_sniff_max_probe() -> None:
-    """Test max_probe parameter limits bytes inspected."""
-    # Create a buffer with PNG signature beyond max_probe limit
-    _ = b"x" * 10 + b"\x89PNG\r\n\x1a\n"  # noqa: F841 - example data
-    # With default max_probe, signature should be found if within range
-    assert mimetype_sniff(b"\x89PNG\r\n\x1a\n" + b"x" * 600) == "image/png"
+def test_mp3_mpeg2_frames() -> None:
+    """Two MPEG-2 layer III frames are MP3 too."""
+    frame = b"\xff\xf3\x90\x00" + b"\x00" * 257  # 80 kbit/s, 22.05 kHz
+    assert mimetype_sniff(frame * 2) == "audio/mpeg"
 
 
-def test_mimetype_sniff_unrecognized() -> None:
-    """Test unrecognized data returns None."""
-    assert mimetype_sniff(b"random unknown data") is None
-    assert mimetype_sniff(b"\x00\x00\x00\x00\x00") is None
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b'<svg xmlns="http://www.w3.org/2000/svg"></svg>', "image/svg+xml"),
+        (b"\xef\xbb\xbf  <?xml version='1.0'?><svg/>", "image/svg+xml"),
+        (b"<!-- c --><svg:svg xmlns:svg='x'>", "image/svg+xml"),
+        (b"<!DOCTYPE html><html><svg></svg></html>", "text/html"),
+        (b"<html><body>hi</body></html>", "text/html"),
+        (b"  <script>alert(1)</script>", "text/html"),
+        (b"<?xml version='1.0'?><root/>", "application/xml"),
+        (b"<p>a paragraph</p>", None),
+        (b"plain text", None),
+        (b'{"json": true}', None),
+        (b"<svg>\x00", None),
+        (b"<svg>\xff\xfe" + b"x" * 10, None),
+        ("<svg>é".encode()[:-1], "image/svg+xml"),
+    ],
+)
+def test_markup(data: bytes, expected: str | None) -> None:
+    """Markup is told apart; other text gives None."""
+    assert mimetype_sniff(data) == expected
 
 
-def test_mimetype_sniff_bytearray() -> None:
-    """Test bytearray input works correctly."""
-    assert mimetype_sniff(bytearray(b"\x89PNG\r\n\x1a\n")) == "image/png"
+def test_edge_inputs() -> None:
+    """Empty, None, short and buffer-type inputs."""
+    assert mimetype_sniff(b"") is None
+    assert mimetype_sniff(None) is None
+    assert mimetype_sniff(b"\x00") is None
+    assert mimetype_sniff(b"RIFF\x00\x00\x00\x00UNKN") is None
+    assert mimetype_sniff(b"RIFF\x00\x00") is None
+    assert mimetype_sniff(b"BM\x00\x00") is None
+    assert mimetype_sniff(bytearray(b"GIF89a")) == "image/gif"
+    assert mimetype_sniff(memoryview(b"GIF89a")) == "image/gif"
 
 
-def test_mimetype_sniff_memoryview() -> None:
-    """Test memoryview input works correctly."""
-    data = b"\x89PNG\r\n\x1a\nrest"
-    assert mimetype_sniff(memoryview(data)) == "image/png"
+def test_max_probe() -> None:
+    """Only max_probe bytes are inspected."""
+    data = b"x" * 600 + b"%PDF-1.4"
+    assert mimetype_sniff(data) == "application/pdf"
+    assert mimetype_sniff(data, max_probe=512) is None

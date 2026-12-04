@@ -2,7 +2,7 @@
 # Docstring
 # =============================================================================
 
-"""
+r"""
 TOML Loads
 ==========
 
@@ -11,7 +11,7 @@ Parse TOML from string.
 Examples
 --------
 >>> from rite.serialization.toml import toml_loads
->>> config = toml_loads('[section]\\nkey = "value"')
+>>> config = toml_loads('[section]\nkey = "value"')
 
 """
 
@@ -31,7 +31,7 @@ from typing import Any
 
 
 def toml_loads(text: str) -> dict[str, Any]:
-    """
+    r"""
     Parse TOML from string.
 
     Args:
@@ -44,7 +44,7 @@ def toml_loads(text: str) -> dict[str, Any]:
         ImportError: If Python version < 3.11.
 
     Examples:
-        >>> toml_loads('[section]\\nkey = "value"')
+        >>> toml_loads('[section]\nkey = "value"')
         {'section': {'key': 'value'}}
 
     Notes:

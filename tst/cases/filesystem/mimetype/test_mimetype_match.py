@@ -52,3 +52,12 @@ def test_mimetype_match_no_match() -> None:
     """Test non-matching patterns."""
     assert not mimetype_match("image/png", "application/json")
     assert not mimetype_match("text/html", "image/png")
+
+
+def test_mimetype_match_parameters_and_any() -> None:
+    """Parameters are ignored; */* and * match anything."""
+    assert mimetype_match("text/plain; charset=utf-8", "text/plain")
+    assert mimetype_match("Image/PNG", "*/*")
+    assert mimetype_match("image/png", "*")
+    assert not mimetype_match("; charset=utf-8", "*/*")
+    assert not mimetype_match(None, "image/*")

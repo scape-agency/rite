@@ -10,7 +10,6 @@ Lists all subdirectories inside a given directory.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -42,7 +41,6 @@ def list_folders(
     Returns:
         list[Path]: A list of Path objects representing found directories.
     """
-
     root_path = Path(rootdir)
 
     if not root_path.exists():

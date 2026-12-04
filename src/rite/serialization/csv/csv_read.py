@@ -3,15 +3,10 @@
 # =============================================================================
 
 """
-CSV Reader
-==========
+CSV Read Module
+===============
 
-Read CSV file to list of dicts.
-
-Examples
---------
->>> from rite.serialization.csv import csv_read
->>> rows = csv_read("data.csv")
+Read a CSV file into a list of dictionaries.
 
 """
 
@@ -27,45 +22,55 @@ import csv
 from pathlib import Path
 from typing import Any
 
+# Import | Local Modules
+from .csv_sniff_dialect import csv_sniff_dialect
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def csv_read(path: str | Path, delimiter: str = ",") -> list[dict[str, Any]]:
-    """
-    Read CSV file to list of dictionaries.
+def csv_read(
+    path: str | Path,
+    delimiter: str | None = ",",
+    *,
+    encoding: str = "utf-8-sig",
+) -> list[dict[str, Any]]:
+    r"""
+    Read a CSV file to a list of dictionaries (the first row is the header).
+
+    The file is opened with ``newline=""`` (so quoted line breaks survive)
+    and, by default, as UTF-8 with an optional byte order mark (an Excel
+    export's first header is ``name``, not ``\ufeffname``).
 
     Args:
-        path: Path to CSV file.
-        delimiter: CSV delimiter character.
+        path: The CSV file.
+        delimiter: The field separator; ``None`` sniffs the dialect
+            (:func:`csv_sniff_dialect`).
+        encoding: The text encoding.
 
     Returns:
-        List of row dictionaries.
+        One dictionary per data row.
 
-    Examples:
-        >>> csv_read("data.csv")
-        [{'col1': 'val1', 'col2': 'val2'}, ...]
-        >>> csv_read("data.tsv", delimiter="\\t")
-        [...]
+    Example:
+        >>> csv_read("data.csv")  # doctest: +SKIP
+        [{'col1': 'val1', 'col2': 'val2'}]
 
-    Notes:
-        Uses DictReader for named columns.
-        First row is header.
     """
-    file_path = Path(path)
-    rows: list[dict[str, Any]] = []
-
-    with file_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f, delimiter=delimiter)
-        for row in reader:
-            rows.append(dict(row))
-
-    return rows
+    with Path(path).open("r", encoding=encoding, newline="") as handle:
+        if delimiter is None:
+            dialect = csv_sniff_dialect(handle.read())
+            handle.seek(0)
+            reader = csv.DictReader(handle, dialect=dialect)
+        else:
+            reader = csv.DictReader(handle, delimiter=delimiter)
+        return [dict(row) for row in reader]
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["csv_read"]
+__all__: list[str] = [
+    "csv_read",
+]

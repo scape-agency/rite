@@ -10,7 +10,6 @@ Create a folder (and parents) if it does not already exist.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -27,10 +26,7 @@ from pathlib import Path
 
 
 def folder_ensure_exists(path: str | Path) -> None:
-    """
-    Ensure that *path* exists as a directory, creating parents as needed.
-    """
-
+    """Ensure that *path* exists as a directory, creating parents as needed."""
     directory_path = Path(path)
     directory_path.mkdir(parents=True, exist_ok=True)
 

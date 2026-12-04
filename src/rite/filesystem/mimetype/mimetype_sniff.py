@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Mimetype Sniff Utility Module
-===============================================
+Mimetype Sniff Module
+=====================
 
-Best-effort magic-number based MIME type detection.
+Detect a MIME type from the content of a file, never from its name.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,73 +17,246 @@ Best-effort magic-number based MIME type detection.
 # Import | Future
 from __future__ import annotations
 
-BytesLike = bytes | bytearray | memoryview
+# Import | Standard Library
+import re
 
+# =============================================================================
+# Constants
+# =============================================================================
+
+_SIGNATURES: tuple[tuple[bytes, str], ...] = (
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"GIF87a", "image/gif"),
+    (b"GIF89a", "image/gif"),
+    (b"II*\x00", "image/tiff"),
+    (b"MM\x00*", "image/tiff"),
+    (b"\x00\x00\x01\x00", "image/vnd.microsoft.icon"),
+    (b"8BPS", "image/vnd.adobe.photoshop"),
+    (b"\xff\x0a", "image/jxl"),
+    (b"\x00\x00\x00\x0cJXL \r\n\x87\n", "image/jxl"),
+    (b"%!PS-Adobe", "application/postscript"),
+    (b"\xc5\xd0\xd3\xc6", "application/postscript"),
+    (b"wOF2", "font/woff2"),
+    (b"wOFF", "font/woff"),
+    (b"OTTO", "font/otf"),
+    (b"\x00\x01\x00\x00\x00", "font/ttf"),
+    (b"true\x00", "font/ttf"),
+    (b"ttcf", "font/collection"),
+    (b"PK\x03\x04", "application/zip"),
+    (b"PK\x05\x06", "application/zip"),
+    (b"\x1f\x8b\x08", "application/gzip"),
+    (b"BZh", "application/x-bzip2"),
+    (b"\xfd7zXZ\x00", "application/x-xz"),
+    (b"7z\xbc\xaf\x27\x1c", "application/x-7z-compressed"),
+    (b"(\xb5/\xfd", "application/zstd"),
+    (b"fLaC", "audio/flac"),
+    (b"MThd", "audio/midi"),
+    (b"SQLite format 3\x00", "application/vnd.sqlite3"),
+    (b"\x00asm", "application/wasm"),
+)
+
+_EXECUTABLES: tuple[tuple[bytes, str], ...] = (
+    (b"MZ", "application/vnd.microsoft.portable-executable"),
+    (b"\x7fELF", "application/x-elf"),
+    (b"\xfe\xed\xfa\xce", "application/x-mach-binary"),
+    (b"\xfe\xed\xfa\xcf", "application/x-mach-binary"),
+    (b"\xce\xfa\xed\xfe", "application/x-mach-binary"),
+    (b"\xcf\xfa\xed\xfe", "application/x-mach-binary"),
+    (b"\xca\xfe\xba\xbe", "application/x-mach-binary"),
+    (b"#!", "text/x-shellscript"),
+)
+
+#: HEIF ``ftyp`` brands and the MIME type each one names.
+HEIF_BRANDS: dict[bytes, str] = {
+    b"heic": "image/heic",
+    b"heix": "image/heic",
+    b"heim": "image/heic",
+    b"heis": "image/heic",
+    b"hevc": "image/heic-sequence",
+    b"hevx": "image/heic-sequence",
+    b"hevm": "image/heic-sequence",
+    b"hevs": "image/heic-sequence",
+    b"avif": "image/avif",
+    b"avis": "image/avif",
+    b"mif1": "image/heif",
+    b"msf1": "image/heif-sequence",
+}
+_GENERIC_HEIF = frozenset({b"mif1", b"msf1"})
+_MOV_BRANDS = frozenset({b"qt  "})
+_M4A_BRANDS = frozenset({b"M4A ", b"M4B ", b"M4P ", b"F4A ", b"F4B "})
+_MP4_BRANDS = frozenset(
+    {
+        b"isom", b"iso2", b"iso3", b"iso4", b"iso5", b"iso6", b"iso7",
+        b"iso8", b"iso9", b"mp41", b"mp42", b"mp71", b"avc1", b"M4V ",
+        b"M4VH", b"M4VP", b"dash", b"mmp4", b"f4v ", b"MSNV", b"NDAS",
+        b"XAVC", b"CAEP", b"ndxh",
+    }
+)  # fmt: skip
+_MOV_ATOMS = frozenset({b"moov", b"mdat", b"wide", b"pnot"})
+
+_MP3_RATES_V1 = (
+    0,
+    32,
+    40,
+    48,
+    56,
+    64,
+    80,
+    96,
+    112,
+    128,
+    160,
+    192,
+    224,
+    256,
+    320,
+)
+_MP3_RATES_V2 = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)
+_MP3_SAMPLE_RATES = {
+    3: (44100, 48000, 32000),
+    2: (22050, 24000, 16000),
+    0: (11025, 12000, 8000),
+}
+
+_HTML = re.compile(
+    rb"<!doctype\s+html|<html[\s>]|<head[\s>]|<script[\s>]|<body[\s>]"
+    rb"|<iframe[\s>]",
+    re.IGNORECASE,
+)
+_HTML_ROOT = re.compile(rb"<!doctype\s+html|<html[\s>]", re.IGNORECASE)
+_SVG = re.compile(rb"<(?:[\w.-]+:)?svg[\s>/]", re.IGNORECASE)
 
 # =============================================================================
 # Helper Functions
 # =============================================================================
 
 
-def _check_fixed_signatures(mv: memoryview) -> str | None:
-    """Check fixed magic number signatures."""
-    if mv[:8] == b"\x89PNG\r\n\x1a\n":
-        return "image/png"
-    if mv[:3] == b"\xff\xd8\xff":
-        return "image/jpeg"
-    if mv[:6] in (b"GIF87a", b"GIF89a"):
-        return "image/gif"
-    if mv[:5] == b"%PDF-":
-        return "application/pdf"
-    if mv[:4] == b"PK\x03\x04":
-        return "application/zip"
-    if mv[:3] == b"\x1f\x8b\x08":
-        return "application/gzip"
-    if mv[:3] == b"ID3" or (
-        len(mv) >= 2 and mv[0] == 0xFF and (mv[1] & 0xE0) == 0xE0
+def _iso_bmff(data: bytes) -> str | None:
+    """Return the type of an ISO base media file (``ftyp`` brands)."""
+    if data[4:8] != b"ftyp":
+        return "video/quicktime" if data[4:8] in _MOV_ATOMS else None
+    size = int.from_bytes(data[0:4], "big")
+    major = data[8:12]
+    end = min(max(size, 16), len(data), 256)
+    brands = [major] + [data[i : i + 4] for i in range(16, end - 3, 4)]
+    if major in HEIF_BRANDS:
+        generic = None
+        for brand in brands:
+            mime = HEIF_BRANDS.get(brand)
+            if mime is not None and brand not in _GENERIC_HEIF:
+                return mime
+            generic = generic or mime
+        return generic
+    if major in _MOV_BRANDS:
+        return "video/quicktime"
+    if major in _M4A_BRANDS:
+        return "audio/mp4"
+    if major.startswith(b"3g2"):
+        return "video/3gpp2"
+    if major.startswith(b"3gp"):
+        return "video/3gpp"
+    if any(brand in _MP4_BRANDS for brand in brands):
+        return "video/mp4"
+    if any(brand in _MOV_BRANDS for brand in brands):
+        return "video/quicktime"
+    for brand in brands:
+        if brand in HEIF_BRANDS:
+            return HEIF_BRANDS[brand]
+    return None
+
+
+def _ebml(data: bytes) -> str | None:
+    """Return the type of a Matroska/WebM file from its DocType."""
+    index = data.find(b"\x42\x82", 4, 64)
+    if index < 0 or index + 2 >= len(data):
+        return None
+    size = data[index + 2] & 0x7F
+    doctype = data[index + 3 : index + 3 + size]
+    if doctype == b"webm":
+        return "video/webm"
+    if doctype == b"matroska":
+        return "video/x-matroska"
+    return None
+
+
+def _riff(data: bytes) -> str | None:
+    """Return the type of a RIFF container (WebP, WAV, AVI)."""
+    kind = data[8:12]
+    if kind == b"WEBP":
+        return "image/webp"
+    if kind == b"WAVE":
+        return "audio/wav"
+    if kind == b"AVI ":
+        return "video/x-msvideo"
+    return None
+
+
+def _ogg(data: bytes) -> str:
+    """Return the type of an Ogg stream from its first codec header."""
+    if b"\x80theora" in data[:4096]:
+        return "video/ogg"
+    if b"OpusHead" in data[:4096] or b"\x01vorbis" in data[:4096]:
+        return "audio/ogg"
+    return "application/ogg"
+
+
+def _mp3_frame(data: bytes, offset: int) -> tuple[int, int] | None:
+    """Return (version bits, frame length) of an MP3 frame, or None."""
+    if (
+        offset + 4 > len(data)
+        or data[offset] != 0xFF
+        or data[offset + 1] & 0xE0 != 0xE0
     ):
-        return "audio/mpeg"
-    if mv[:4] == b"fLaC":
-        return "audio/flac"
-    return None
+        return None
+    version = (data[offset + 1] >> 3) & 0x03
+    layer = (data[offset + 1] >> 1) & 0x03
+    rate_index = data[offset + 2] >> 4
+    sample_index = (data[offset + 2] >> 2) & 0x03
+    if (
+        version == 1
+        or layer != 1
+        or rate_index in (0, 15)
+        or sample_index == 3
+    ):
+        return None
+    rates = _MP3_RATES_V1 if version == 3 else _MP3_RATES_V2
+    bitrate = rates[rate_index] * 1000
+    sample_rate = _MP3_SAMPLE_RATES[version][sample_index]
+    padding = (data[offset + 2] >> 1) & 0x01
+    length = (144 if version == 3 else 72) * bitrate // sample_rate + padding
+    return version, length
 
 
-def _check_riff_container(mv: memoryview) -> str | None:
-    """Check RIFF container format (WebP, WAV)."""
-    if len(mv) >= 12 and mv[:4] == b"RIFF":
-        if mv[8:12] == b"WEBP":
-            return "image/webp"
-        if mv[8:12] == b"WAVE":
-            return "audio/wav"
-    return None
+def _is_mp3(data: bytes) -> bool:
+    """Return whether ``data`` starts with an ID3v2 tag or two MP3 frames."""
+    if data.startswith(b"ID3") and len(data) > 10 and data[3] in (2, 3, 4):
+        return True
+    first = _mp3_frame(data, 0)
+    if first is None:
+        return False
+    second = _mp3_frame(data, first[1])
+    return second is not None and second[0] == first[0]
 
 
-def _check_ogg_container(mv: memoryview) -> str | None:
-    """Check Ogg container format (Opus, Vorbis, Theora)."""
-    if mv[:4] == b"OggS":
-        tail = bytes(mv[:64])
-        if b"OpusHead" in tail:
-            return "audio/opus"
-        if b"\x01vorbis" in tail:
-            return "audio/vorbis"
-        if b"\x80theora" in tail:
-            return "video/theora"
-        return "application/ogg"
-    return None
-
-
-def _check_iso_bmff(mv: memoryview) -> str | None:
-    """Check ISO BMFF format (MP4, AVIF, HEIF) via ftyp brand."""
-    if len(mv) >= 12 and mv[4:8] == b"ftyp":
-        brand = bytes(mv[8:12])
-        mp4_brands = {b"isom", b"iso2", b"mp41", b"mp42", b"MSNV", b"avc1"}
-        if brand in mp4_brands:
-            return "video/mp4"
-        if brand in {b"avif", b"avis"}:
-            return "image/avif"
-        if brand in {b"heic", b"heix", b"hevc", b"hevx"}:
-            return "image/heif"
-        return "application/octet-stream"
+def _markup(data: bytes) -> str | None:
+    """Return the type of UTF-8 markup (SVG, HTML, XML), else None."""
+    if b"\x00" in data:
+        return None
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        if error.start < len(data) - 4:
+            return None
+    text = data.lstrip(b"\xef\xbb\xbf \t\r\n\f")
+    if not text.startswith(b"<"):
+        return None
+    if _SVG.search(text) and not _HTML_ROOT.search(text):
+        return "image/svg+xml"
+    if _HTML.search(text):
+        return "text/html"
+    if text.startswith(b"<?xml"):
+        return "application/xml"
     return None
 
 
@@ -94,542 +266,77 @@ def _check_iso_bmff(mv: memoryview) -> str | None:
 
 
 def mimetype_sniff(
-    buf: BytesLike,
+    buf: bytes | bytearray | memoryview | None,
     *,
-    max_probe: int = 512,
+    max_probe: int = 8192,
 ) -> str | None:
-    """
-    Best-effort MIME sniffing from magic numbers.
+    r"""
+    Detect a MIME type from magic numbers and markup, or return ``None``.
 
-    Returns None if no known signature is found. Only inspects the first
-    `max_probe` bytes (default 512). Supports common formats: PNG, JPEG,
-    GIF, WebP, PDF, ZIP, GZIP, MP3/ID3, MP4 (ftyp brands), WAV,
-    Ogg/Opus/Vorbis, FLAC, AVIF/HEIF.
+    Only the content counts. Recognised: images (PNG, JPEG, GIF, WebP,
+    TIFF, BMP, ICO, PSD, JPEG XL, SVG, HEIC/HEIF/AVIF by their ``ftyp``
+    brands, a coded brand winning over the generic ``mif1``), PDF and
+    PostScript, fonts (WOFF2, WOFF, OTF, TTF, TTC), archives (ZIP, GZIP,
+    BZIP2, XZ, 7z, Zstandard), audio (MP3 by an ID3 tag or two valid
+    consecutive frames, FLAC, WAV, M4A, Ogg, MIDI), video (MP4, QuickTime,
+    3GPP, WebM, Matroska, AVI, Ogg Theora), SQLite, WebAssembly,
+    executables (PE, ELF, Mach-O, ``#!`` scripts), HTML and XML.
+    Anything else, plain text included, gives ``None``.
 
     Args:
-    ----
-        buf: Bytes-like object to sniff.
-        max_probe: Maximum bytes to inspect. Defaults to 512.
+        buf: The leading bytes of the file (a few KB is enough).
+        max_probe: Bytes inspected at most.
 
     Returns:
-    -------
-        str | None: MIME type string or None if unrecognized.
+        The MIME type, or ``None`` when unrecognised.
+
+    Example:
+        >>> mimetype_sniff(b"\x89PNG\r\n\x1a\n" + b"\x00" * 8)
+        'image/png'
+        >>> mimetype_sniff(b"\xff\xe0 not an mp3") is None
+        True
+
     """
     if not buf:
         return None
+    data = bytes(memoryview(buf)[:max_probe])
 
-    mv = memoryview(buf)[:max_probe]
-
-    result = _check_fixed_signatures(mv)
-    if result:
-        return result
-
-    result = _check_riff_container(mv)
-    if result:
-        return result
-
-    result = _check_ogg_container(mv)
-    if result:
-        return result
-
-    result = _check_iso_bmff(mv)
-    if result:
-        return result
-
-    return None
+    for signature, mime in _SIGNATURES:
+        if data.startswith(signature):
+            return mime
+    if b"%PDF-" in data[:1024]:
+        return "application/pdf"
+    if data[:4] == b"RIFF" and len(data) >= 12:
+        riff = _riff(data)
+        if riff is not None:
+            return riff
+    if (
+        data.startswith(b"BM")
+        and len(data) >= 14
+        and data[6:10] == b"\x00\x00\x00\x00"
+    ):
+        return "image/bmp"
+    if len(data) >= 12:
+        iso = _iso_bmff(data)
+        if iso is not None:
+            return iso
+    if data.startswith(b"\x1a\x45\xdf\xa3"):
+        return _ebml(data)
+    if data.startswith(b"OggS"):
+        return _ogg(data)
+    if _is_mp3(data):
+        return "audio/mpeg"
+    for signature, mime in _EXECUTABLES:
+        if data.startswith(signature):
+            return mime
+    return _markup(data)
 
 
 # =============================================================================
-# Test Classes
+# Module Exports
 # =============================================================================
 
-
-# class TestMimetypeSniffPNG(unittest.TestCase):
-#     """Test PNG image detection."""
-
-#     def test_png_signature(self):
-#         """Test PNG magic number detection."""
-#         png_header = b"\x89PNG\r\n\x1a\n" + b"\x00" * 100
-#         result = mimetype_sniff(png_header)
-#         assert result == "image/png"
-
-#     def test_png_complete_signature(self):
-#         """Test PNG with typical IHDR chunk."""
-#         png_with_ihdr = (
-#             b"\x89PNG\r\n\x1a\n"
-#             b"\x00\x00\x00\x0dIHDR"
-#             b"\x00\x00\x00\x10\x00\x00\x00\x10"
-#             b"\x08\x02\x00\x00\x00"
-#         )
-#         result = mimetype_sniff(png_with_ihdr)
-#         assert result == "image/png"
-
-#     def test_png_minimal(self):
-#         """Test minimal PNG signature."""
-#         result = mimetype_sniff(b"\x89PNG\r\n\x1a\n")
-#         assert result == "image/png"
-
-
-# class TestMimetypeSniffJPEG(unittest.TestCase):
-#     """Test JPEG image detection."""
-
-#     def test_jpeg_signature(self):
-#         """Test JPEG magic number detection."""
-#         jpeg_header = b"\xff\xd8\xff" + b"\xe0" + b"\x00" * 100
-#         result = mimetype_sniff(jpeg_header)
-#         assert result == "image/jpeg"
-
-#     def test_jpeg_with_jfif(self):
-#         """Test JPEG with JFIF marker."""
-#         jpeg_jfif = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00"
-#         result = mimetype_sniff(jpeg_jfif)
-#         assert result == "image/jpeg"
-
-#     def test_jpeg_with_exif(self):
-#         """Test JPEG with EXIF marker."""
-#         jpeg_exif = b"\xff\xd8\xff\xe1\x00\x10Exif\x00\x00"
-#         result = mimetype_sniff(jpeg_exif)
-#         assert result == "image/jpeg"
-
-#     def test_jpeg_minimal(self):
-#         """Test minimal JPEG signature."""
-#         result = mimetype_sniff(b"\xff\xd8\xff")
-#         assert result == "image/jpeg"
-
-
-# class TestMimetypeSniffGIF(unittest.TestCase):
-#     """Test GIF image detection."""
-
-#     def test_gif87a_signature(self):
-#         """Test GIF87a magic number detection."""
-#         gif87a_header = b"GIF87a" + b"\x00" * 100
-#         result = mimetype_sniff(gif87a_header)
-#         assert result == "image/gif"
-
-#     def test_gif89a_signature(self):
-#         """Test GIF89a magic number detection."""
-#         gif89a_header = b"GIF89a" + b"\x00" * 100
-#         result = mimetype_sniff(gif89a_header)
-#         assert result == "image/gif"
-
-#     def test_gif_with_logical_screen_descriptor(self):
-#         """Test GIF with logical screen descriptor."""
-#         gif_with_lsd = b"GIF89a\x0a\x00\x0a\x00\x80\x00\x00"
-#         result = mimetype_sniff(gif_with_lsd)
-#         assert result == "image/gif"
-
-
-# class TestMimetypeSniffPDF(unittest.TestCase):
-#     """Test PDF document detection."""
-
-#     def test_pdf_signature(self):
-#         """Test PDF magic number detection."""
-#         pdf_header = b"%PDF-1.4\n" + b"test content" * 10
-#         result = mimetype_sniff(pdf_header)
-#         assert result == "application/pdf"
-
-#     def test_pdf_version_17(self):
-#         """Test PDF 1.7 signature."""
-#         pdf_header = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n"
-#         result = mimetype_sniff(pdf_header)
-#         assert result == "application/pdf"
-
-#     def test_pdf_version_20(self):
-#         """Test PDF 2.0 signature."""
-#         pdf_header = b"%PDF-2.0\n"
-#         result = mimetype_sniff(pdf_header)
-#         assert result == "application/pdf"
-
-#     def test_pdf_minimal(self):
-#         """Test minimal PDF signature."""
-#         result = mimetype_sniff(b"%PDF-")
-#         assert result == "application/pdf"
-
-
-# class TestMimetypeSniffZIP(unittest.TestCase):
-#     """Test ZIP archive detection."""
-
-#     def test_zip_signature(self):
-#         """Test ZIP magic number detection."""
-#         zip_header = b"PK\x03\x04" + b"\x00" * 100
-#         result = mimetype_sniff(zip_header)
-#         assert result == "application/zip"
-
-#     def test_zip_with_local_file_header(self):
-#         """Test ZIP with local file header structure."""
-#         zip_with_header = (
-#             b"PK\x03\x04"  # Local file header signature
-#             b"\x14\x00"  # Version
-#             b"\x00\x00"  # Flags
-#             b"\x00\x00"  # Compression method
-#         )
-#         result = mimetype_sniff(zip_with_header)
-#         assert result == "application/zip"
-
-
-# class TestMimetypeSniffGZIP(unittest.TestCase):
-#     """Test GZIP compression detection."""
-
-#     def test_gzip_signature(self):
-#         """Test GZIP magic number detection."""
-#         gzip_header = b"\x1f\x8b\x08" + b"\x00" * 100
-#         result = mimetype_sniff(gzip_header)
-#         assert result == "application/gzip"
-
-#     def test_gzip_with_flags(self):
-#         """Test GZIP with various flags."""
-#         gzip_with_flags = b"\x1f\x8b\x08\x08\x00\x00\x00\x00\x00\x03"
-#         result = mimetype_sniff(gzip_with_flags)
-#         assert result == "application/gzip"
-
-
-# class TestMimetypeSniffMP3(unittest.TestCase):
-#     """Test MP3 audio detection."""
-
-#     def test_mp3_id3_signature(self):
-#         """Test MP3 with ID3 header detection."""
-#         id3_header = b"ID3\x03\x00\x00\x00\x00\x00\x00"
-#         result = mimetype_sniff(id3_header)
-#         assert result == "audio/mpeg"
-
-#     def test_mp3_mpeg_frame_sync(self):
-#         """Test MP3 MPEG frame sync detection."""
-#         mpeg_sync = b"\xff\xe0" + b"\x00" * 100
-#         result = mimetype_sniff(mpeg_sync)
-#         assert result == "audio/mpeg"
-
-#     def test_mp3_different_mpeg_versions(self):
-#         """Test MP3 with different MPEG frame sync patterns."""
-#         # MPEG sync patterns (0xFF followed by 0xEx)
-#         for second_byte in [
-#             0xE0,
-#             0xE2,
-#             0xE4,
-#             0xE6,
-#             0xE8,
-#             0xEA,
-#             0xEC,
-#             0xEE,
-#             0xF0,
-#         ]:
-#             mpeg_sync = bytes([0xFF, second_byte]) + b"\x00" * 100
-#             result = mimetype_sniff(mpeg_sync)
-#             assert result == "audio/mpeg"
-
-
-# class TestMimetypeSniffFLAC(unittest.TestCase):
-#     """Test FLAC audio detection."""
-
-#     def test_flac_signature(self):
-#         """Test FLAC magic number detection."""
-#         flac_header = b"fLaC" + b"\x00" * 100
-#         result = mimetype_sniff(flac_header)
-#         assert result == "audio/flac"
-
-#     def test_flac_with_metadata_block(self):
-#         """Test FLAC with STREAMINFO metadata block."""
-#         flac_with_metadata = (
-#             b"fLaC"  # Magic number
-#             b"\x00\x00\x00\x22"  # Metadata block header
-#             b"\x00" * 34  # STREAMINFO data (34 bytes)
-#         )
-#         result = mimetype_sniff(flac_with_metadata)
-#         assert result == "audio/flac"
-
-
-# class TestMimetypeSniffWebP(unittest.TestCase):
-#     """Test WebP image detection (RIFF container)."""
-
-#     def test_webp_signature(self):
-#         """Test WebP magic number detection."""
-#         webp_header = b"RIFF\x00\x00\x00\x00WEBP"
-#         result = mimetype_sniff(webp_header)
-#         assert result == "image/webp"
-
-#     def test_webp_with_vp8(self):
-#         """Test WebP with VP8 chunk."""
-#         webp_with_vp8 = b"RIFF\x1a\x00\x00\x00WEBPVP8 "
-#         result = mimetype_sniff(webp_with_vp8)
-#         assert result == "image/webp"
-
-#     def test_webp_with_vp8l(self):
-#         """Test WebP with VP8L (lossless) chunk."""
-#         webp_with_vp8l = b"RIFF\x1a\x00\x00\x00WEBPVP8L"
-#         result = mimetype_sniff(webp_with_vp8l)
-#         assert result == "image/webp"
-
-
-# class TestMimetypeSniffWAV(unittest.TestCase):
-#     """Test WAV audio detection (RIFF container)."""
-
-#     def test_wav_signature(self):
-#         """Test WAV magic number detection."""
-#         wav_header = b"RIFF\x00\x00\x00\x00WAVE"
-#         result = mimetype_sniff(wav_header)
-#         assert result == "audio/wav"
-
-#     def test_wav_with_fmt_chunk(self):
-#         """Test WAV with fmt chunk."""
-#         wav_with_fmt = b"RIFF\x24\x00\x00\x00WAVE" b"fmt \x10\x00\x00\x00"
-#         result = mimetype_sniff(wav_with_fmt)
-#         assert result == "audio/wav"
-
-
-# class TestMimetypeSniffOgg(unittest.TestCase):
-#     """Test Ogg container and codec detection."""
-
-#     def test_ogg_opus_signature(self):
-#         """Test Ogg Opus audio detection."""
-#         ogg_opus = b"OggS\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00OpusHead"
-#         result = mimetype_sniff(ogg_opus)
-#         assert result == "audio/opus"
-
-#     def test_ogg_vorbis_signature(self):
-#         """Test Ogg Vorbis audio detection."""
-#         ogg_vorbis = b"OggS\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x01vorbis"
-#         result = mimetype_sniff(ogg_vorbis)
-#         assert result == "audio/vorbis"
-
-#     def test_ogg_theora_signature(self):
-#         """Test Ogg Theora video detection."""
-#         ogg_theora = b"OggS\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x80theora"
-#         result = mimetype_sniff(ogg_theora)
-#         assert result == "video/theora"
-
-#     def test_ogg_generic_signature(self):
-#         """Test generic Ogg container without known codec."""
-#         ogg_generic = b"OggS\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00unknown"
-#         result = mimetype_sniff(ogg_generic)
-#         assert result == "application/ogg"
-
-#     def test_ogg_opus_in_middle(self):
-#         """Test Ogg Opus with OpusHead marker not at start."""
-#         ogg_opus_offset = b"OggS" + b"\x00" * 20 + b"OpusHead" + b"\x00" * 10
-#         result = mimetype_sniff(ogg_opus_offset)
-#         assert result == "audio/opus"
-
-
-# class TestMimetypeSniffMP4(unittest.TestCase):
-#     """Test MP4 video detection (ISO BMFF)."""
-
-#     def test_mp4_isom_brand(self):
-#         """Test MP4 with isom brand."""
-#         mp4_isom = b"\x00\x00\x00\x20ftypisom" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_isom)
-#         assert result == "video/mp4"
-
-#     def test_mp4_iso2_brand(self):
-#         """Test MP4 with iso2 brand."""
-#         mp4_iso2 = b"\x00\x00\x00\x20ftypiso2" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_iso2)
-#         assert result == "video/mp4"
-
-#     def test_mp4_mp41_brand(self):
-#         """Test MP4 with mp41 brand."""
-#         mp4_mp41 = b"\x00\x00\x00\x20ftypmp41" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_mp41)
-#         assert result == "video/mp4"
-
-#     def test_mp4_mp42_brand(self):
-#         """Test MP4 with mp42 brand."""
-#         mp4_mp42 = b"\x00\x00\x00\x20ftypmp42" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_mp42)
-#         assert result == "video/mp4"
-
-#     def test_mp4_avc1_brand(self):
-#         """Test MP4 with avc1 brand."""
-#         mp4_avc1 = b"\x00\x00\x00\x20ftypavc1" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_avc1)
-#         assert result == "video/mp4"
-
-#     def test_mp4_msnv_brand(self):
-#         """Test MP4 with MSNV brand."""
-#         mp4_msnv = b"\x00\x00\x00\x20ftypMSNV" + b"\x00" * 100
-#         result = mimetype_sniff(mp4_msnv)
-#         assert result == "video/mp4"
-
-
-# class TestMimetypeSniffAVIF(unittest.TestCase):
-#     """Test AVIF image detection (ISO BMFF)."""
-
-#     def test_avif_brand(self):
-#         """Test AVIF with avif brand."""
-#         avif_header = b"\x00\x00\x00\x20ftypavif" + b"\x00" * 100
-#         result = mimetype_sniff(avif_header)
-#         assert result == "image/avif"
-
-#     def test_avif_sequence_brand(self):
-#         """Test AVIF with avis (sequence) brand."""
-#         avif_sequence = b"\x00\x00\x00\x20ftypavis" + b"\x00" * 100
-#         result = mimetype_sniff(avif_sequence)
-#         assert result == "image/avif"
-
-
-# class TestMimetypeSniffHEIF(unittest.TestCase):
-#     """Test HEIF/HEIC image detection (ISO BMFF)."""
-
-#     def test_heic_brand(self):
-#         """Test HEIC with heic brand."""
-#         heic_header = b"\x00\x00\x00\x20ftypheic" + b"\x00" * 100
-#         result = mimetype_sniff(heic_header)
-#         assert result == "image/heif"
-
-#     def test_heix_brand(self):
-#         """Test HEIF with heix brand."""
-#         heix_header = b"\x00\x00\x00\x20ftypheix" + b"\x00" * 100
-#         result = mimetype_sniff(heix_header)
-#         assert result == "image/heif"
-
-#     def test_hevc_brand(self):
-#         """Test HEIF with hevc brand."""
-#         hevc_header = b"\x00\x00\x00\x20ftyphevc" + b"\x00" * 100
-#         result = mimetype_sniff(hevc_header)
-#         assert result == "image/heif"
-
-#     def test_hevx_brand(self):
-#         """Test HEIF with hevx brand."""
-#         hevx_header = b"\x00\x00\x00\x20ftyphevx" + b"\x00" * 100
-#         result = mimetype_sniff(hevx_header)
-#         assert result == "image/heif"
-
-
-# class TestMimetypeSniffUnknownBMFF(unittest.TestCase):
-#     """Test unknown ISO BMFF brands."""
-
-#     def test_unknown_ftyp_brand(self):
-#         """Test ISO BMFF with unknown brand."""
-#         unknown_bmff = b"\x00\x00\x00\x20ftypunko" + b"\x00" * 100
-#         result = mimetype_sniff(unknown_bmff)
-#         assert result == "application/octet-stream"
-
-#     def test_ftyp_with_qt_brand(self):
-#         """Test ISO BMFF with QuickTime brand."""
-#         qt_header = b"\x00\x00\x00\x20ftypqt  " + b"\x00" * 100
-#         result = mimetype_sniff(qt_header)
-#         assert result == "application/octet-stream"
-
-
-# class TestMimetypeSniffEdgeCases(unittest.TestCase):
-#     """Test edge cases and boundary conditions."""
-
-#     def test_empty_buffer(self):
-#         """Test with empty buffer."""
-#         result = mimetype_sniff(b"")
-#         assert result is None
-
-#     def test_none_buffer(self):
-#         """Test with None-like empty buffer."""
-#         result = mimetype_sniff(b"")
-#         assert result is None
-
-#     def test_very_short_buffer(self):
-#         """Test with very short buffer (1 byte)."""
-#         result = mimetype_sniff(b"\x00")
-#         assert result is None
-
-#     def test_two_byte_buffer(self):
-#         """Test with two-byte buffer."""
-#         result = mimetype_sniff(b"\x00\x00")
-#         assert result is None
-
-#     def test_unknown_signature(self):
-#         """Test with unknown signature."""
-#         unknown = b"UNKN\x00\x00\x00\x00" + b"\x00" * 100
-#         result = mimetype_sniff(unknown)
-#         assert result is None
-
-#     def test_max_probe_parameter(self):
-#         """Test max_probe parameter limits inspection."""
-#         # PNG signature at start
-#         png_at_start = b"\x89PNG\r\n\x1a\n" + b"\x00" * 1000
-#         result = mimetype_sniff(png_at_start, max_probe=512)
-#         assert result == "image/png"
-
-#     def test_max_probe_short(self):
-#         """Test very short max_probe."""
-#         png_header = b"\x89PNG\r\n\x1a\n" + b"\x00" * 100
-#         # Even with short max_probe, PNG should be detected (needs 8 bytes)
-#         result = mimetype_sniff(png_header, max_probe=10)
-#         assert result == "image/png"
-
-#     def test_max_probe_insufficient_for_ogg_codec(self):
-#         """Test Ogg detection with insufficient probe length for codec."""
-#         ogg_short = b"OggS\x00\x02"  # Only OggS signature, no codec marker
-#         result = mimetype_sniff(ogg_short, max_probe=6)
-#         assert result == "application/ogg"  # Falls back to generic ogg
-
-#     def test_bytearray_input(self):
-#         """Test with bytearray instead of bytes."""
-#         png_bytearray = bytearray(b"\x89PNG\r\n\x1a\n")
-#         result = mimetype_sniff(png_bytearray)
-#         assert result == "image/png"
-
-#     def test_memoryview_input(self):
-#         """Test with memoryview input."""
-#         png_bytes = b"\x89PNG\r\n\x1a\n"
-#         png_memoryview = memoryview(png_bytes)
-#         result = mimetype_sniff(png_memoryview)
-#         assert result == "image/png"
-
-#     def test_large_buffer_with_signature(self):
-#         """Test with large buffer containing signature."""
-#         large_buffer = b"\xff\xd8\xff" + (b"\x00" * 10000)
-#         result = mimetype_sniff(large_buffer)
-#         assert result == "image/jpeg"
-
-
-# class TestMimetypeSniffRIFFEdgeCases(unittest.TestCase):
-#     """Test RIFF container edge cases."""
-
-#     def test_riff_insufficient_length(self):
-#         """Test RIFF with insufficient length for type identification."""
-#         riff_short = b"RIFF\x00\x00\x00\x00"  # Only 8 bytes, no type
-#         result = mimetype_sniff(riff_short)
-#         assert result is None
-
-#     def test_riff_unknown_type(self):
-#         """Test RIFF with unknown type."""
-#         riff_unknown = b"RIFF\x00\x00\x00\x00UNKN"
-#         result = mimetype_sniff(riff_unknown)
-#         assert result is None
-
-#     def test_riff_almost_webp(self):
-#         """Test RIFF with typo in WebP identifier."""
-#         riff_typo = b"RIFF\x00\x00\x00\x00WEBQ"  # WEBQ instead of WEBP
-#         result = mimetype_sniff(riff_typo)
-#         assert result is None
-
-
-# class TestMimetypeSniffMPEGFrameSyncVariants(unittest.TestCase):
-#     """Test MPEG frame sync pattern edge cases."""
-
-#     def test_mpeg_sync_boundary_low(self):
-#         """Test MPEG sync at lower boundary (0xE0)."""
-#         mpeg_sync = b"\xff\xe0"
-#         result = mimetype_sniff(mpeg_sync)
-#         assert result == "audio/mpeg"
-
-#     def test_mpeg_sync_boundary_high(self):
-#         """Test MPEG sync at upper boundary (0xFF)."""
-#         mpeg_sync = b"\xff\xff"
-#         result = mimetype_sniff(mpeg_sync)
-#         assert result == "audio/mpeg"
-
-#     def test_mpeg_sync_just_below_threshold(self):
-#         """Test byte just below MPEG sync threshold (0xDF)."""
-#         not_mpeg = b"\xff\xdf"
-#         result = mimetype_sniff(not_mpeg)
-#         assert result is None
-
-#     def test_single_ff_byte(self):
-#         """Test single 0xFF byte without second byte."""
-#         single_byte = b"\xff"
-#         result = mimetype_sniff(single_byte)
-#         assert result is None
-
-
-# =============================================================================
-# Exports
-# =============================================================================
-
-__all__: list[str] = ["mimetype_sniff"]
+__all__: list[str] = [
+    "HEIF_BRANDS",
+    "mimetype_sniff",
+]

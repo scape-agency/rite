@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Folder Size To String
-=====================
+Folder Size To String Module
+============================
 
-Compute the total size of a folder and return a human-readable string.
+Format the total size of the files in a folder as a human-readable string.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -22,61 +21,39 @@ from __future__ import annotations
 from pathlib import Path
 
 # Import | Local Modules
-from ..file.file_size_to_string import file_size_to_string
+from rite.conversion.units.units_bytes import units_bytes_to_string
+
+# Import | Local Modules
 from .folder_list_files import folder_list_files
-
-# =============================================================================
-# Internal helpers
-# =============================================================================
-
-
-class _TotalSize:
-    """Lightweight wrapper exposing a ``size`` attribute for reuse.
-
-    The :func:`rite.filesystem.file.file_size_to_string` helper expects
-    a file-like object with a ``size`` attribute when available. This
-    wrapper allows us to reuse that logic for aggregate folder sizes.
-
-    """
-
-    def __init__(self, byte_count: int) -> None:
-        self.size = byte_count
-
-    def tell(self, *_args: object, **_kwargs: object) -> int:
-        """Return the current position; for this wrapper, the total size.
-
-        This satisfies the ``_SizedStream`` protocol used by
-        :func:`file_size_to_string` without affecting behavior, since the
-        helper reads the ``size`` attribute directly.
-        """
-
-        return int(self.size)
-
-    def seek(self, *_args: object, **_kwargs: object) -> int:
-        """Dummy ``seek`` implementation for protocol compatibility."""
-
-        return int(self.size)
-
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def folder_size_to_string(path: str | Path, recursive: bool = True) -> str:
-    """Return the total size of a folder as a human-readable string.
+def folder_size_to_string(
+    path: str | Path,
+    recursive: bool = True,
+    *,
+    precision: int = 2,
+) -> str:
+    """
+    Return the total size of a folder's files as a human-readable string.
 
-    This walks the folder, summing file sizes using ``Path.stat`` and then
-    formatting the aggregate size via :func:`file_size_to_string`.
+    Files that cannot be inspected (permissions, a race with a delete) are
+    skipped.
 
-    Args
-    ----
+    Args:
         path: Folder path.
-        recursive: If ``True``, walk subfolders recursively.
+        recursive: Include files in subfolders.
+        precision: Decimal places for units above bytes.
 
-    Returns
-    -------
-        str: Human-readable size such as ``"12.3 MB"``.
+    Returns:
+        The size, such as ``"12.30 MB"`` or ``"0 B"``.
+
+    Example:
+        >>> folder_size_to_string("/nonexistent-but-empty")  # doctest: +SKIP
+        '0 B'
 
     """
     total_bytes = 0
@@ -84,10 +61,12 @@ def folder_size_to_string(path: str | Path, recursive: bool = True) -> str:
         try:
             total_bytes += file_path.stat().st_size
         except OSError:
-            # Skip files that cannot be stat'd (e.g., permissions issues).
             continue
-
-    return file_size_to_string(_TotalSize(total_bytes))
+    return units_bytes_to_string(
+        total_bytes,
+        precision=precision,
+        bytes_precision=0,
+    )
 
 
 # =============================================================================

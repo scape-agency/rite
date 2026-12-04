@@ -1,9 +1,13 @@
 # =============================================================================
-# Test: file_spooled_settings
+# Docstring
 # =============================================================================
 
 """
-Tests for rite.filesystem.file.file_spooled_settings.
+Mime Validation Error Module
+============================
+
+The error raised when a value does not satisfy MIME type constraints.
+
 """
 
 # =============================================================================
@@ -13,24 +17,19 @@ Tests for rite.filesystem.file.file_spooled_settings.
 # Import | Future
 from __future__ import annotations
 
-# Import | Libraries
-import pytest
-
-# Import | Local Modules
-from rite.filesystem.file.file_spooled_settings import (
-    SpooledFileSettings,
-)
-
 # =============================================================================
-# Test Class: SpooledFileSettings
+# Classes
 # =============================================================================
 
 
-class TestSpooledFileSettings:
-    """Tests for SpooledFileSettings class."""
+class MimeValidationError(ValueError):
+    """Raised when a value does not satisfy MIME type constraints."""
 
-    def test_instantiation(self) -> None:
-        """Test SpooledFileSettings can be instantiated."""
-        # TODO: Implement test
-        instance = SpooledFileSettings()
-        assert instance is not None
+
+# =============================================================================
+# Module Exports
+# =============================================================================
+
+__all__: list[str] = [
+    "MimeValidationError",
+]

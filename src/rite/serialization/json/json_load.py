@@ -3,15 +3,10 @@
 # =============================================================================
 
 """
-JSON Loader
-===========
+JSON Load Module
+================
 
-Load JSON from file.
-
-Examples
---------
->>> from rite.serialization.json import json_load
->>> data = json_load("data.json")
+Load JSON data from a file.
 
 """
 
@@ -34,7 +29,7 @@ from typing import Any
 
 def json_load(path: str | Path) -> Any:
     """
-    Load JSON data from file.
+    Load JSON data from a UTF-8 file (a leading byte order mark is allowed).
 
     Args:
         path: Path to JSON file.
@@ -46,20 +41,19 @@ def json_load(path: str | Path) -> Any:
         FileNotFoundError: If file doesn't exist.
         json.JSONDecodeError: If JSON is invalid.
 
-    Examples:
-        >>> json_load("config.json")
+    Example:
+        >>> json_load("config.json")  # doctest: +SKIP
         {'key': 'value'}
 
-    Notes:
-        Uses UTF-8 encoding.
     """
-    file_path = Path(path)
-    with file_path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    with Path(path).open("r", encoding="utf-8-sig") as handle:
+        return json.load(handle)
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["json_load"]
+__all__: list[str] = [
+    "json_load",
+]

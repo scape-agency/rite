@@ -3,39 +3,62 @@
 # =============================================================================
 
 """
-Mimetype Match Utility Module
-===============================================
+Mimetype Match Module
+=====================
 
-Simple helpers to match MIME types against wildcard or exact patterns.
+Match a MIME type against an exact or wildcard pattern.
 
 """
 
+# =============================================================================
+# Imports
+# =============================================================================
 
-def mimetype_match(mime: str, pattern: str) -> bool:
+# Import | Future
+from __future__ import annotations
+
+# =============================================================================
+# Functions
+# =============================================================================
+
+
+def mimetype_match(mime: str | None, pattern: str | None) -> bool:
     """
-    Return True if a MIME type matches a pattern.
+    Return whether a MIME type matches a pattern.
 
-    Supports:
-    - exact match: "image/png" == "image/png"
-    - wildcard match: "image/*" matches "image/png", "image/jpeg", etc.
+    Parameters (``; charset=…``) are ignored and the comparison is
+    case-insensitive. Supported patterns: an exact type (``image/png``),
+    a wildcard subtype (``image/*``) and ``*/*``.
+
+    Args:
+        mime: The MIME type.
+        pattern: The pattern.
+
+    Returns:
+        ``True`` on a match; ``False`` for empty values.
+
+    Example:
+        >>> mimetype_match("Image/PNG; q=1", "image/*")
+        True
+        >>> mimetype_match("text/plain", "image/*")
+        False
+
     """
     if not mime or not pattern:
         return False
-
-    mime = str(mime).strip().lower()
-    pattern = str(pattern).strip().lower()
-
-    if pattern == mime:
+    mime = str(mime).split(";", 1)[0].strip().lower()
+    pattern = str(pattern).split(";", 1)[0].strip().lower()
+    if not mime:
+        return False
+    if pattern in (mime, "*/*", "*"):
         return True
-
     if pattern.endswith("/*"):
         return mime.split("/", 1)[0] == pattern[:-2]
-
     return False
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [

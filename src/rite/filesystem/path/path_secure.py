@@ -6,10 +6,9 @@
 Path Security Module
 ====================
 
-Provides secure path operations preventing traversal attacks.
+Map an untrusted path to a path inside a base directory.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -19,40 +18,74 @@ Provides secure path operations preventing traversal attacks.
 from __future__ import annotations
 
 # Import | Standard Library
+import os
 from pathlib import Path
+import re
+
+# =============================================================================
+# Constants
+# =============================================================================
+
+_DRIVE = re.compile(r"[A-Za-z]:")
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def path_secure(base_path: str | Path, user_path: str | Path) -> str:
+def path_secure(
+    base_path: str | os.PathLike[str],
+    user_path: str | os.PathLike[str],
+) -> str:
     """
-    Secure a file path against traversal attacks.
+    Map an untrusted path into the base directory, keeping subfolders.
 
-    Normalizes and secures a file path, ensuring it stays within the base
-    directory by using only the basename of the user path.
+    The user path is cleaned instead of refused: backslashes count as
+    separators, a leading ``/`` or drive letter is dropped, and ``..``
+    never climbs above the base (``../../etc/passwd`` becomes
+    ``<base>/etc/passwd``). The result is resolved; a symlink inside the
+    base that points outside it raises ``ValueError``. Use
+    :func:`rite.filesystem.path.path_confine` to refuse such paths instead.
 
     Args:
-    ----
-        base_path: The base directory path.
-        user_path: The user-provided path to secure.
+        base_path: The trusted base directory.
+        user_path: The untrusted path.
 
     Returns:
-    -------
-        str: A secured path string.
+        The resolved absolute path inside the base.
+
+    Raises:
+        ValueError: If the user path holds a NUL byte, or a symlink leads
+            out of the base.
 
     Example:
-    -------
-        >>> path_secure("/var/data", "../../../etc/passwd")
-        '/var/data/passwd'
+        >>> path_secure("/var/data", "../../etc/passwd")
+        '/var/data/etc/passwd'
+        >>> path_secure("/var/data", "a/../b.txt")
+        '/var/data/b.txt'
 
     """
-    base_path_resolved = Path(base_path).resolve()
-    # Only use basename to prevent directory traversal
-    file_name = Path(user_path).name
-    secure_path = base_path_resolved / file_name
-    return str(secure_path)
+    text = os.fspath(user_path)
+    if "\x00" in text:
+        raise ValueError("the user path contains a NUL byte")
+
+    base = Path(base_path).resolve()
+    stack: list[str] = []
+    for segment in text.replace("\\", "/").split("/"):
+        if segment in ("", "."):
+            continue
+        if segment == "..":
+            if stack:
+                stack.pop()
+            continue
+        stack.append(segment)
+    if stack and _DRIVE.fullmatch(stack[0]):
+        stack.pop(0)
+
+    resolved = base.joinpath(*stack).resolve()
+    if resolved != base and base not in resolved.parents:
+        raise ValueError(f"{text!r} leads outside of the base path")
+    return str(resolved)
 
 
 # =============================================================================

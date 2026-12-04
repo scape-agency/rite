@@ -1,3 +1,19 @@
+# =============================================================================
+# Docstring
+# =============================================================================
+
+"""
+Filename To Date Module
+=======================
+
+Parse the date written in a file name into a ``datetime``.
+
+"""
+
+# =============================================================================
+# Imports
+# =============================================================================
+
 # Import | Future
 from __future__ import annotations
 
@@ -5,31 +21,61 @@ from __future__ import annotations
 from datetime import datetime
 
 # Import | Local Modules
-from rite.filesystem.file_name.filename_to_datestring import (
-    filename_to_datestring,
-)
+from .filename_date_regex import filename_date_regex
+
+# =============================================================================
+# Functions
+# =============================================================================
 
 
 def filename_to_date(
-    filename: str, date_format: str = "%Y-%m-%d-%H%M%S"
+    filename: str,
+    date_format: str = "%Y-%m-%d-%H%M%S",
+    *,
+    last: bool = True,
+    default: datetime | None = None,
+    naive: bool = False,
 ) -> datetime | None:
-    """Extract a ``datetime`` from a filename using an embedded date segment.
+    """
+    Return the date written in ``filename`` as a ``datetime``.
+
+    Matches are tried from the last (or first) on; a match that is not a
+    real date (month 13) is skipped.
 
     Args:
-        filename: Filename to inspect.
-        date_format: ``strftime`` format expected in the filename.
+        filename: The file name.
+        date_format: The ``strftime`` format of the date.
+        last: Prefer the last match (``False``: the first).
+        default: Returned when no date parses.
+        naive: Convert an aware result (``%z``/``%Z``) to naive local time,
+            so it compares with naive values.
 
     Returns:
-        Parsed ``datetime`` if the pattern is found, otherwise ``None``.
+        The parsed ``datetime``, or ``default``.
+
+    Example:
+        >>> filename_to_date("backup-2024-05-01.gz", "%Y-%m-%d")
+        datetime.datetime(2024, 5, 1, 0, 0)
+
     """
-    datestring = filename_to_datestring(filename, date_format)
-    if datestring is None:
-        return None
-    return datetime.strptime(datestring, date_format)
+    matches = list(filename_date_regex(date_format).finditer(filename))
+    if last:
+        matches.reverse()
+    for match in matches:
+        try:
+            parsed = datetime.strptime(match.group(1), date_format)
+        except ValueError:
+            continue
+        if naive and parsed.tzinfo is not None:
+            parsed = parsed.astimezone().replace(tzinfo=None)
+        return parsed
+    return default
 
 
-# Backwards compatibility for previous misnamed function
-filename_to_datefilename_to_date = filename_to_date
+# =============================================================================
+# Module Exports
+# =============================================================================
 
-
-__all__: list[str] = ["filename_to_date", "filename_to_datefilename_to_date"]
+__all__: list[str] = [
+    "filename_to_date",
+]

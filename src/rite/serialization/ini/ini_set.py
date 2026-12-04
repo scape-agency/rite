@@ -50,15 +50,16 @@ def ini_set(path: str | Path, section: str, key: str, value: str) -> None:
     Notes:
         Creates section if not exists.
         Creates file if not exists.
+        Values are stored raw: ``%`` needs no escaping.
     """
     file_path = Path(path)
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
-    parser = configparser.ConfigParser()
+    parser = configparser.ConfigParser(interpolation=None)
     if file_path.exists():
         parser.read(str(file_path), encoding="utf-8")
 
-    if not parser.has_section(section):
+    if section != parser.default_section and not parser.has_section(section):
         parser.add_section(section)
 
     parser.set(section, key, str(value))

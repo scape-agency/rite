@@ -10,7 +10,6 @@ Write text to a file, creating parent directories if needed.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -33,12 +32,10 @@ def file_write_text(
 ) -> None:
     """Write text to a file, creating parent directories if needed.
 
-    Args
-    ----
+    Args:
         path: File path.
         text: Text content to write.
         encoding: Text encoding to use.
-
     """
     path_object = Path(path)
     path_object.parent.mkdir(parents=True, exist_ok=True)

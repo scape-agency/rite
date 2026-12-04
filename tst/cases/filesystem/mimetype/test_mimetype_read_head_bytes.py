@@ -39,7 +39,7 @@ def test_read_head_bytes_preserves_stream_position() -> None:
     stream = io.BytesIO(b"abcdef")
     stream.read(2)
 
-    head = read_head_bytes(stream, n=3)
+    head = read_head_bytes(stream, n=3, from_start=False)
 
     assert head == b"cde"
     assert stream.read() == b"cdef"
@@ -58,10 +58,10 @@ def test_read_head_bytes_from_memoryview() -> None:
 
 
 def test_read_head_bytes_from_string_path(tmp_path: Path) -> None:
-    """Test reading head bytes from string path."""
+    """A plain string is not opened as a path."""
     path = tmp_path / "test.txt"
     path.write_bytes(b"content here")
-    assert read_head_bytes(str(path), n=7) == b"content"
+    assert read_head_bytes(str(path), n=7) is None
 
 
 def test_read_head_bytes_nonexistent_path() -> None:

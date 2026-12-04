@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Gzip Compression Module
-=======================
+GZIP Compress Module
+====================
 
-Provides gzip compression functionality for file objects.
+Compress a file object with gzip into a spooled temporary file.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -20,13 +19,17 @@ from __future__ import annotations
 
 # Import | Standard Library
 import gzip
+import os
 from shutil import copyfileobj
 import tempfile
 from typing import BinaryIO
 
 # Import | Local Modules
-from ..file.file_spooled import create_spooled_temporary_file
-from .gzip_settings import settings
+from ..file.file_spooled import (
+    create_spooled_temporary_file,
+    DEFAULT_CHUNK_SIZE,
+    DEFAULT_MAX_SIZE,
+)
 
 # =============================================================================
 # Functions
@@ -36,30 +39,47 @@ from .gzip_settings import settings
 def compress_file(
     input_file: BinaryIO,
     filename: str,
-) -> tuple[tempfile.SpooledTemporaryFile, str]:
-    """Compress a file using gzip and return the compressed output.
+    *,
+    max_size: int = DEFAULT_MAX_SIZE,
+    tmp_dir: str | os.PathLike[str] | None = None,
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+) -> tuple[tempfile.SpooledTemporaryFile[bytes], str]:
+    """
+    Compress a file with gzip and return the compressed output.
+
+    The input is read from its start. The output is a spooled temporary
+    file positioned at its start.
 
     Args:
-    ----
-        input_file: File-like object to compress.
-        filename: Original filename (used as internal gzip metadata).
+        input_file: Binary file object to compress.
+        filename: Original filename (stored in the gzip header).
+        max_size: Bytes of output kept in memory before spooling to disk.
+        tmp_dir: Folder for the spooled file (system default if None).
+        chunk_size: Bytes copied per read.
 
     Returns:
-    -------
-        Tuple of (compressed file object, new filename with .gz extension).
+        The compressed file and the filename with ``.gz`` appended.
+
+    Example:
+        >>> import io
+        >>> out, name = compress_file(io.BytesIO(b"data"), "a.txt")
+        >>> name
+        'a.txt.gz'
 
     """
-    output_file = create_spooled_temporary_file()
-    new_filename: str = f"{filename}.gz"
-    gzip_file = gzip.GzipFile(
-        filename=filename, fileobj=output_file, mode="wb"
+    output_file = create_spooled_temporary_file(
+        max_size=max_size,
+        tmp_dir=tmp_dir,
     )
-    try:
-        input_file.seek(0)
-        copyfileobj(input_file, gzip_file, settings.TMP_FILE_READ_SIZE)
-    finally:
-        gzip_file.close()
-    return output_file, new_filename
+    input_file.seek(0)
+    with gzip.GzipFile(
+        filename=filename,
+        fileobj=output_file,
+        mode="wb",
+    ) as gzip_file:
+        copyfileobj(input_file, gzip_file, chunk_size)
+    output_file.seek(0)
+    return output_file, f"{filename}.gz"
 
 
 # =============================================================================

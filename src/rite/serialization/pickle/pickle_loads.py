@@ -2,7 +2,7 @@
 # Docstring
 # =============================================================================
 
-"""
+r"""
 Pickle Loads
 ============
 
@@ -11,7 +11,7 @@ Deserialize object from bytes.
 Examples
 --------
 >>> from rite.serialization.pickle import pickle_loads
->>> data = pickle_loads(b'\\x80\\x04...')
+>>> data = pickle_loads(b'\x80\x04...')
 
 """
 
@@ -32,7 +32,7 @@ from typing import Any
 
 
 def pickle_loads(data: bytes) -> Any:
-    """
+    r"""
     Deserialize object from bytes.
 
     Args:
@@ -42,7 +42,7 @@ def pickle_loads(data: bytes) -> Any:
         Deserialized object.
 
     Examples:
-        >>> pickle_loads(b'\\x80\\x04...')
+        >>> pickle_loads(b'\x80\x04...')
         {'key': 'value'}
 
     Notes:

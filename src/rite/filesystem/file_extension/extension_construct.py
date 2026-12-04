@@ -13,7 +13,6 @@ Provides functionality to extract and normalize file extensions.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -76,7 +75,6 @@ def extension_construct(
     extension_construct("/tmp/noext")                     -> ""
 
     """
-
     if not filename:
         return ""
 

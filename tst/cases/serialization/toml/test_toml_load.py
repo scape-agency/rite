@@ -39,8 +39,7 @@ def test_toml_load(tmp_path: pytest.TempPathFactory) -> None:
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".toml", delete=False
     ) as f:
-        f.write(
-            """
+        content = """
 [section]
 key = "value"
 number = 42
@@ -49,7 +48,7 @@ number = 42
 host = "localhost"
 port = 5432
 """
-        )
+        f.write(content)
         temp_path = f.name
 
     try:

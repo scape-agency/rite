@@ -18,34 +18,8 @@ from unittest.mock import patch
 
 # Import | Local Modules
 from rite.filesystem.folder.folder_size_to_string import (
-    _TotalSize,
     folder_size_to_string,
 )
-
-# =============================================================================
-# Test Class: _TotalSize
-# =============================================================================
-
-
-class Test_TotalSize:
-    """Tests for _TotalSize class."""
-
-    def test_instantiation(self) -> None:
-        """Test _TotalSize can be instantiated."""
-        instance = _TotalSize(1024)
-        assert instance is not None
-        assert instance.size == 1024
-
-    def test_tell(self) -> None:
-        """Test _TotalSize.tell() method."""
-        instance = _TotalSize(2048)
-        assert instance.tell() == 2048
-
-    def test_seek(self) -> None:
-        """Test _TotalSize.seek() method."""
-        instance = _TotalSize(4096)
-        assert instance.seek() == 4096
-
 
 # =============================================================================
 # Test Functions
@@ -99,3 +73,11 @@ def test_folder_size_to_string_oserror(tmp_path) -> None:
         result = folder_size_to_string(root, recursive=True)
         # 2 files at 1024 bytes each = 2048 bytes = 2.00 KB
         assert result == "2.00 KB"
+
+
+def test_folder_size_to_string_small_and_empty(tmp_path) -> None:
+    """Byte totals have no decimals; an empty folder is 0 B."""
+    assert folder_size_to_string(tmp_path) == "0 B"
+    (tmp_path / "a").write_bytes(b"x" * 10)
+    assert folder_size_to_string(tmp_path) == "10 B"
+    assert folder_size_to_string(tmp_path, precision=1) == "10 B"

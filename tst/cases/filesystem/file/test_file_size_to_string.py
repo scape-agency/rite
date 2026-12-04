@@ -14,45 +14,21 @@ Tests for rite.filesystem.file.file_size_to_string.
 from __future__ import annotations
 
 # Import | Standard Library
-from io import BytesIO
-
-# Import | Libraries
-import pytest
+import io
+from pathlib import Path
 
 # Import | Local Modules
-from rite.filesystem.file.file_size_to_string import (
-    _SizedStream,
-    file_size_to_string,
-)
+from rite.filesystem.file.file_size_to_string import file_size_to_string
 
 # =============================================================================
-# Test Class: _SizedStream
+# Helpers
 # =============================================================================
 
 
-class Test_SizedStream:
-    """Tests for _SizedStream class."""
+class _Upload:
+    """An upload-like object with a size attribute."""
 
-    def test_instantiation(self) -> None:
-        """Test _SizedStream can be instantiated."""
-        # _SizedStream is a Protocol, not meant to be instantiated directly
-        # Just verify the protocol exists
-        assert _SizedStream is not None
-
-    def test_tell(self) -> None:
-        """Test _SizedStream.tell() method."""
-        # Test with BytesIO which implements the protocol
-        stream = BytesIO(b"test")
-        assert stream.tell() == 0
-        stream.read(2)
-        assert stream.tell() == 2
-
-    def test_seek(self) -> None:
-        """Test _SizedStream.seek() method."""
-        # Test with BytesIO which implements the protocol
-        stream = BytesIO(b"test")
-        stream.seek(2)
-        assert stream.tell() == 2
+    size = 3 * 1024 * 1024
 
 
 # =============================================================================
@@ -60,29 +36,30 @@ class Test_SizedStream:
 # =============================================================================
 
 
-def test_file_size_to_string() -> None:
-    """Test file_size_to_string() function."""
-    # Test with BytesIO
-    stream = BytesIO(b"a" * 1024)
-    result = file_size_to_string(stream)
-    assert result == "1.00 KB"
+def test_bytes_are_whole() -> None:
+    """Byte counts have no decimals."""
+    assert file_size_to_string(io.BytesIO(b"x" * 12)) == "12 B"
+    assert file_size_to_string(io.BytesIO(b"")) == "0 B"
 
-    # Test with small file
-    small_stream = BytesIO(b"a" * 100)
-    result = file_size_to_string(small_stream)
-    assert result == "100 B"
 
-    # Test with object having size attribute
-    class SizedFile:
-        def __init__(self, size: int) -> None:
-            self.size = size
+def test_larger_units() -> None:
+    """Larger units have two decimals by default."""
+    assert file_size_to_string(io.BytesIO(b"x" * 2048)) == "2.00 KB"
+    assert file_size_to_string(_Upload()) == "3.00 MB"
+    assert file_size_to_string(_Upload(), precision=0) == "3 MB"
 
-        def tell(self) -> int:
-            return 0
 
-        def seek(self, pos: int, whence: int = 0) -> int:
-            return 0
+def test_position_kept(tmp_path: Path) -> None:
+    """The file position is kept."""
+    path = tmp_path / "f"
+    path.write_bytes(b"x" * 1536)
+    with path.open("rb") as handle:
+        handle.seek(10)
+        assert file_size_to_string(handle) == "1.50 KB"
+        assert handle.tell() == 10
 
-    sized = SizedFile(2048)
-    result = file_size_to_string(sized)  # type: ignore
-    assert result == "2.00 KB"
+
+def test_unknown() -> None:
+    """An object without a size gives the unknown text."""
+    assert file_size_to_string(object()) == "Unknown size"
+    assert file_size_to_string(object(), unknown="?") == "?"

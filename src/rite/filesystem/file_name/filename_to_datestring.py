@@ -3,13 +3,12 @@
 # =============================================================================
 
 """
-Filename to Date String Module
-==============================
+Filename To Datestring Module
+=============================
 
-Extracts date strings from filenames using pattern matching.
+Find the date written in a file name.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -18,33 +17,8 @@ Extracts date strings from filenames using pattern matching.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-import re
-
-
-def date_format_to_regex(date_format: str) -> re.Pattern[str]:
-    """Convert a simple ``strftime`` format string to a compiled regex.
-
-    This is a lightweight implementation that supports the most common
-    directives used in filenames (``%Y``, ``%m``, ``%d``, ``%H``, ``%M``,
-    ``%S``). Other characters are treated literally.
-    """
-
-    mapping = {
-        "%Y": r"(?P<Y>\d{4})",
-        "%m": r"(?P<m>\d{2})",
-        "%d": r"(?P<d>\d{2})",
-        "%H": r"(?P<H>\d{2})",
-        "%M": r"(?P<M>\d{2})",
-        "%S": r"(?P<S>\d{2})",
-    }
-
-    pattern = re.escape(date_format)
-    for directive, replacement in mapping.items():
-        pattern = pattern.replace(re.escape(directive), replacement)
-
-    return re.compile(pattern)
-
+# Import | Local Modules
+from .filename_date_regex import filename_date_regex
 
 # =============================================================================
 # Functions
@@ -54,27 +28,34 @@ def date_format_to_regex(date_format: str) -> re.Pattern[str]:
 def filename_to_datestring(
     filename: str,
     date_format: str = "%Y-%m-%d-%H%M%S",
+    *,
+    last: bool = True,
 ) -> str | None:
     """
-    Extract the date string from a filename using the given format.
+    Return the date substring of ``filename`` written in ``date_format``.
+
+    By default the last match wins: in a backup name the timestamp comes
+    after database or host names, which may hold a date-like text
+    themselves.
 
     Args:
-    ----
-        filename: Filename to search for date pattern.
-        date_format: strftime format string to match against.
+        filename: The file name.
+        date_format: The ``strftime`` format of the date (see
+            :func:`filename_date_regex` for the directives).
+        last: Return the last match (``False``: the first).
 
     Returns:
-    -------
-        Date string if found, otherwise None.
+        The date substring, or ``None`` when there is none.
+
+    Example:
+        >>> filename_to_datestring("db-2020-01-01-000000-2024-05-01-101500.gz")
+        '2024-05-01-101500'
 
     """
-    regex = date_format_to_regex(date_format)
-    search = regex.search(filename)
-    if search:
-        # Return the full matched substring so that it can be
-        # parsed directly with ``date_format``.
-        return search.group(0)
-    return None
+    matches = list(filename_date_regex(date_format).finditer(filename))
+    if not matches:
+        return None
+    return matches[-1 if last else 0].group(1)
 
 
 # =============================================================================

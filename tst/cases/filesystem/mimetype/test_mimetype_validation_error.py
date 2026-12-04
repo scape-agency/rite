@@ -1,9 +1,9 @@
 # =============================================================================
-# Test: mimetype_guess_from_path
+# Test: MimeValidationError
 # =============================================================================
 
 """
-Tests for rite.filesystem.mimetype.mimetype_guess_from_path.
+Tests for rite.filesystem.mimetype.mimetype_validation_error.
 """
 
 # =============================================================================
@@ -13,15 +13,9 @@ Tests for rite.filesystem.mimetype.mimetype_guess_from_path.
 # Import | Future
 from __future__ import annotations
 
-# Import | Standard Library
-from pathlib import Path
-
-# Import | Libraries
-import pytest
-
 # Import | Local Modules
-from rite.filesystem.mimetype.mimetype_guess_from_path import (
-    mimetype_guess_from_path,
+from rite.filesystem.mimetype.mimetype_validation_error import (
+    MimeValidationError,
 )
 
 # =============================================================================
@@ -29,12 +23,8 @@ from rite.filesystem.mimetype.mimetype_guess_from_path import (
 # =============================================================================
 
 
-def test_mimetype_guess_from_path(tmp_path: Path) -> None:
-    """Guess mimetype and encoding from a path with extension."""
-    path = tmp_path / "image.png"
-    path.write_bytes(b"")
-
-    mime, encoding = mimetype_guess_from_path(path)
-
-    assert mime in {"image/png", "image/x-png"}
-    assert encoding is None
+def test_is_value_error() -> None:
+    """MimeValidationError is a ValueError with a message."""
+    error = MimeValidationError("bad type")
+    assert isinstance(error, ValueError)
+    assert str(error) == "bad type"

@@ -13,41 +13,72 @@ Tests for rite.filesystem.path.path_secure.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+from pathlib import Path
+
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
-from rite.filesystem.path.path_secure import (
-    path_secure,
-)
+from rite.filesystem.path.path_secure import path_secure
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_path_secure() -> None:
-    """Test path_secure() function with traversal prevention."""
-    # Test basic secure path
-    result = path_secure("/var/data", "file.txt")
-    assert result.endswith("file.txt")
-    assert "var" in result or "data" in result
+def test_keeps_subfolders(tmp_path: Path) -> None:
+    """Subfolders of the user path are kept."""
+    base = tmp_path.resolve()
+    assert path_secure(tmp_path, "a/b/c.txt") == str(base / "a/b/c.txt")
 
-    # Test traversal attack prevention - only basename is used
-    result = path_secure("/var/data", "../../../etc/passwd")
-    assert result.endswith("passwd")
-    assert "/etc" not in result
 
-    # Test with complex paths
-    result = path_secure("/home/user/uploads", "document.pdf")
-    assert result.endswith("document.pdf")
+@pytest.mark.parametrize(
+    ("user_path", "expected"),
+    [
+        ("../../etc/passwd", "etc/passwd"),
+        ("/etc/passwd", "etc/passwd"),
+        ("a/../b.txt", "b.txt"),
+        ("a/../../../b.txt", "b.txt"),
+        ("..\\..\\win\\x.ini", "win/x.ini"),
+        ("C:\\Windows\\x", "Windows/x"),
+        ("./a/./b", "a/b"),
+        ("//a//b//", "a/b"),
+    ],
+)
+def test_traversal_is_cleaned(
+    tmp_path: Path,
+    user_path: str,
+    expected: str,
+) -> None:
+    """Traversal is cleaned, never followed above the base."""
+    assert path_secure(tmp_path, user_path) == str(
+        tmp_path.resolve() / expected
+    )
 
-    # Test with trailing slashes
-    result1 = path_secure("/var/data", "file.txt")
-    result2 = path_secure("/var/data/", "file.txt")
-    assert result1 == result2
 
-    # Test with absolute user path - only basename extracted
-    result = path_secure("/var/data", "/etc/passwd")
-    assert result.endswith("passwd")
+def test_empty_gives_base(tmp_path: Path) -> None:
+    """An empty or dots-only user path gives the base."""
+    base = str(tmp_path.resolve())
+    assert path_secure(tmp_path, "") == base
+    assert path_secure(str(tmp_path) + "/", "../..") == base
 
-    # Test with nested user path - only final component used
-    result = path_secure("/uploads", "path/to/deep/file.txt")
-    assert result.endswith("file.txt")
+
+def test_nul_refused(tmp_path: Path) -> None:
+    """A NUL byte raises."""
+    with pytest.raises(ValueError, match="NUL"):
+        path_secure(tmp_path, "a\x00b")
+
+
+def test_symlink_escape_refused(tmp_path: Path) -> None:
+    """A symlink inside the base pointing outside raises."""
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "link").symlink_to(tmp_path)
+    with pytest.raises(ValueError, match="outside of the base path"):
+        path_secure(base, "link/secret")
+
+
+def test_accepts_path_objects(tmp_path: Path) -> None:
+    """Path objects work for both arguments."""
+    assert path_secure(tmp_path, Path("x")) == str(tmp_path.resolve() / "x")

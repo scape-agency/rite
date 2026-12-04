@@ -48,9 +48,10 @@ def ini_read(path: str | Path) -> dict[str, dict[str, str]]:
     Notes:
         Uses ConfigParser for INI parsing.
         Returns nested dict structure.
+        Values are raw: ``%`` is not interpolated.
     """
     file_path = Path(path)
-    parser = configparser.ConfigParser()
+    parser = configparser.ConfigParser(interpolation=None)
     parser.read(str(file_path), encoding="utf-8")
 
     result: dict[str, dict[str, str]] = {}

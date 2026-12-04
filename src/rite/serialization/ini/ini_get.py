@@ -55,9 +55,10 @@ def ini_get(
 
     Notes:
         Returns default if section or key not found.
+        Values are raw: ``%`` is not interpolated.
     """
     file_path = Path(path)
-    parser = configparser.ConfigParser()
+    parser = configparser.ConfigParser(interpolation=None)
     parser.read(str(file_path), encoding="utf-8")
 
     try:

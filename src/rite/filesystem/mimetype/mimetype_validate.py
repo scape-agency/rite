@@ -3,13 +3,13 @@
 # =============================================================================
 
 """
-Rite - Filesystem - MIME Type Validation Module
-===============================================
+Mimetype Validate Module
+========================
 
-Provides functionality to validate MIME types of files or data.
+Validate the MIME type of a file, upload, path or bytes against allow and
+deny lists.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -19,18 +19,17 @@ Provides functionality to validate MIME types of files or data.
 from __future__ import annotations
 
 # Import | Standard Library
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 # Import | Local Modules
 from .mimetype_guess import mimetype_guess
 from .mimetype_match import mimetype_match
-
+from .mimetype_validation_error import MimeValidationError
 
 # =============================================================================
-# Classes & Functions
+# Functions
 # =============================================================================
-class MimeValidationError(ValueError):
-    """Raised when a value does not satisfy MIME type constraints."""
 
 
 def validate_mimetype(
@@ -38,39 +37,58 @@ def validate_mimetype(
     *,
     allowed: Iterable[str] | None = None,
     forbidden: Iterable[str] | None = None,
+    prefer_sniff: bool = False,
 ) -> str:
     """
-    Validate MIME type of ``input_object`` without any Django dependency.
+    Validate the MIME type of ``input_object`` and return it.
 
-    Returns the detected MIME string on success.
-    Raises MimeValidationError on failure.
+    The type comes from :func:`mimetype_guess`; patterns may be exact or
+    wildcards (``image/*``). Forbidden patterns are checked first.
+
+    Args:
+        input_object: An upload, file object, path, URL or bytes.
+        allowed: Patterns the type must match (``None``: anything).
+        forbidden: Patterns the type must not match.
+        prefer_sniff: Trust the content over the name (see
+            :func:`mimetype_guess`).
+
+    Returns:
+        The detected MIME type.
+
+    Raises:
+        MimeValidationError: If the type is unknown, forbidden or not
+            allowed.
+
+    Example:
+        >>> validate_mimetype(b"%PDF-1.7", allowed=["application/pdf"])
+        'application/pdf'
+
     """
-    mime = mimetype_guess(input_object)
+    mime = mimetype_guess(input_object, prefer_sniff=prefer_sniff)
     if not mime:
         raise MimeValidationError("Could not determine MIME type.")
 
-    if forbidden:
-        for pattern in forbidden:
-            if mimetype_match(mime, str(pattern)):
-                raise MimeValidationError(
-                    f"Files of type '{mime}' are not allowed."
-                )
-
-    if allowed:
-        for pattern in allowed:
-            if mimetype_match(mime, str(pattern)):
-                break
-        else:
-            allowed_list = ", ".join(map(str, allowed))
+    for pattern in forbidden or ():
+        if mimetype_match(mime, str(pattern)):
             raise MimeValidationError(
-                f"Only the following types are allowed: {allowed_list}."
+                f"Files of type '{mime}' are not allowed."
+            )
+
+    if allowed is not None:
+        allowed_list = [str(pattern) for pattern in allowed]
+        if not any(mimetype_match(mime, pattern) for pattern in allowed_list):
+            raise MimeValidationError(
+                "Only the following types are allowed: "
+                f"{', '.join(allowed_list)}."
             )
 
     return mime
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["validate_mimetype"]
+__all__: list[str] = [
+    "validate_mimetype",
+]

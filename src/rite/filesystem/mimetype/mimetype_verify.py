@@ -3,16 +3,12 @@
 # =============================================================================
 
 """
-Verify Mimetype Function
-========================
+Mimetype Verify Module
+======================
 
-Check File Type
-
-This function checks the MIME type of a file to determine if it matches
-allowed types, which is useful for validating uploaded files.
+Check a file name's MIME type (guessed from its extension) against a list.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -22,7 +18,11 @@ allowed types, which is useful for validating uploaded files.
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Iterable
 import mimetypes
+
+# Import | Local Modules
+from .mimetype_match import mimetype_match
 
 # =============================================================================
 # Functions
@@ -31,42 +31,48 @@ import mimetypes
 
 def mimetype_verify(
     filename: str,
-    allowed_types: list,
+    allowed_types: Iterable[str],
 ) -> bool:
     """
-    Verify Mimetype Function
-    ========================
+    Return whether the MIME type guessed from ``filename`` is allowed.
 
-    Verifies if the MIME type of a given file is within the allowed types.
+    The type comes from the extension only (use
+    :func:`rite.filesystem.mimetype.validate_mimetype` to check content).
+    Patterns may be exact (``image/png``) or wildcards (``image/*``),
+    compared case-insensitively.
 
-    Parameters:
-    - filename (str): The path or name of the file to check.
-    - allowed_types (list): A list of allowed MIME types (e.g.,
-      ['image/jpeg', 'image/png']).
+    Args:
+        filename: A file name or path.
+        allowed_types: Allowed MIME types or patterns (list, tuple, set …).
 
     Returns:
-    - bool: True if the file's MIME type is allowed, False otherwise.
-    """
+        ``True`` if the guessed type matches a pattern; ``False`` otherwise,
+        also when no type can be guessed.
 
-    if not isinstance(
-        allowed_types,
-        list,
-    ) or not all(
-        isinstance(
-            item,
-            str,
-        )
-        for item in allowed_types
-    ):
-        raise ValueError("'allowed_types' must be a list of strings.")
+    Raises:
+        ValueError: If ``allowed_types`` is a string or holds a non-string.
+
+    Example:
+        >>> mimetype_verify("photo.JPG", ("image/*",))
+        True
+        >>> mimetype_verify("script.exe", ["image/png"])
+        False
+
+    """
+    if isinstance(allowed_types, (str, bytes)):
+        raise ValueError("'allowed_types' must be a collection of strings.")
+    patterns = list(allowed_types)
+    if not all(isinstance(item, str) for item in patterns):
+        raise ValueError("'allowed_types' must be a collection of strings.")
 
     mime_type, _ = mimetypes.guess_type(filename)
-
-    return mime_type in allowed_types
+    if mime_type is None:
+        return False
+    return any(mimetype_match(mime_type, pattern) for pattern in patterns)
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [

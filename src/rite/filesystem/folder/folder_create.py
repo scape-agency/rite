@@ -10,7 +10,6 @@ This module provides functions to create directories.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -40,9 +39,7 @@ def create_directory(
     Returns:
         Path: A pathlib.Path object representing the created or existing
             directory.
-
     """
-
     # Convert to Path object if a string is provided
     if isinstance(path, str):
         path = Path(path)

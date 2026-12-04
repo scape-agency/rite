@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-CSV Writer
-==========
+CSV Write Module
+================
 
-Write list of dicts to CSV file.
-
-Examples
---------
->>> from rite.serialization.csv import csv_write
->>> data = [{"col1": "val1", "col2": "val2"}]
->>> csv_write("output.csv", data)
+Write a list of dictionaries to a CSV file, formula-safe by default.
 
 """
 
@@ -24,9 +18,13 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Mapping, Sequence
 import csv
 from pathlib import Path
 from typing import Any
+
+# Import | Local Modules
+from .csv_neutralise_row import csv_neutralise_row
 
 # =============================================================================
 # Functions
@@ -35,45 +33,78 @@ from typing import Any
 
 def csv_write(
     path: str | Path,
-    data: list[dict[str, Any]],
+    data: Sequence[Mapping[str, Any]],
     delimiter: str = ",",
+    *,
+    fieldnames: Sequence[str] | None = None,
+    bom: bool = False,
+    neutralise: bool = True,
+    keep_number_strings: bool = False,
+    encoding: str = "utf-8",
 ) -> None:
     """
-    Write list of dictionaries to CSV file.
+    Write rows (dictionaries) to a CSV file with a header line.
+
+    The columns are ``fieldnames``, or else every key of every row in the
+    order first seen (a key missing from a row gives an empty cell; with
+    explicit ``fieldnames`` an unknown key raises ``ValueError``). Parent
+    folders are created. With no rows and no ``fieldnames`` nothing is
+    written.
 
     Args:
-        path: Path to output CSV file.
-        data: List of row dictionaries.
-        delimiter: CSV delimiter character.
+        path: The output file.
+        data: The rows.
+        delimiter: The field separator.
+        fieldnames: The columns, in order.
+        bom: Start with a UTF-8 byte order mark, so Excel reads accents.
+        neutralise: Neutralise formula cells (header included), see
+            :func:`csv_neutralise`.
+        keep_number_strings: See :func:`csv_neutralise`.
+        encoding: The text encoding.
 
-    Returns:
-        None
+    Raises:
+        ValueError: If a row has a key not in ``fieldnames``.
 
-    Examples:
-        >>> data = [{"col1": "val1", "col2": "val2"}]
-        >>> csv_write("output.csv", data)
-        >>> csv_write("output.tsv", data, delimiter="\\t")
+    Example:
+        >>> csv_write("out.csv", [{"a": 1}, {"a": 2, "b": "=x"}])  # doctest: +SKIP
 
-    Notes:
-        Creates parent directories if needed.
-        Header from first row keys.
     """
-    if not data:
-        return
+    if fieldnames is None:
+        if not data:
+            return
+        columns: list[str] = []
+        for row in data:
+            columns.extend(key for key in row if key not in columns)
+    else:
+        columns = list(fieldnames)
 
     file_path = Path(path)
     file_path.parent.mkdir(parents=True, exist_ok=True)
-
-    fieldnames = list(data[0].keys())
-
-    with file_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=delimiter)
-        writer.writeheader()
-        writer.writerows(data)
+    with file_path.open("w", encoding=encoding, newline="") as handle:
+        if bom:
+            handle.write("\ufeff")
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=columns,
+            delimiter=delimiter,
+            restval="",
+        )
+        header = dict(zip(columns, columns))
+        rows: list[Mapping[str, Any]] = [header, *data]
+        for row in rows:
+            writer.writerow(
+                csv_neutralise_row(
+                    row, keep_number_strings=keep_number_strings
+                )
+                if neutralise
+                else row
+            )
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["csv_write"]
+__all__: list[str] = [
+    "csv_write",
+]

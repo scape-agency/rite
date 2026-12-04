@@ -3,16 +3,10 @@
 # =============================================================================
 
 """
-CSV Delimiter Detector
-=======================
+CSV Detect Delimiter Module
+===========================
 
-Detect delimiter from filename.
-
-Examples
---------
->>> from rite.serialization.csv import csv_detect_delimiter
->>> csv_detect_delimiter("data.tsv")
-'\\t'
+Pick the delimiter from a file name's extension.
 
 """
 
@@ -23,39 +17,43 @@ Examples
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import os
+
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def csv_detect_delimiter(filename: str) -> str:
-    """
-    Detect delimiter from filename extension.
+def csv_detect_delimiter(filename: str | os.PathLike[str]) -> str:
+    r"""
+    Return the delimiter a file name's extension implies.
+
+    ``.tsv`` and ``.tab`` (any case) give a tab, anything else a comma. To
+    detect the delimiter from the content use :func:`csv_sniff_dialect`.
 
     Args:
-        filename: CSV filename or path.
+        filename: File name or path.
 
     Returns:
-        Delimiter character (tab or comma).
+        ``"\t"`` or ``","``.
 
     Examples:
         >>> csv_detect_delimiter("data.csv")
         ','
-        >>> csv_detect_delimiter("data.tsv")
-        '\\t'
-        >>> csv_detect_delimiter("path/to/data.tsv")
-        '\\t'
+        >>> csv_detect_delimiter("DATA.TSV")
+        '\t'
 
-    Notes:
-        Returns tab for .tsv, comma otherwise.
     """
-    if filename.endswith(".tsv"):
+    if os.fspath(filename).lower().endswith((".tsv", ".tab")):
         return "\t"
     return ","
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
-__all__: list[str] = ["csv_detect_delimiter"]
+__all__: list[str] = [
+    "csv_detect_delimiter",
+]

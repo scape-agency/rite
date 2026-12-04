@@ -10,7 +10,6 @@ Provides utilities for deleting files safely.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -44,7 +43,6 @@ def delete_file(
         OSError: If the file could not be deleted due to an OS error.
 
     """
-
     file_path = Path(directory_path) / file_name
 
     if not file_path.is_file():

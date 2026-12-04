@@ -6,10 +6,9 @@
 Folder Content Delete Module
 ============================
 
-Deletes all files and subdirectories inside a given folder.
+Delete everything inside a folder, keeping the folder itself.
 
 """
-
 
 # =============================================================================
 # Imports
@@ -19,8 +18,15 @@ Deletes all files and subdirectories inside a given folder.
 from __future__ import annotations
 
 # Import | Standard Library
+import logging
 from pathlib import Path
 import shutil
+
+# =============================================================================
+# Constants
+# =============================================================================
+
+_LOG = logging.getLogger(__name__)
 
 # =============================================================================
 # Functions
@@ -31,49 +37,63 @@ def delete_contents(
     folder: str | Path,
     *,
     dry_run: bool = False,
-    verbose: bool = True,
-) -> None:
+    verbose: bool = False,
+) -> list[Path]:
     """
-    Deletes all files and subdirectories inside a given folder.
-    The folder itself is preserved.
+    Delete all files and subfolders inside ``folder``.
+
+    The folder itself is kept. Symlinks are removed, never followed. Each
+    deletion is logged at INFO level when ``verbose`` is set (dry runs are
+    always logged); nothing is printed.
 
     Args:
-        folder (str | Path): The directory whose contents will be deleted.
-        dry_run (bool): If True, shows what would be deleted without performing it.
-        verbose (bool): If True, prints or logs deleted paths.
+        folder: The folder to empty.
+        dry_run: Only report what would be deleted.
+        verbose: Log every deleted path.
+
+    Returns:
+        The paths deleted (or, in a dry run, that would be deleted).
+
+    Raises:
+        FileNotFoundError: If the folder does not exist.
+        NotADirectoryError: If ``folder`` is not a folder.
+        OSError: If an entry cannot be deleted (logged first).
+
+    Example:
+        >>> delete_contents("/tmp/cache", dry_run=True)  # doctest: +SKIP
+        [PosixPath('/tmp/cache/a.txt')]
+
     """
     path = Path(folder)
-
     if not path.exists():
         raise FileNotFoundError(f"Folder does not exist: {path}")
-
     if not path.is_dir():
         raise NotADirectoryError(f"Not a directory: {path}")
 
-    for item in path.iterdir():
+    deleted: list[Path] = []
+    for item in sorted(path.iterdir()):
+        is_folder = item.is_dir() and not item.is_symlink()
+        kind = "folder" if is_folder else "file"
+        if dry_run:
+            _LOG.info("Would delete %s: %s", kind, item)
+            deleted.append(item)
+            continue
         try:
-            if item.is_file() or item.is_symlink():
-                if dry_run:
-                    print(f"[DRY-RUN] Would delete file: {item}")
-                else:
-                    item.unlink()
-                    if verbose:
-                        print(f"🗑️ Deleted file: {item}")
-            elif item.is_dir():
-                if dry_run:
-                    print(f"[DRY-RUN] Would delete directory: {item}")
-                else:
-                    shutil.rmtree(item)
-                    if verbose:
-                        print(f"🗑️ Deleted folder: {item}")
-
-        except Exception as e:
-            print(f"ailed to delete {item}. Reason: {e}")
+            if is_folder:
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+        except OSError as error:
+            _LOG.error("Failed to delete %s: %s", item, error)
             raise
+        if verbose:
+            _LOG.info("Deleted %s: %s", kind, item)
+        deleted.append(item)
+    return deleted
 
 
 # =============================================================================
-# Exports
+# Module Exports
 # =============================================================================
 
 __all__: list[str] = [
