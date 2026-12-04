@@ -7,8 +7,8 @@ iCalendar Module
 ================
 
 iCalendar (RFC 5545) and vCard (RFC 6350) text: escape and unescape
-values, fold content lines, write UTC date-times and build VTIMEZONE
-components.
+values, fold and unfold content lines, write UTC date-times and build
+VTIMEZONE components.
 
 """
 
@@ -28,6 +28,7 @@ from .ical_escape_text import ical_escape_text
 from .ical_fold_line import ical_fold_line, MAX_LINE_OCTETS
 from .ical_format_utc import ical_format_utc, ICAL_UTC_FORMAT
 from .ical_unescape_text import ical_unescape_text
+from .ical_unfold_lines import ical_unfold_lines
 
 # =============================================================================
 # Exports
@@ -42,4 +43,5 @@ __all__: list[str] = [
     "ical_fold_line",
     "ical_format_utc",
     "ical_unescape_text",
+    "ical_unfold_lines",
 ]

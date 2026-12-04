@@ -36,6 +36,8 @@ All notable changes to this project will be documented in this file.
   between digits as decimal point (`"1,5"`, `"1,5h 15m"`) and bare digits
   after an hour unit as minutes (`"1h30"`, `"1h 30"`); both off by
   default.
+* markup: `ical_unfold_lines` splits iCalendar/vCard text into content
+  lines (CRLF, CR or LF) and joins folded continuations (space or tab).
 
 ### 📦 Build
 
