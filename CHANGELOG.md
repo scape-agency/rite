@@ -22,6 +22,10 @@ All notable changes to this project will be documented in this file.
   (binary), invalid UTF-16 and bytes no encoding fits with
   `TextDecodeError` (a `ValueError` with a `reason`); `max_size` caps the
   input.
+* temporal: `calendar_week_start` (Monday, or `first_weekday=`),
+  `calendar_week_days` (the seven days from a week start),
+  `calendar_weeks_from` (`count` consecutive week starts) and
+  `calendar_month_starts` (first of every month between two dates).
 
 ### 📦 Build
 

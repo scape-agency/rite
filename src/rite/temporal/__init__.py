@@ -50,8 +50,12 @@ from .calendar import (
     calendar_is_leap_year,
     calendar_month_bounds,
     calendar_month_days,
+    calendar_month_starts,
     calendar_quarter,
+    calendar_week_days,
+    calendar_week_start,
     calendar_weekday,
+    calendar_weeks_from,
 )
 from .datetime import (
     date_parse,
@@ -133,8 +137,12 @@ __all__: list[str] = [
     "calendar_is_leap_year",
     "calendar_month_bounds",
     "calendar_month_days",
+    "calendar_month_starts",
     "calendar_quarter",
+    "calendar_week_days",
+    "calendar_week_start",
     "calendar_weekday",
+    "calendar_weeks_from",
     # Formatting
     "format_human_readable",
     "format_iso8601",

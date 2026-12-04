@@ -39,8 +39,12 @@ from .calendar_is_business_day import calendar_is_business_day
 from .calendar_is_leap_year import calendar_is_leap_year
 from .calendar_month_bounds import calendar_month_bounds
 from .calendar_month_days import calendar_month_days
+from .calendar_month_starts import calendar_month_starts
 from .calendar_quarter import calendar_quarter
+from .calendar_week_days import calendar_week_days
+from .calendar_week_start import calendar_week_start
 from .calendar_weekday import calendar_weekday
+from .calendar_weeks_from import calendar_weeks_from
 
 # =============================================================================
 # Exports
@@ -56,6 +60,10 @@ __all__: list[str] = [
     "calendar_is_leap_year",
     "calendar_month_bounds",
     "calendar_month_days",
+    "calendar_month_starts",
     "calendar_quarter",
+    "calendar_week_days",
+    "calendar_week_start",
     "calendar_weekday",
+    "calendar_weeks_from",
 ]
