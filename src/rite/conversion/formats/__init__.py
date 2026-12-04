@@ -31,6 +31,7 @@ from .formats_hex_decode import formats_hex_decode
 from .formats_hex_encode import formats_hex_encode
 from .formats_json_decode import formats_json_decode
 from .formats_text_decode import formats_text_decode
+from .formats_text_decode_error import TextDecodeError, TextDecodeReason
 from .formats_url_decode import formats_url_decode
 from .formats_url_encode import formats_url_encode
 
@@ -53,4 +54,6 @@ __all__: list[str] = [
     "formats_text_decode",
     "formats_url_decode",
     "formats_url_encode",
+    "TextDecodeError",
+    "TextDecodeReason",
 ]

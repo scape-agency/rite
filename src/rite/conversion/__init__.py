@@ -67,6 +67,7 @@ from .formats import (
     formats_text_decode,
     formats_url_decode,
     formats_url_encode,
+    TextDecodeError,
 )
 from .is_protected_type import is_protected_type, PROTECTED_TYPES
 from .to_bytes import to_bytes
@@ -159,6 +160,7 @@ __all__: list[str] = [
     "formats_hex_encode",
     "formats_hex_decode",
     "formats_text_decode",
+    "TextDecodeError",
     "formats_url_encode",
     "formats_url_decode",
     # Unit conversions - Bytes

@@ -17,6 +17,11 @@ All notable changes to this project will be documented in this file.
   (`DATE_FORMATS`: `YYYY-MM-DD`, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD.MM.YYYY`,
   `YYYYMMDD`; overridable with `formats=`), drops a time part after `T`
   or a space, takes `date`/`datetime` objects; `ValueError` or `default=`.
+* conversion: `formats_text_decode(strict=, max_size=)`: a UTF-16/UTF-32
+  byte order mark picks the codec; `strict=True` refuses NUL bytes
+  (binary), invalid UTF-16 and bytes no encoding fits with
+  `TextDecodeError` (a `ValueError` with a `reason`); `max_size` caps the
+  input.
 
 ### 📦 Build
 
