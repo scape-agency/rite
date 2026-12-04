@@ -67,6 +67,8 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
+          # A run without a release installs nothing: no cache to save
+          ignore-nothing-to-cache: true
 
       - name: Install semantic-release
         run: |
@@ -121,6 +123,8 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
+          # A run without a release installs nothing: no cache to save
+          ignore-nothing-to-cache: true
 
       - name: Check the version matches the tag
         env:
@@ -177,6 +181,8 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
+          # A run without a release installs nothing: no cache to save
+          ignore-nothing-to-cache: true
 
       - name: Install doc dependencies
         run: uv sync --locked --only-group doc

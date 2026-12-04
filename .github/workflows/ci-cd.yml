@@ -26,6 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Hooks pin language_version python3.12: it must be on PATH
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
         with:

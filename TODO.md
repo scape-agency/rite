@@ -15,6 +15,13 @@ Open work only. Finished items move to `CHANGELOG.md`.
 - [ ] mypy: `src/rite/cli.py:270` returns Any from a typed function.
 - [ ] `ci.yml` and `ci-cd.yml` run the same tests and linters twice;
       keep one.
+- [ ] CI/CD "Build Documentation" (`sphinx-build -W`): docstring
+      warnings (e.g. `rite.diagnostics.error_handler` retry_operation
+      section underline, duplicate object descriptions between `api/` and
+      `api_generated/`, a broken code block in `doc/api/temporal.md`).
+- [ ] Docker "Security Scan": the Trivy SARIF upload needs
+      `permissions: security-events: write` (fails on every run since
+      2026-04).
 
 ## Dependencies held at the current major
 
