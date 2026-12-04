@@ -26,6 +26,9 @@ All notable changes to this project will be documented in this file.
   `calendar_week_days` (the seven days from a week start),
   `calendar_weeks_from` (`count` consecutive week starts) and
   `calendar_month_starts` (first of every month between two dates).
+* text: `redact_secrets` masks, for logs, the values of `name=value`
+  pairs whose name holds a secret word (`SECRET_WORDS`, or `words=`),
+  bearer tokens and given literal secrets (4+ characters); linear time.
 
 ### 📦 Build
 

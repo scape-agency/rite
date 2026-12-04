@@ -65,7 +65,13 @@ from .manipulation import (
 from .morse import morse_decode, morse_encode
 from .normalize import text_fold, text_strip_accents
 from .random import random_alphanumeric, random_hex, random_string
-from .sanitize import ensure_str, one_line, sanitize, strip_nul
+from .sanitize import (
+    ensure_str,
+    one_line,
+    redact_secrets,
+    sanitize,
+    strip_nul,
+)
 from .search import (
     text_contains,
     text_count,
@@ -106,6 +112,7 @@ __all__: list[str] = [
     "random_alphanumeric",
     "random_hex",
     "random_string",
+    "redact_secrets",
     "sanitize",
     "slugify",
     "split_words",
