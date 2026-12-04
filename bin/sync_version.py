@@ -11,10 +11,10 @@ semantic-release. Standard library only (Python 3.11+).
 from __future__ import annotations
 
 # Import | Standard Library
+from pathlib import Path
 import re
 import sys
 import tomllib
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FALLBACK = re.compile(r'(__version__ = ")[^"]*(")')
