@@ -43,7 +43,7 @@ from typing import Any
 DEFAULT_CURRENCIES: tuple[str, ...] = ("€", "EUR")
 
 #: Characters used to group thousands besides white space.
-_GROUPING = ("'", "’")
+_GROUPING = ("'", "\u2019")
 
 _NUMBER = re.compile(r"[+-]?[\d.,]+")
 

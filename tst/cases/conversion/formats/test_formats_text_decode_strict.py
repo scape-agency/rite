@@ -68,7 +68,7 @@ def test_strict_refuses_bad_utf16() -> None:
     with pytest.raises(TextDecodeError) as caught:
         formats_text_decode(codecs.BOM_UTF16_LE + b"a\x00b", strict=True)
     assert caught.value.reason == "utf16"
-    assert formats_text_decode(codecs.BOM_UTF16_LE + b"a\x00b") == "a�"
+    assert formats_text_decode(codecs.BOM_UTF16_LE + b"a\x00b") == "a\ufffd"
 
 
 def test_strict_refuses_unknown_encoding() -> None:
