@@ -13,88 +13,66 @@ Tests for rite.net.request.request_post.
 # Import | Future
 from __future__ import annotations
 
+# Import | Standard Library
+import json
+from urllib.error import HTTPError
+
 # Import | Libraries
 import pytest
 
 # Import | Local Modules
-from rite.net.request.request_post import (
-    request_post,
-)
+from rite.net.request.request_post import request_post
 
 # =============================================================================
 # Test Functions
 # =============================================================================
 
 
-def test_request_post() -> None:
-    """Test request_post() function."""
-    # Import | Standard Library
-    from unittest.mock import MagicMock, patch
-    from urllib.error import URLError
+def _echo(local_server: str, **kwargs: object) -> dict[str, str]:
+    """POST to /echo and return what the server saw."""
+    return json.loads(request_post(f"{local_server}/echo", **kwargs))  # type: ignore[arg-type]
 
-    # Test successful POST request with dict data
-    with patch("rite.net.request.request_post.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.read.return_value = b"success"
-        mock_response.__enter__.return_value = mock_response
-        mock_response.__exit__.return_value = None
-        mock_urlopen.return_value = mock_response
 
-        result = request_post("http://example.com", data={"key": "value"})
-        assert result == "success"
+def test_request_post_bodies(local_server: str) -> None:
+    """Mappings are form-encoded, text UTF-8, bytes as they are."""
+    seen = _echo(local_server, data={"a": "1", "tag": ["x", "y"]})
+    assert seen["method"] == "POST"
+    assert seen["body"] == "a=1&tag=x&tag=y"
+    assert seen["content_type"] == "application/x-www-form-urlencoded"
+    assert _echo(local_server, data="é")["body"] == "é".encode().decode(
+        "latin-1"
+    )
+    assert _echo(local_server, data=b"\x00\x01")["body"] == "\x00\x01"
+    assert _echo(local_server, data=bytearray(b"ab"))["body"] == "ab"
+    assert _echo(local_server)["body"] == ""
 
-    # Test POST with bytes data
-    with patch("rite.net.request.request_post.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.read.return_value = b"response"
-        mock_response.__enter__.return_value = mock_response
-        mock_response.__exit__.return_value = None
-        mock_urlopen.return_value = mock_response
 
-        result = request_post("http://example.com", data=b"raw bytes")
-        assert result == "response"
+def test_request_post_keeps_content_type(local_server: str) -> None:
+    """A caller's Content-Type is not overwritten."""
+    seen = _echo(
+        local_server, data={"a": "1"}, headers={"content-type": "text/plain"}
+    )
+    assert seen["content_type"] == "text/plain"
 
-    # Test POST with no data
-    with patch("rite.net.request.request_post.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.read.return_value = b"ok"
-        mock_response.__enter__.return_value = mock_response
-        mock_response.__exit__.return_value = None
-        mock_urlopen.return_value = mock_response
 
-        result = request_post("http://example.com")
-        assert result == "ok"
+def test_request_post_http_error(local_server: str) -> None:
+    """HTTPError keeps its status."""
+    with pytest.raises(HTTPError) as info:
+        request_post(f"{local_server}/status/503", data=b"x")
+    assert info.value.code == 503
+    info.value.close()
 
-    # Test with custom headers
-    with patch("rite.net.request.request_post.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.read.return_value = b"test"
-        mock_response.__enter__.return_value = mock_response
-        mock_response.__exit__.return_value = None
-        mock_urlopen.return_value = mock_response
 
-        request_post(
-            "http://example.com",
-            data={"a": "1"},
-            headers={"Content-Type": "application/json"},
-        )
-        assert mock_urlopen.called
+@pytest.mark.security
+def test_request_post_refuses_file_scheme() -> None:
+    """Only http(s) URLs are requested."""
+    with pytest.raises(ValueError):
+        request_post("file:///etc/passwd", data=b"x")
 
-    # Test with timeout
-    with patch("rite.net.request.request_post.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.read.return_value = b"test"
-        mock_response.__enter__.return_value = mock_response
-        mock_response.__exit__.return_value = None
-        mock_urlopen.return_value = mock_response
 
-        request_post("http://example.com", timeout=5.0)
-        assert mock_urlopen.called
-
-    # Test URLError handling
-    with patch(
-        "rite.net.request.request_post.urlopen",
-        side_effect=URLError("Connection failed"),
-    ):
-        with pytest.raises(URLError):
-            request_post("http://invalid.example.com")
+def test_request_post_size_cap(local_server: str) -> None:
+    """max_bytes caps the response; negative values are refused."""
+    with pytest.raises(ValueError, match="negative"):
+        request_post(f"{local_server}/echo", max_bytes=-1)
+    with pytest.raises(ValueError, match="larger than"):
+        request_post(f"{local_server}/echo", data=b"x" * 50, max_bytes=10)

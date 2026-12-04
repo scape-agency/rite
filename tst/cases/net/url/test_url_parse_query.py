@@ -33,9 +33,11 @@ from rite.net.url.url_parse_query import (
         ("key=value", {"key": ["value"]}),
         ("a=1&a=2&b=3", {"a": ["1", "2"], "b": ["3"]}),
         ("", {}),
-        ("name", {}),
+        ("name", {"name": [""]}),
+        ("a=&b=1", {"a": [""], "b": ["1"]}),
+        ("?a=1", {"a": ["1"]}),
         ("x=hello%20world", {"x": ["hello world"]}),
-        ("a&b&c", {}),
+        ("a&b&c", {"a": [""], "b": [""], "c": [""]}),
     ],
 )
 def test_url_parse_query(query: str, expected: dict) -> None:
@@ -47,3 +49,8 @@ def test_url_parse_query(query: str, expected: dict) -> None:
     """
     result = url_parse_query(query)
     assert result == expected
+
+
+def test_url_parse_query_drop_blank_values() -> None:
+    """keep_blank_values=False drops blank keys (parse_qs default)."""
+    assert url_parse_query("a=&b=1", keep_blank_values=False) == {"b": ["1"]}

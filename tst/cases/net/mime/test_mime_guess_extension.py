@@ -26,3 +26,11 @@ def test_mime_guess_extension_known_and_unknown() -> None:
     assert mime_guess_extension("application/json") == ".json"
     assert mime_guess_extension("image/png") in {".png", ".png"}
     assert mime_guess_extension("unknown/type") is None
+
+
+def test_mime_guess_extension_normalises_and_empty() -> None:
+    """Case and parameters are ignored; empty input gives None."""
+    assert mime_guess_extension("Application/JSON; charset=utf-8") == ".json"
+    assert mime_guess_extension("") is None
+    assert mime_guess_extension(None) is None
+    assert mime_guess_extension(";x=1") is None

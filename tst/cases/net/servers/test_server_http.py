@@ -14,136 +14,138 @@ Tests for rite.net.servers.server_http.
 from __future__ import annotations
 
 # Import | Standard Library
-import io
+from collections.abc import Iterator
+import http.client
+from http.server import HTTPServer
+import threading
 from unittest.mock import MagicMock, patch
 
+# Import | Libraries
+import pytest
+
 # Import | Local Modules
-from rite.net.servers.server_http import (
-    BaseHTTPServer,
+from rite.net.servers.server_http import BaseHTTPServer
+
+# =============================================================================
+# Fixtures
+# =============================================================================
+
+
+@pytest.fixture()
+def served() -> Iterator[http.client.HTTPConnection]:
+    """Serve BaseHTTPServer on 127.0.0.1 and yield a connection to it."""
+    server = HTTPServer(("127.0.0.1", 0), BaseHTTPServer)
+    thread = threading.Thread(
+        target=server.serve_forever,
+        kwargs={"poll_interval": 0.01},
+        daemon=True,
+    )
+    thread.start()
+    conn = http.client.HTTPConnection(
+        "127.0.0.1", server.server_address[1], timeout=5
+    )
+    try:
+        yield conn
+    finally:
+        conn.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def _get(
+    conn: http.client.HTTPConnection, method: str, path: str, **kw: object
+) -> tuple[int, bytes, http.client.HTTPResponse]:
+    """Send one request and read the answer."""
+    conn.request(method, path, **kw)  # type: ignore[arg-type]
+    response = conn.getresponse()
+    return response.status, response.read(), response
+
+
+# =============================================================================
+# Test Functions
+# =============================================================================
+
+
+def test_get_routes(served: http.client.HTTPConnection) -> None:
+    """GET / and /info answer 200 with a Content-Length; others 404."""
+    status, body, response = _get(served, "GET", "/")
+    assert status == 200 and b"Welcome" in body
+    assert response.getheader("Content-Length") == str(len(body))
+    assert response.getheader("Content-Type") == "text/html; charset=utf-8"
+    status, body, _ = _get(served, "GET", "/info?key=value")
+    assert status == 200 and body == b"{'key': ['value']}"
+    status, body, _ = _get(served, "GET", "/missing")
+    assert status == 404 and b"404" in body
+
+
+def test_post_routes(served: http.client.HTTPConnection) -> None:
+    """POST reads the form body; bad or huge lengths are refused."""
+    status, body, _ = _get(served, "POST", "/submit", body=b"key=test")
+    assert status == 200 and b"POST request received" in body
+    status, _, _ = _get(served, "POST", "/submit", body=b"x=\xff\xfe")
+    assert status == 200
+
+
+def test_post_without_length(served: http.client.HTTPConnection) -> None:
+    """A POST without Content-Length reads no body."""
+    served.putrequest("POST", "/submit")
+    served.endheaders()
+    response = served.getresponse()
+    assert response.status == 200
+    response.read()
+
+
+@pytest.mark.parametrize(
+    "length,status",
+    [("abc", 400), ("-1", 400), (str(BaseHTTPServer.max_body_bytes + 1), 413)],
 )
+def test_post_bad_length(
+    served: http.client.HTTPConnection, length: str, status: int
+) -> None:
+    """Malformed lengths answer 400, oversized ones 413."""
+    served.putrequest("POST", "/submit")
+    served.putheader("Content-Length", length)
+    served.endheaders()
+    response = served.getresponse()
+    assert response.status == status
+    response.read()
 
-# =============================================================================
-# Test Class: BaseHTTPServer
-# =============================================================================
+
+def test_send_response_bytes() -> None:
+    """Bytes content is written as it is, with its length."""
+    handler = MagicMock(spec=BaseHTTPServer)
+    handler.wfile = MagicMock()
+    BaseHTTPServer._send_response(
+        handler, 200, b"abc", "application/octet-stream"
+    )
+    handler.send_header.assert_any_call("Content-Length", "3")
+    handler.wfile.write.assert_called_once_with(b"abc")
 
 
-class TestBaseHTTPServer:
-    """Tests for BaseHTTPServer class."""
+@patch("rite.net.servers.server_http.logging")
+def test_run_with_keyboard_interrupt(mock_logging: MagicMock) -> None:
+    """run() binds to 127.0.0.1 by default and closes on Ctrl-C."""
+    server_class = MagicMock()
+    server = server_class.return_value
+    server.serve_forever.side_effect = KeyboardInterrupt()
+    BaseHTTPServer.run(server_class=server_class, port=8888)
+    server_class.assert_called_once_with(("127.0.0.1", 8888), BaseHTTPServer)
+    server.server_close.assert_called_once()
 
-    def test_class_exists(self) -> None:
-        """Test BaseHTTPServer class exists and is properly defined."""
-        assert BaseHTTPServer is not None
-        assert hasattr(BaseHTTPServer, "do_get")
-        assert hasattr(BaseHTTPServer, "do_post")
-        assert hasattr(BaseHTTPServer, "_send_response")
-        assert hasattr(BaseHTTPServer, "_handle_404")
-        assert hasattr(BaseHTTPServer, "run")
 
-    def test_run_method_is_callable(self) -> None:
-        """Test BaseHTTPServer.run() method is callable."""
-        assert callable(BaseHTTPServer.run)
-
-    def test_do_get_root_path(self) -> None:
-        """Test do_get for root path."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.path = "/"
-        handler.headers = {}
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer.do_get(handler)
-
-        handler._send_response.assert_called_once()
-        call_args = handler._send_response.call_args
-        assert call_args[0][0] == 200
-        assert "Welcome" in call_args[0][1]
-
-    def test_do_get_info_path(self) -> None:
-        """Test do_get for /info path."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.path = "/info?key=value"
-        handler.headers = {}
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer.do_get(handler)
-
-        handler._send_response.assert_called_once()
-        call_args = handler._send_response.call_args
-        assert call_args[0][0] == 200
-
-    def test_do_get_404(self) -> None:
-        """Test do_get for unknown path returns 404."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.path = "/unknown"
-        handler.headers = {}
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer.do_get(handler)
-
-        handler._handle_404.assert_called_once()
-
-    def test_do_post(self) -> None:
-        """Test do_post method."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.path = "/submit"
-        handler.headers = {"Content-Length": "8"}
-        handler.rfile = io.BytesIO(b"key=test")
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer.do_post(handler)
-
-        handler._send_response.assert_called_once()
-        call_args = handler._send_response.call_args
-        assert call_args[0][0] == 200
-
-    def test_send_response(self) -> None:
-        """Test _send_response helper method."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer._send_response(
-            handler, 200, "Test content", "text/plain"
+@patch("rite.net.servers.server_http.logging")
+def test_run_custom_handler_and_host(mock_logging: MagicMock) -> None:
+    """run() passes the handler and host on; closes after an error too."""
+    server_class = MagicMock()
+    server = server_class.return_value
+    server.serve_forever.side_effect = RuntimeError("boom")
+    with pytest.raises(RuntimeError):
+        BaseHTTPServer.run(
+            server_class=server_class,
+            handler_class=BaseHTTPServer,
+            port=1,
+            host="",
         )
-
-        handler.send_response.assert_called_once_with(200)
-        handler.send_header.assert_called_once_with(
-            "Content-type", "text/plain"
-        )
-        handler.end_headers.assert_called_once()
-
-    def test_send_response_bytes_content(self) -> None:
-        """Test _send_response with bytes content."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer._send_response(
-            handler, 200, b"byte content", "application/octet-stream"
-        )
-
-        handler.send_response.assert_called_once_with(200)
-
-    def test_handle_404(self) -> None:
-        """Test _handle_404 helper method."""
-        handler = MagicMock(spec=BaseHTTPServer)
-        handler.wfile = io.BytesIO()
-
-        BaseHTTPServer._handle_404(handler)
-
-        handler._send_response.assert_called_once()
-        call_args = handler._send_response.call_args
-        assert call_args[0][0] == 404
-        assert "404" in call_args[0][1]
-
-    @patch("rite.net.servers.server_http.HTTPServer")
-    @patch("rite.net.servers.server_http.logging")
-    def test_run_with_keyboard_interrupt(
-        self, mock_logging: MagicMock, mock_server_class: MagicMock
-    ) -> None:
-        """Test run method handles KeyboardInterrupt."""
-        mock_server = MagicMock()
-        mock_server.serve_forever.side_effect = KeyboardInterrupt()
-        mock_server_class.return_value = mock_server
-
-        # Call run - it should handle KeyboardInterrupt gracefully
-        BaseHTTPServer.run(server_class=mock_server_class, port=8888)
-
-        mock_server.server_close.assert_called_once()
+    server_class.assert_called_once_with(("", 1), BaseHTTPServer)
+    server.server_close.assert_called_once()

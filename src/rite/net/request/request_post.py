@@ -26,9 +26,13 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from urllib.error import URLError
+from collections.abc import Mapping
+from typing import Any
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+# Import | Local Modules
+from ._request_support import check_scheme, DEFAULT_MAX_BYTES, send
 
 # =============================================================================
 # Functions
@@ -37,51 +41,70 @@ from urllib.request import Request, urlopen
 
 def request_post(
     url: str,
-    data: dict[str, str] | bytes | None = None,
+    data: Mapping[str, Any] | bytes | str | None = None,
     headers: dict[str, str] | None = None,
     timeout: float = 30.0,
+    *,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+    use_proxies: bool = False,
 ) -> str:
     """
-    Make HTTP POST request.
+    Make an HTTP POST request and return the body as text.
+
+    Only ``http`` and ``https`` URLs are requested. This is not an SSRF
+    guard: for URLs from outside use :func:`request_open_public`.
 
     Args:
         url: URL to request.
-        data: Data to send (dict or bytes).
+        data: The body: a mapping is form-encoded
+            (``application/x-www-form-urlencoded``; a sequence value
+            repeats its key), text is UTF-8 encoded, bytes are sent as
+            they are, ``None`` sends an empty body.
         headers: Optional request headers.
-        timeout: Request timeout in seconds.
+        timeout: Socket timeout in seconds.
+        max_bytes: The largest body read; a larger one raises.
+        use_proxies: Honour the ``*_proxy`` environment variables.
 
     Returns:
-        Response body as string.
+        The body, decoded with the ``Content-Type`` charset (UTF-8 when
+        none is given).
 
     Raises:
-        URLError: On request failure.
+        ValueError: Not an http(s) URL, a negative ``max_bytes``, or a
+            body larger than ``max_bytes``.
+        urllib.error.HTTPError: A non-2xx answer; ``.code`` holds the
+            status.
+        urllib.error.URLError: The request failed.
 
     Examples:
         >>> response = request_post(
         ...     "http://httpbin.org/post",
         ...     data={"test": "data"}
         ... )  # doctest: +SKIP
-
-    Notes:
-        Dict data is URL-encoded automatically.
-        Uses urllib from standard library.
     """
-    if headers is None:
-        headers = {}
-
-    if isinstance(data, dict):
-        data = urlencode(data).encode("utf-8")
+    check_scheme(url)
+    if max_bytes < 0:
+        raise ValueError("max_bytes must not be negative")
+    request_headers = dict(headers or {})
+    payload: bytes
+    if isinstance(data, Mapping):
+        payload = urlencode(data, doseq=True).encode("utf-8")
+        if not any(key.lower() == "content-type" for key in request_headers):
+            request_headers["Content-Type"] = (
+                "application/x-www-form-urlencoded"
+            )
+    elif isinstance(data, str):
+        payload = data.encode("utf-8")
     elif data is None:
-        data = b""
-
-    req = Request(url, data=data, headers=headers, method="POST")
-
-    try:
-        with urlopen(req, timeout=timeout) as response:
-            result: str = response.read().decode("utf-8")
-            return result
-    except URLError as e:
-        raise URLError(f"POST request failed: {e}") from e
+        payload = b""
+    else:
+        payload = bytes(data)
+    request = Request(
+        url, data=payload, headers=request_headers, method="POST"
+    )
+    return send(
+        request, timeout=timeout, max_bytes=max_bytes, use_proxies=use_proxies
+    )
 
 
 # =============================================================================

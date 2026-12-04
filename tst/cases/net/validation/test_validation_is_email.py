@@ -41,9 +41,15 @@ from rite.net.validation.validation_is_email import (
         ("user@example", False),
         ("user@.com", False),
         ("user@@example.com", False),
+        ("user@example.com\n", False),
+        ("\nuser@example.com", False),
+        ("user@example.com ", False),
+        ("usér@example.com", False),
+        (None, False),
+        (b"user@example.com", False),
     ],
 )
-def test_validation_is_email(email: str, expected: bool) -> None:
+def test_validation_is_email(email: object, expected: bool) -> None:
     """Test validation_is_email() with various email formats.
 
     Args:

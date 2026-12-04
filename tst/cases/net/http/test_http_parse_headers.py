@@ -66,3 +66,35 @@ def test_http_parse_headers_multiple_colons() -> None:
     """Test http_parse_headers handles values with colons."""
     result = http_parse_headers("Authorization: Bearer token:with:colons")
     assert result["Authorization"] == "Bearer token:with:colons"
+
+
+def test_http_parse_headers_bare_newlines() -> None:
+    """Bare \\n line endings split lines too."""
+    result = http_parse_headers("A: 1\nB: 2\r\nC: 3")
+    assert result == {"A": "1", "B": "2", "C": "3"}
+
+
+def test_http_parse_headers_repeated_headers_combine() -> None:
+    """Repeated names (any case) combine; the first spelling is kept."""
+    result = http_parse_headers("Accept: a\naccept: b\nACCEPT: c")
+    assert result == {"Accept": "a, b, c"}
+
+
+def test_http_parse_headers_folding_and_junk() -> None:
+    """Folded lines continue; request lines and bad names are skipped."""
+    raw = (
+        "GET http://example.com/ HTTP/1.1\r\n"
+        "X-Long: one\r\n"
+        "\t two\r\n"
+        "   \r\n"
+        "Bad Name: x\r\n"
+        " orphan fold\r\n"
+        ": empty\r\n"
+        "X-Empty:\r\n"
+    )
+    assert http_parse_headers(raw) == {"X-Long": "one two", "X-Empty": ""}
+
+
+def test_http_parse_headers_leading_fold_without_header() -> None:
+    """A fold before any header is parsed as a line of its own."""
+    assert http_parse_headers(" A: 1") == {"A": "1"}

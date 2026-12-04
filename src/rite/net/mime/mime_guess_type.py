@@ -25,36 +25,48 @@ from __future__ import annotations
 
 # Import | Standard Library
 import mimetypes
+import os
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def mime_guess_type(filename: str) -> str | None:
+def mime_guess_type(
+    filename: str | os.PathLike[str],
+    default: str | None = None,
+    *,
+    strict: bool = True,
+) -> str | None:
     """
-    Guess MIME type from filename.
+    Guess the MIME type of a file name, path or URL from its extension.
 
     Args:
-        filename: Filename or path.
+        filename: Filename, path or URL.
+        default: Returned when the type is unknown (for example
+            ``"application/octet-stream"``).
+        strict: Only the official IANA types (``mimetypes`` strict mode).
 
     Returns:
-        MIME type string or None.
+        The MIME type, or ``default``.
 
     Examples:
         >>> mime_guess_type("file.json")
         'application/json'
-        >>> mime_guess_type("image.png")
+        >>> mime_guess_type("image.PNG")
         'image/png'
         >>> mime_guess_type("unknown.xyz") is None
         True
+        >>> mime_guess_type("unknown.xyz", "application/octet-stream")
+        'application/octet-stream'
 
     Notes:
-        Uses mimetypes module.
-        Returns None for unknown types.
+        Uses the ``mimetypes`` module, whose table depends on the platform
+        (system ``mime.types`` files); pin a table of your own where the
+        answer must be the same on every machine.
     """
-    mime_type, _ = mimetypes.guess_type(filename)
-    return mime_type
+    mime_type, _ = mimetypes.guess_type(os.fspath(filename), strict=strict)
+    return mime_type or default
 
 
 # =============================================================================

@@ -93,3 +93,12 @@ def test_validation_is_ipv4_with_spaces() -> None:
 def test_validation_is_ipv4_parametrized(ip: str, expected: bool) -> None:
     """Test validation_is_ipv4 with various inputs."""
     assert validation_is_ipv4(ip) is expected
+
+
+def test_validation_is_ipv4_non_text_and_leading_zeros() -> None:
+    """Integers, bytes and leading zeros are refused."""
+    assert validation_is_ipv4(3232235777) is False
+    assert validation_is_ipv4(b"192.168.1.1") is False
+    assert validation_is_ipv4(None) is False
+    assert validation_is_ipv4("01.2.3.4") is False
+    assert validation_is_ipv4("1.2.3.4\n") is False

@@ -93,3 +93,11 @@ def test_url_build() -> None:
         )
         == "https://example.com?key1=value1&key2=value2"
     )
+
+
+def test_url_build_sequence_values() -> None:
+    """A sequence value repeats its key instead of encoding its repr."""
+    assert (
+        url_build("https", "x.org", "/s", query={"tag": ["a", "b"]})
+        == "https://x.org/s?tag=a&tag=b"
+    )

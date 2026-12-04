@@ -38,9 +38,21 @@ from rite.net.validation.validation_is_port import (
         (65536, False),
         (-1, False),
         (70000, False),
+        ("80", True),
+        ("65535", True),
+        ("0", False),
+        ("065535", False),
+        ("+80", False),
+        (" 80", False),
+        ("８０", False),
+        ("", False),
+        (True, False),
+        (False, False),
+        (80.0, False),
+        (None, False),
     ],
 )
-def test_validation_is_port(port: int, expected: bool) -> None:
+def test_validation_is_port(port: object, expected: bool) -> None:
     """Test validation_is_port() with various port numbers.
 
     Args:

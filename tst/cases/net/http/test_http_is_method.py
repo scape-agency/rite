@@ -34,6 +34,7 @@ def test_http_is_method() -> None:
     assert http_is_method("HEAD") is True
     assert http_is_method("OPTIONS") is True
     assert http_is_method("TRACE") is True
+    assert http_is_method("CONNECT") is True
 
     # Test case insensitivity
     assert http_is_method("get") is True
@@ -43,7 +44,6 @@ def test_http_is_method() -> None:
 
     # Test invalid methods
     assert http_is_method("INVALID") is False
-    assert http_is_method("CONNECT") is False
     assert http_is_method("CUSTOM") is False
     assert http_is_method("") is False
 
@@ -58,4 +58,11 @@ def test_http_is_method() -> None:
 
     # Test with spaces
     assert http_is_method("GET ") is False
+    assert http_is_method(" GET") is False
+
+
+def test_http_is_method_non_text_and_whitespace() -> None:
+    """Non-text and padded methods are not methods."""
+    assert http_is_method(None) is False
+    assert http_is_method(b"GET") is False
     assert http_is_method(" GET") is False

@@ -11,7 +11,6 @@ built-in sqlite3 library.
 
 """
 
-
 # =============================================================================
 # Imports
 # =============================================================================
@@ -20,10 +19,21 @@ built-in sqlite3 library.
 from __future__ import annotations
 
 # Import | Standard Library
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from contextlib import closing
 import logging
+import re
 import sqlite3
 from typing import Any
+
+# =============================================================================
+# Constants
+# =============================================================================
+
+#: A plain SQL identifier (table or column name).
+_IDENTIFIER: re.Pattern[str] = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+_LOGGER = logging.getLogger(__name__)
 
 # =============================================================================
 # Classes
@@ -32,12 +42,12 @@ from typing import Any
 
 class SQLiteServer:
     """
-    A SQLite3 server class for handling database operations with enhanced
-    functionality.
+    A small SQLite3 helper for executing queries and basic CRUD.
 
-    This class provides a simplified interface for interacting with SQLite
-    databases, including methods for executing queries, handling transactions,
-    and performing basic CRUD operations.
+    Every call opens its own connection and closes it afterwards. Table
+    and column names are checked to be plain identifiers; the ``condition``
+    of :meth:`update` and :meth:`delete` is raw SQL, so pass values through
+    their parameters, never by formatting them into the condition.
 
     Attributes
     ----------
@@ -47,12 +57,12 @@ class SQLiteServer:
     -------
         execute_query(query, params): Executes a SQL query with parameters.
         fetch_all(query, params): Fetches all rows from a SQL query.
-        fetch_one(query, params): Fetches the first row from a SQL query.
+        fetch_one(query, params): Fetches the first row (or None).
         insert(table, data_dict): Inserts data into a table.
-        update(table, data_dict, condition): Updates data in a table based on
-        a condition.
-        delete(table, condition): Deletes data from a table based on a
-        condition.
+        update(table, data_dict, condition, condition_params): Updates
+            rows matching a condition.
+        delete(table, condition, params): Deletes rows matching a
+            condition.
         transaction(queries): Executes a series of queries in a transaction.
     """
 
@@ -60,160 +70,203 @@ class SQLiteServer:
         """
         Initializes the SQLite3 server with the specified database path.
 
-        Parameters:
+        Args:
             db_path (str): Path to the SQLite3 database file.
         """
         self.db_path = db_path
-        logging.basicConfig(level=logging.INFO)
+
+    @staticmethod
+    def _identifier(name: str) -> str:
+        """
+        Return ``name`` when it is a plain SQL identifier.
+
+        Args:
+            name (str): A table or column name.
+
+        Returns:
+            The name.
+
+        Raises:
+            ValueError: The name is not a plain identifier.
+        """
+        if not isinstance(name, str) or not _IDENTIFIER.fullmatch(name):
+            raise ValueError(f"not a plain SQL identifier: {name!r}")
+        return name
 
     def _execute(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | tuple[Any, ...] = (),
+        params: Sequence[Any] | Mapping[str, Any] = (),
         commit: bool = False,
     ) -> Any:
         """
         Private method to execute a SQL query.
 
-        Parameters:
+        Args:
             query (str): SQL query to execute.
-            params (Tuple): Parameters for the SQL query.
+            params: Parameters for the SQL query.
             commit (bool): Specifies whether to commit the transaction.
 
-        Returns
-        -------
-            Any: Query result for 'SELECT' or None for other queries.
+        Returns:
+            The rows for a statement that returns rows (``SELECT``,
+            ``WITH``, ``PRAGMA``, ``RETURNING``), else None.
 
         Raises:
             sqlite3.Error: If an error occurs during query execution.
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with closing(sqlite3.connect(self.db_path)) as conn:
                 cur = conn.cursor()
                 cur.execute(query, params)
+                rows = cur.fetchall() if cur.description is not None else None
                 if commit:
                     conn.commit()
-                else:
-                    return (
-                        cur.fetchall()
-                        if query.strip().upper().startswith("SELECT")
-                        else None
-                    )
+                return rows
         except sqlite3.Error as e:
-            logging.error("SQLite error: %s", e)
+            _LOGGER.error("SQLite error: %s", e)
             raise
 
-    def execute_query(self, query: str, params: tuple[Any, ...] = ()) -> None:
+    def execute_query(
+        self,
+        query: str,
+        params: Sequence[Any] | Mapping[str, Any] = (),
+    ) -> None:
         """
-        Executes a SQL query with parameters.
+        Executes a SQL query with parameters and commits it.
 
-        Parameters:
+        Args:
             query (str): SQL query to execute.
-            params (Tuple): Parameters for the SQL query.
-
-        Returns
-        -------
-            None
+            params: Parameters for the SQL query.
         """
         self._execute(query, params, commit=True)
 
     def fetch_all(
-        self, query: str, params: tuple[Any, ...] = ()
+        self,
+        query: str,
+        params: Sequence[Any] | Mapping[str, Any] = (),
     ) -> list[tuple[Any, ...]]:
         """
         Fetches all rows from a SQL query.
 
-        Parameters:
+        Args:
             query (str): SQL query to execute.
-            params (Tuple): Parameters for the SQL query.
+            params: Parameters for the SQL query.
 
-        Returns
-        -------
-            list[Tuple]: List of rows returned by the query.
+        Returns:
+            The rows (empty for a statement without rows).
         """
-        result: list[tuple[Any, ...]] = self._execute(query, params)
-        return result
+        result: list[tuple[Any, ...]] | None = self._execute(query, params)
+        return result or []
 
     def fetch_one(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | tuple[Any, ...] = (),
-    ) -> tuple[Any, ...]:
+        params: Sequence[Any] | Mapping[str, Any] = (),
+    ) -> tuple[Any, ...] | None:
         """
         Fetches the first row from a SQL query.
 
-        Parameters:
+        Args:
             query (str): SQL query to execute.
-            params (Tuple): Parameters for the SQL query.
+            params: Parameters for the SQL query.
 
-        Returns
-        -------
-            Tuple: The first row returned by the query.
+        Returns:
+            The first row, or None when there is none.
         """
-        result: tuple[Any, ...] = self._execute(query, params)[0]
-        return result
+        rows = self.fetch_all(query, params)
+        return rows[0] if rows else None
 
-    def insert(self, table: str, data_dict: dict):
+    def insert(self, table: str, data_dict: Mapping[str, Any]) -> None:
         """
         Inserts a new row into a table.
 
-        Parameters:
+        Args:
             table (str): Name of the table to insert data into.
-            data_dict (dict): Dictionary containing column names and values.
+            data_dict (Mapping): Column names and values.
 
-        Returns
-        -------
-            None
+        Raises:
+            ValueError: A name is not a plain identifier, or no data.
         """
-        columns = ", ".join(data_dict.keys())
-        placeholders = ":" + ", :".join(data_dict.keys())
-        query = f"INSERT INTO {table} ({columns}) VALUES ({placeholders})"
-        self._execute(query, data_dict, commit=True)
+        if not data_dict:
+            raise ValueError("no data to insert")
+        columns = [self._identifier(key) for key in data_dict]
+        query = (
+            f"INSERT INTO {self._identifier(table)} ({', '.join(columns)}) "
+            f"VALUES ({', '.join(':' + c for c in columns)})"
+        )
+        self._execute(query, dict(data_dict), commit=True)
 
-    def update(self, table: str, data_dict: dict, condition: str):
+    def update(
+        self,
+        table: str,
+        data_dict: Mapping[str, Any],
+        condition: str,
+        condition_params: Mapping[str, Any] | None = None,
+    ) -> None:
         """
         Updates rows in a table.
 
-        Parameters:
+        Args:
             table (str): Name of the table to update.
-            data_dict (dict): Dictionary containing column names and values.
-            condition (str): SQL condition for the update.
+            data_dict (Mapping): Column names and new values.
+            condition (str): SQL condition (named placeholders allowed).
+            condition_params (Mapping | None): Values of the condition's
+                named placeholders; names must differ from the columns.
 
-        Returns
-        -------
-            None
+        Raises:
+            ValueError: A name is not a plain identifier, no data, or a
+                condition parameter shares a column's name.
         """
-        assignments = ", ".join([f"{k} = :{k}" for k in data_dict.keys()])
-        query = f"UPDATE {table} SET {assignments} WHERE {condition}"
-        self._execute(query, data_dict, commit=True)
+        if not data_dict:
+            raise ValueError("no data to update")
+        columns = [self._identifier(key) for key in data_dict]
+        extra = dict(condition_params or {})
+        clash = set(extra) & set(columns)
+        if clash:
+            raise ValueError(
+                f"condition parameters clash with columns: {clash}"
+            )
+        assignments = ", ".join(f"{c} = :{c}" for c in columns)
+        query = (
+            f"UPDATE {self._identifier(table)} SET {assignments} "
+            f"WHERE {condition}"
+        )
+        self._execute(query, {**dict(data_dict), **extra}, commit=True)
 
-    def delete(self, table: str, condition: str):
+    def delete(
+        self,
+        table: str,
+        condition: str,
+        params: Sequence[Any] | Mapping[str, Any] = (),
+    ) -> None:
         """
         Deletes rows from a table.
 
-        Parameters:
+        Args:
             table (str): Name of the table to delete from.
             condition (str): SQL condition for the deletion.
+            params: Values of the condition's placeholders.
 
-        Returns
-        -------
-            None
+        Raises:
+            ValueError: The table name is not a plain identifier.
         """
-        query = f"DELETE FROM {table} WHERE {condition}"
-        self._execute(query, commit=True)
+        query = f"DELETE FROM {self._identifier(table)} WHERE {condition}"
+        self._execute(query, params, commit=True)
 
-    def transaction(self, queries: list[tuple[str, tuple[Any, ...]]]) -> None:
+    def transaction(
+        self,
+        queries: list[tuple[str, Sequence[Any] | Mapping[str, Any]]],
+    ) -> None:
         """
         Executes a series of queries in a single transaction.
 
-        Parameters:
-            queries (list[tuple[str, Tuple]]): A list of queries and their
-                parameters.
+        Args:
+            queries: A list of queries and their parameters.
 
         Raises:
-            sqlite3.Error: If an error occurs during the transaction.
+            sqlite3.Error: If an error occurs (everything is rolled back).
         """
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             try:
                 cur = conn.cursor()
                 for query, params in queries:
@@ -221,7 +274,7 @@ class SQLiteServer:
                 conn.commit()
             except sqlite3.Error as e:
                 conn.rollback()
-                logging.error("Transaction failed: %s", e)
+                _LOGGER.error("Transaction failed: %s", e)
                 raise
 
 

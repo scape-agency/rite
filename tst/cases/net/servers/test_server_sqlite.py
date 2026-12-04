@@ -151,3 +151,84 @@ class TestSQLiteServer:
             # Check that first insert was rolled back
             result = instance.fetch_all("SELECT * FROM test")
             assert len(result) == 1
+
+
+# =============================================================================
+# Test Functions: fixes
+# =============================================================================
+
+
+def _db(tmp_path: object) -> SQLiteServer:
+    """Return a server on a fresh database with one table."""
+    server = SQLiteServer(str(tmp_path) + "/t.db")  # type: ignore[operator]
+    server.execute_query("CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)")
+    return server
+
+
+def test_fetch_one_empty_and_rows_from_non_select(tmp_path: object) -> None:
+    """fetch_one gives None for no rows; WITH/PRAGMA/RETURNING give rows."""
+    server = _db(tmp_path)
+    assert server.fetch_one("SELECT * FROM t") is None
+    server.insert("t", {"id": 1, "name": "a"})
+    assert server.fetch_one("SELECT name FROM t WHERE id = ?", (1,)) == ("a",)
+    assert server.fetch_all("WITH x AS (SELECT 1) SELECT * FROM x") == [(1,)]
+    assert server.fetch_all("PRAGMA table_info(t)")
+    assert server.fetch_all("CREATE TABLE u (a)") == []
+
+
+def test_update_and_delete_with_parameters(tmp_path: object) -> None:
+    """Conditions take parameters; clashes are refused."""
+    server = _db(tmp_path)
+    server.insert("t", {"id": 1, "name": "a"})
+    server.insert("t", {"id": 2, "name": "b"})
+    server.update("t", {"name": "z"}, "id = :key", {"key": 2})
+    assert server.fetch_all("SELECT name FROM t ORDER BY id") == [
+        ("a",),
+        ("z",),
+    ]
+    with pytest.raises(ValueError, match="clash"):
+        server.update("t", {"name": "q"}, "name = :name", {"name": "a"})
+    server.delete("t", "id = ?", (1,))
+    assert server.fetch_all("SELECT id FROM t") == [(2,)]
+
+
+@pytest.mark.security
+@pytest.mark.parametrize(
+    "table,data",
+    [
+        ("t; DROP TABLE t", {"id": 1}),
+        ("t", {"id) VALUES (1); DROP TABLE t; --": 1}),
+        ("", {"id": 1}),
+        ("t", {}),
+        ("1t", {"id": 1}),
+    ],
+)
+def test_insert_refuses_bad_identifiers(
+    tmp_path: object, table: str, data: dict[str, int]
+) -> None:
+    """Table and column names must be plain identifiers."""
+    server = _db(tmp_path)
+    with pytest.raises(ValueError):
+        server.insert(table, data)
+    with pytest.raises(ValueError):
+        server.update(table, data, "1 = 1")
+    assert server.fetch_all("SELECT * FROM t") == []
+
+
+def test_delete_refuses_bad_table(tmp_path: object) -> None:
+    """delete checks the table name too."""
+    server = _db(tmp_path)
+    with pytest.raises(ValueError):
+        server.delete("t --", "1 = 1")
+    with pytest.raises(ValueError):
+        SQLiteServer._identifier(5)  # type: ignore[arg-type]
+
+
+def test_sql_error_is_logged_and_raised(tmp_path: object) -> None:
+    """A failing statement raises sqlite3.Error."""
+    # Import | Standard Library
+    import sqlite3
+
+    server = _db(tmp_path)
+    with pytest.raises(sqlite3.Error):
+        server.fetch_all("SELECT * FROM missing")

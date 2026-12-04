@@ -51,6 +51,11 @@ def test_http_status_code() -> None:
     assert http_status_code(503) == "Service Unavailable"
 
     # Test invalid codes
-    assert http_status_code(999) == "Unknown Status"
-    assert http_status_code(600) == "Unknown Status"
-    assert http_status_code(-1) == "Unknown Status"
+    assert http_status_code(999) is None
+    assert http_status_code(600) is None
+    assert http_status_code(-1) is None
+    assert http_status_code(799, default="799") == "799"
+    assert http_status_code(True) is None
+    assert http_status_code("200", default="?") == "?"
+    assert http_status_code(None) is None
+    assert http_status_code(200.0) is None

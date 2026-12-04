@@ -9,7 +9,7 @@ MIME Module
 MIME type utilities.
 
 This submodule provides utilities for working with MIME types,
-including type guessing and parsing.
+including type guessing, parsing and the ``type/subtype`` essence.
 
 Examples
 --------
@@ -29,6 +29,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .mime_essence import mime_essence
 from .mime_guess_extension import mime_guess_extension
 from .mime_guess_type import mime_guess_type
 from .mime_parse import mime_parse
@@ -38,7 +39,8 @@ from .mime_parse import mime_parse
 # =============================================================================
 
 __all__: list[str] = [
-    "mime_guess_type",
+    "mime_essence",
     "mime_guess_extension",
+    "mime_guess_type",
     "mime_parse",
 ]

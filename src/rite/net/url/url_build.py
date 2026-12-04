@@ -24,6 +24,8 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
+from collections.abc import Mapping
+from typing import Any
 from urllib.parse import urlencode, urlunparse
 
 # =============================================================================
@@ -36,7 +38,7 @@ def url_build(
     netloc: str = "",
     path: str = "",
     params: str = "",
-    query: str | dict[str, str] = "",
+    query: str | Mapping[str, Any] = "",
     fragment: str = "",
 ) -> str:
     """
@@ -47,7 +49,8 @@ def url_build(
         netloc: Network location (domain:port).
         path: Path component.
         params: Parameters (rarely used).
-        query: Query string or dict.
+        query: Query string, or a mapping to URL-encode (a sequence
+            value repeats its key).
         fragment: Fragment identifier.
 
     Returns:
@@ -58,13 +61,15 @@ def url_build(
         'https://example.com/api'
         >>> url_build("http", "test.com", query={"a": "1", "b": "2"})
         'http://test.com?a=1&b=2'
+        >>> url_build("https", "x.org", "/s", query={"tag": ["a", "b"]})
+        'https://x.org/s?tag=a&tag=b'
 
     Notes:
         Uses urllib.parse.urlunparse.
         Query can be string or dict.
     """
-    if isinstance(query, dict):
-        query = urlencode(query)
+    if isinstance(query, Mapping):
+        query = urlencode(query, doseq=True)
 
     return urlunparse((scheme, netloc, path, params, query, fragment))
 

@@ -25,18 +25,19 @@ from __future__ import annotations
 
 # Import | Standard Library
 import ipaddress
+from typing import Any
 
 # =============================================================================
 # Functions
 # =============================================================================
 
 
-def validation_is_ipv4(ip: str) -> bool:
+def validation_is_ipv4(ip: Any) -> bool:
     """
     Validate IPv4 address format.
 
     Args:
-        ip: IP address string.
+        ip: IP address string (non-text, such as an int, gives ``False``).
 
     Returns:
         True if valid IPv4 address.
@@ -48,16 +49,20 @@ def validation_is_ipv4(ip: str) -> bool:
         False
         >>> validation_is_ipv4("not an ip")
         False
+        >>> validation_is_ipv4(3232235777)
+        False
 
     Notes:
-        Uses ipaddress module from standard library.
-        Validates format only.
+        Uses ipaddress module from standard library: dotted-quad only, no
+        leading zeros, no port, no surrounding whitespace.
     """
+    if not isinstance(ip, str):
+        return False
     try:
         ipaddress.IPv4Address(ip)
-        return True
     except ValueError:
         return False
+    return True
 
 
 # =============================================================================

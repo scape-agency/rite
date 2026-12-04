@@ -23,8 +23,10 @@ Examples
 from __future__ import annotations
 
 # Import | Standard Library
-from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+# Import | Local Modules
+from ._request_support import check_scheme, DEFAULT_MAX_BYTES, send
 
 # =============================================================================
 # Functions
@@ -35,41 +37,48 @@ def request_get(
     url: str,
     headers: dict[str, str] | None = None,
     timeout: float = 30.0,
+    *,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+    use_proxies: bool = False,
 ) -> str:
     """
-    Make HTTP GET request.
+    Make an HTTP GET request and return the body as text.
+
+    Only ``http`` and ``https`` URLs are requested (also on redirect), so
+    a caller-supplied URL cannot read ``file://`` paths. This is not an
+    SSRF guard: for URLs from outside use :func:`request_open_public`.
 
     Args:
         url: URL to request.
         headers: Optional request headers.
-        timeout: Request timeout in seconds.
+        timeout: Socket timeout in seconds.
+        max_bytes: The largest body read; a larger one raises.
+        use_proxies: Honour the ``*_proxy`` environment variables (off by
+            default, so the request goes where the URL says).
 
     Returns:
-        Response body as string.
+        The body, decoded with the ``Content-Type`` charset (UTF-8 when
+        none is given; undecodable bytes become U+FFFD).
 
     Raises:
-        URLError: On request failure.
+        ValueError: Not an http(s) URL, a negative ``max_bytes``, or a
+            body larger than ``max_bytes``.
+        urllib.error.HTTPError: A non-2xx answer; ``.code`` holds the
+            status (a subclass of ``URLError``).
+        urllib.error.URLError: The request failed.
 
     Examples:
         >>> data = request_get("http://example.com")  # doctest: +SKIP
         >>> isinstance(data, str)  # doctest: +SKIP
         True
-
-    Notes:
-        Uses urllib from standard library.
-        For advanced features, use external library like requests.
     """
-    if headers is None:
-        headers = {}
-
-    req = Request(url, headers=headers)
-
-    try:
-        with urlopen(req, timeout=timeout) as response:
-            result: str = response.read().decode("utf-8")
-            return result
-    except URLError as e:
-        raise URLError(f"GET request failed: {e}") from e
+    check_scheme(url)
+    if max_bytes < 0:
+        raise ValueError("max_bytes must not be negative")
+    request = Request(url, headers=dict(headers or {}), method="GET")
+    return send(
+        request, timeout=timeout, max_bytes=max_bytes, use_proxies=use_proxies
+    )
 
 
 # =============================================================================
