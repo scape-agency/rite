@@ -133,6 +133,14 @@ updates:
     assignees:
       - "vanvianen"
     versioning-strategy: increase
+    ignore:
+      # 13.x needs Python >=3.11.5; requires-python is >=3.11, so uv
+      # cannot lock it (failed run 2026-12-04). Lift with a higher floor.
+      - dependency-name: "pymdown-extensions"
+        versions: [">=13"]
+      # mypy 2 reports new errors in src/; bump by hand once fixed.
+      - dependency-name: "mypy"
+        versions: [">=2"]
     groups:
       development-dependencies:
         dependency-type: "development"

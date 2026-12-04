@@ -54,7 +54,7 @@ dev = [
   "black>=25.12.0",               # Code formatter (calendar versioning)
   "flake8>=7.1.0,<8",             # Linter for code quality
   "mypy>=1.19.1,<2",              # Static type checker
-  "isort>=7.0.0,<8",              # Import sorter
+  "isort>=9.0.2,<10",              # Import sorter
   "tox>=4.34.1,<5",               # Testing multiple environments
   "tox-uv>=1.29.0,<2",            # tox environments built with uv
   "pre-commit>=4.5.1,<5",         # Pre-commit hooks for linting and formatting
@@ -65,12 +65,12 @@ doc = [
   "mkdocs>=1.6.1,<2",
   "mkdocs-material>=9.7.7,<10",
   "mkdocstrings[python]>=1.0.8,<2",
-  "pymdown-extensions>=11.0,<12",
+  "pymdown-extensions>=12.3,<13",
   "markdown>=3.11.4,<4",
   "pygments>=2.21.0,<3",
-  "sphinx>=8.1.0,<9",
+  "sphinx>=9.0.4,<10",
   "sphinx-rtd-theme>=3.1.0,<4",
-  "sphinx-autodoc-typehints>=3.5.2,<4",
+  "sphinx-autodoc-typehints>=3.6.1,<4",
   "myst-parser>=5.1.0,<6",
 ]
 

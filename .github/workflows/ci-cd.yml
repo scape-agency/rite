@@ -1,6 +1,9 @@
 # =============================================================================
 # GitHub Actions Workflow: CI/CD
 # =============================================================================
+# The one CI workflow (ci.yml was merged into it on 2026-12-04): pre-commit,
+# code quality, tests on Linux/macOS/Windows x Python 3.11-3.14, docs, build
+# and a dependency scan. Releases run in release.yml.
 
 name: CI/CD
 
@@ -118,12 +121,11 @@ jobs:
         run: uv run pytest --cov=rite --cov-report=xml --cov-report=term
 
       - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
         uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
           flags: unittests
-          name: codecov-umbrella
+          name: codecov-${{ matrix.os }}-py${{ matrix.python-version }}
           fail_ci_if_error: false
 
   # ==========================================================================

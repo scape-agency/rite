@@ -91,6 +91,9 @@ jobs:
     permissions:
       contents: read
       packages: read
+      # upload-sarif writes to code scanning
+      security-events: write
+      actions: read
 
     steps:
       - name: Log in to Container Registry
