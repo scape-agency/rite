@@ -66,14 +66,14 @@
 
 ## About
 
-**rite** is a modern Python utility library with zero external runtime dependencies. Built with Python 3.12+ in mind, it provides a comprehensive collection of utilities for cryptography, filesystem operations, text processing, collections, conversions, networking, and more.
+**rite** is a modern Python utility library with zero external runtime dependencies. Supports Python 3.11 and newer, it provides a comprehensive collection of utilities for cryptography, filesystem operations, text processing, collections, conversions, networking, and more.
 
 ### Key Features
 
 -   **Zero Dependencies**: No external runtime dependencies
--   **Type Safe**: Comprehensive type hints with Python 3.12+ syntax
--   **Well Tested**: >99% code coverage with extensive test suite
--   **Modern Python**: Supports Python 3.12, 3.13
+-   **Type Safe**: Comprehensive type hints, checked with mypy
+-   **Well Tested**: 100% line and branch coverage
+-   **Modern Python**: Supports Python 3.11, 3.12, 3.13 and 3.14
 -   **Modular Design**: Clear module organization with consistent structure
 -   **Fully Documented**: Extensive documentation and practical examples
 
@@ -87,8 +87,8 @@
 | **diagnostics**   | Debugging, error handling, logging, metrics, profiling                |
 | **filesystem**    | File/folder operations, compression, path utilities, MIME types       |
 | **functional**    | Composition, currying, decorators, memoization, predicates            |
-| **markup**        | HTML/XML/Markdown processing, entity encoding, sanitization           |
-| **net**           | HTTP utilities, MIME types, URL encoding, request helpers             |
+| **markup**        | HTML/XML/Markdown/SVG/iCalendar processing and sanitization           |
+| **net**           | URLs, HTTP headers, IP checks, SSRF-safe requests, MIME, validation   |
 | **numeric**       | Math operations, statistics, number formatting                        |
 | **reflection**    | Attributes, inspection, signatures, type checking                     |
 | **serialization** | JSON, CSV, INI, TOML, pickle serialization                            |
@@ -135,17 +135,26 @@ user_id = uuid_hex()
 password_hash = hash_sha256("secure_password")
 
 # Filesystem
-from rite.filesystem.file import file_copy, file_exists
+from pathlib import Path
 
-if file_exists("config.json"):
-    file_copy("config.json", "config.backup.json")
+from rite.filesystem import path_exists
+from rite.filesystem.file import copy_file
+
+if path_exists("config.json"):
+    copy_file(Path("config.json"), Path("config.backup.json"))
 
 # Text Processing
-from rite.text.slug import slug_generate
-from rite.text.case import case_to_snake
+from rite.text.slug import slugify
+from rite.text.case import to_snake_case
 
-slug = slug_generate("Hello World!")  # 'hello-world'
-snake = case_to_snake("helloWorld")   # 'hello_world'
+slug = slugify("Hello World!")       # 'hello-world'
+snake = to_snake_case("helloWorld")  # 'hello_world'
+
+# Security helpers
+from rite.markup import sanitize_html, sanitize_url
+
+safe = sanitize_html('<a href="javascript:x()" onclick="y()">hi</a>')
+href = sanitize_url("https://example.com/a")  # '' for unsafe URLs
 
 # Collections
 from rite.collections.list import list_unique, list_flatten
@@ -157,7 +166,7 @@ flat = list_flatten([[1, 2], [3, 4]]) # [1, 2, 3, 4]
 from rite.serialization.json import json_load, json_dump
 
 data = json_load("config.json")
-json_dump(data, "output.json", indent=2)
+json_dump("output.json", data, indent=2)
 
 # Functional
 from rite.functional.composition import composition_pipe
