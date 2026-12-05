@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0-beta.1](https://github.com/scape-agency/rite/compare/v0.3.1...v0.4.0-beta.1) (2026-12-05)
+
+### ✨ Features
+
+* **conversion:** formats_text_decode honours UTF-16/32 BOMs, strict and max_size ([8d07b41](https://github.com/scape-agency/rite/commit/8d07b413e049f6852314de16a378d2b7089e8165))
+* **conversion:** types_is_number and types_to_finite_float ([9b8a7dd](https://github.com/scape-agency/rite/commit/9b8a7dd86042aae83fe449c84f179ce21dc6b353))
+* **conversion:** types_to_bool reads j/waar/onwaar and takes word sets ([b90ff8b](https://github.com/scape-agency/rite/commit/b90ff8baa090cb512d538848055d57a390f6bfba))
+* csv_unneutralise, one_line(controls=) and has_nul ([f3a44af](https://github.com/scape-agency/rite/commit/f3a44af11fbde2e0ced21ce15d561be81b8ad473))
+* **filesystem:** zip_read_all, a bounded all-members zip reader ([3489566](https://github.com/scape-agency/rite/commit/3489566dc03256a55f4412986496caca3eb137e0))
+* format_date_long, js_string, js_comment, xlsx_sheet_name and xlsx_column_letter ([a81bdb4](https://github.com/scape-agency/rite/commit/a81bdb48b404d09540b0b3169961605b790c1e11))
+* http_parse_range, url_host_matches, env_json and html_code_spans ([6593d03](https://github.com/scape-agency/rite/commit/6593d036bb5ec280a41cb707500df80665b3f196))
+* **markup:** ical_unfold_lines joins folded iCalendar content lines ([0e255e9](https://github.com/scape-agency/rite/commit/0e255e99a6ac75c5633341a87cee9fa138bc4811))
+* **markup:** sanitize_css and css_import_targets ([e5cea70](https://github.com/scape-agency/rite/commit/e5cea7030888247c91849a13ed792b8a13a8d120))
+* **numeric:** conversion_parse_decimal and conversion_looks_like_number ([0753a12](https://github.com/scape-agency/rite/commit/0753a12dae807c147bfea8ed3147128fd152366d))
+* **serialization:** csv_count_delimiter picks the delimiter from the header line ([baf8418](https://github.com/scape-agency/rite/commit/baf8418a8789160d390e66932611c0c6d2dba624))
+* **serialization:** stdlib xlsx reader (xlsx_read_rows, xlsx_sheet_names) ([2c74123](https://github.com/scape-agency/rite/commit/2c7412398697f07e559b84dc0f4aca3778721b0b))
+* **temporal:** date_parse for day-first and compact date notations ([3fa45b5](https://github.com/scape-agency/rite/commit/3fa45b5385b88df6aa1f3a85a3270add28939729))
+* **temporal:** duration_parse takes decimal_comma and trailing_minutes ([bf4be57](https://github.com/scape-agency/rite/commit/bf4be57ba2a470d8fd5dbf46483aca7806665b0c))
+* **temporal:** week start, week days, weeks from and month starts ([c89d144](https://github.com/scape-agency/rite/commit/c89d144abfe017fc2e0623b8a864baef47cac91a))
+* text_find_excerpt, text_split_values, text_normalise_header, uuid_find, datetime_parse_lenient and format_percent_plain ([8e4710c](https://github.com/scape-agency/rite/commit/8e4710ccad272d779dfc512331eccea01e75aa3b))
+* **text:** redact_secrets masks secret parameters, bearer tokens and literals ([f0bbd07](https://github.com/scape-agency/rite/commit/f0bbd07d36d003a092f8bf0553a8f2e1d9fe803c))
+* **text:** text_fold(alnum_only=) for header matching ([1e846a5](https://github.com/scape-agency/rite/commit/1e846a5ae6061d4705cd3e8b2cb7228b016f65ae))
+
+### 🐛 Bug Fixes
+
+* match livery in format_percent_plain and datetime_parse_lenient ([161bbf1](https://github.com/scape-agency/rite/commit/161bbf1b4970a9864df08084145ad6f59abb700f))
+
+### 💎 Code Style
+
+* pass isort, black, mypy, pylint and pydocstyle on the new helpers ([5bbe2a1](https://github.com/scape-agency/rite/commit/5bbe2a131fbc67b4d12067e7df692dec93561617))
+* write special characters in literals as escapes ([d0a8ec8](https://github.com/scape-agency/rite/commit/d0a8ec81633248c7990a35ef3e1636e81bda9d8b))
+
+### 👷 CI/CD
+
+* **docker:** test and scan the image by its metadata tag, not the git ref ([ed14604](https://github.com/scape-agency/rite/commit/ed14604319511a35f5bc75528e33ddd9e9fa4340))
+
 ## [Unreleased]
 
 ### ✨ Features
