@@ -222,6 +222,10 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   pass on Python 3.12+ too, where `calendar.weekday` returns a
   `calendar.Day` member (repr `calendar.FRIDAY`); the function is
   unchanged.
+* markup: `js_string` writes `<`, `>` and `&` as `\u003c`,
+  `\u003e` and `\u0026`, so a literal inlined in an HTML
+  `<script>` block cannot end it (`"</script>"`) or open a comment
+  (`"<!--"`); the value read back is unchanged.
 
 ### ✅ Tests
 
