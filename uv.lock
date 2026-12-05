@@ -1524,7 +1524,7 @@ wheels = [
 
 [[package]]
 name = "rite"
-version = "0.6.0b2"
+version = "0.6.0"
 source = { editable = "." }
 default-groups = ["dev", "doc"]
 dependencies = [
