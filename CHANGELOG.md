@@ -183,6 +183,11 @@ All notable changes to this project will be documented in this file.
 
 * `create_spooled_temporary_file` closes the new file when copying the
   source fails (a missing path leaked it).
+* net: `url_is_local_path` strips only ASCII white space from the ends
+  and refuses any other white space anywhere: a value ending in NEL
+  (`"/ok\x85"`), a no-break space or a Unicode line separator passed
+  before, as `str.strip()` removed it. `\x1c`–`\x1f` at the ends are now
+  refused as control characters.
 
 ### ✅ Tests
 
