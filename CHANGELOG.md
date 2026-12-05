@@ -322,6 +322,9 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   required=())` draws one character from each required class and
   fills from `alphabet` with `secrets`, exactly `length` long
   (`ValueError` when the classes do not fit or one is empty).
+* collections: `dict_check_keys(data, required=(), allowed=None, *,
+  path="data")` raises `ValueError` for a non-mapping, a missing
+  required key or (when `allowed` is given) an unknown key.
 
 ### 🐛 Bug Fixes
 

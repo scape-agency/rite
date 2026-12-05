@@ -49,6 +49,7 @@ from .cache import LFUCache, LRUCache, TTLCache
 
 # Import | Local | Dict Operations
 from .dict import (
+    dict_check_keys,
     dict_deep_get,
     dict_deep_set,
     dict_filter,
@@ -139,4 +140,5 @@ __all__: list[str] = [
     "TreeNode",
     "Trie",
     "TTLCache",
+    "dict_check_keys",
 ]

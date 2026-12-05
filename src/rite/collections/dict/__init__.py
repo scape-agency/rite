@@ -37,6 +37,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .dict_check_keys import dict_check_keys
 from .dict_deep_get import dict_deep_get
 from .dict_deep_set import dict_deep_set
 from .dict_filter import dict_filter
@@ -54,6 +55,7 @@ from .dict_unflatten import dict_unflatten
 # =============================================================================
 
 __all__: list[str] = [
+    "dict_check_keys",
     "dict_deep_get",
     "dict_deep_set",
     "dict_filter",
