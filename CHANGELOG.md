@@ -316,6 +316,12 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   whole, as `types_to_list` does by default. The default stays
   `True` (a string is split into characters, as before), so
   existing calls are unchanged; the two helpers differ in default.
+* crypto: `uuid_parse(value, *, strict=True)` gives a `UUID` or
+  `None`, following `uuid_is_valid` (canonical form unless
+  `strict=False`); `random_password(length=16, alphabet=, *,
+  required=())` draws one character from each required class and
+  fills from `alphabet` with `secrets`, exactly `length` long
+  (`ValueError` when the classes do not fit or one is empty).
 
 ### 🐛 Bug Fixes
 

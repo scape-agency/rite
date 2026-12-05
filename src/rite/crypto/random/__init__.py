@@ -33,6 +33,7 @@ from .random_bytes import random_bytes
 from .random_choice import random_choice
 from .random_hex import random_hex
 from .random_int import random_int
+from .random_password import random_password
 from .random_string import random_string
 from .random_urlsafe import random_urlsafe
 
@@ -45,6 +46,7 @@ __all__: list[str] = [
     "random_choice",
     "random_hex",
     "random_int",
+    "random_password",
     "random_string",
     "random_urlsafe",
 ]

@@ -30,6 +30,7 @@ from .uuid_get_version import uuid_get_version
 from .uuid_hex import uuid_hex
 from .uuid_is_random import uuid_is_random
 from .uuid_is_valid import uuid_is_valid
+from .uuid_parse import uuid_parse
 from .uuid_random import uuid_random
 from .uuid_string import uuid_string
 
@@ -44,6 +45,7 @@ __all__: list[str] = [
     "uuid_hex",
     "uuid_is_random",
     "uuid_is_valid",
+    "uuid_parse",
     "uuid_random",
     "uuid_string",
 ]

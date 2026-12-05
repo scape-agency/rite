@@ -106,6 +106,7 @@ from .random import (
     random_choice,
     random_hex,
     random_int,
+    random_password,
     random_string,
     random_urlsafe,
 )
@@ -118,6 +119,7 @@ from .uuid import (
     uuid_hex,
     uuid_is_random,
     uuid_is_valid,
+    uuid_parse,
     uuid_random,
     uuid_string,
 )
@@ -173,6 +175,7 @@ __all__: list[str] = [
     "random_choice",
     "random_hex",
     "random_int",
+    "random_password",
     "random_string",
     "random_urlsafe",
     "uuid_find",
@@ -181,6 +184,7 @@ __all__: list[str] = [
     "uuid_hex",
     "uuid_is_random",
     "uuid_is_valid",
+    "uuid_parse",
     "uuid_random",
     "uuid_string",
 ]
