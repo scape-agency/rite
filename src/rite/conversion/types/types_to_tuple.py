@@ -15,6 +15,8 @@ Examples
 (1, 2, 3)
 >>> types_to_tuple("hello")
 ('h', 'e', 'l', 'l', 'o')
+>>> types_to_tuple("hello", split_strings=False)
+('hello',)
 
 """
 
@@ -34,12 +36,16 @@ from typing import Any
 # =============================================================================
 
 
-def types_to_tuple(x: Any) -> tuple[Any, ...]:
+def types_to_tuple(x: Any, split_strings: bool = True) -> tuple[Any, ...]:
     """
     Convert a value to a tuple.
 
     Args:
         x: Value to convert to tuple (iterable or single value).
+        split_strings: If True (the default, kept for compatibility), a
+            string becomes a tuple of its characters; if False, strings,
+            bytes and bytearrays are wrapped whole, as ``types_to_list``
+            does by default. Bytes are wrapped either way.
 
     Returns:
         Tuple representation of the value.
@@ -51,11 +57,16 @@ def types_to_tuple(x: Any) -> tuple[Any, ...]:
         (1, 2, 3)
         >>> types_to_tuple("hello")
         ('h', 'e', 'l', 'l', 'o')
+        >>> types_to_tuple("hello", split_strings=False)
+        ('hello',)
         >>> types_to_tuple(42)
         (42,)
     """
     if isinstance(x, tuple):
         return x
+
+    if not split_strings and isinstance(x, (str, bytes, bytearray)):
+        return (x,)
 
     if isinstance(x, Iterable) and not isinstance(x, (str, bytes)):
         return tuple(x)

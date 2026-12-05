@@ -25,6 +25,7 @@ from .formats_base64_decode import formats_base64_decode
 from .formats_base64_encode import formats_base64_encode
 from .formats_base64url_decode import formats_base64url_decode
 from .formats_base64url_encode import formats_base64url_encode
+from .formats_base64url_uint import formats_base64url_uint
 from .formats_data_url_decode import formats_data_url_decode
 from .formats_data_url_encode import formats_data_url_encode
 from .formats_hex_decode import formats_hex_decode
@@ -56,4 +57,5 @@ __all__: list[str] = [
     "formats_url_encode",
     "TextDecodeError",
     "TextDecodeReason",
+    "formats_base64url_uint",
 ]

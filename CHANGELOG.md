@@ -307,6 +307,15 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   number without exponent or trailing zeros, exact for `int` and
   `Decimal`; non-finite values, junk and exponents beyond 4300 raise
   `ValueError` or give `unknown`.
+* conversion: `types_int_to_bytes(value, length=None)` writes a
+  non-negative int as big-endian bytes (minimal, or padded to
+  `length`; `ValueError` otherwise); `formats_base64url_uint` is
+  the JWA `Base64urlUInt` of an int.
+* conversion: `types_to_tuple(x, split_strings=True)`: with
+  `split_strings=False` a string, bytes or bytearray is wrapped
+  whole, as `types_to_list` does by default. The default stays
+  `True` (a string is split into characters, as before), so
+  existing calls are unchanged; the two helpers differ in default.
 
 ### 🐛 Bug Fixes
 

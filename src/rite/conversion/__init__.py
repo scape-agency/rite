@@ -59,6 +59,7 @@ from .formats import (
     formats_base64_encode,
     formats_base64url_decode,
     formats_base64url_encode,
+    formats_base64url_uint,
     formats_data_url_decode,
     formats_data_url_encode,
     formats_hex_decode,
@@ -75,6 +76,7 @@ from .types import (
     FALSY,
     INT64_MAX,
     TRUTHY,
+    types_int_to_bytes,
     types_is_number,
     types_to_bool,
     types_to_bounded_float,
@@ -151,6 +153,7 @@ __all__: list[str] = [
     "types_to_tuple",
     "TRUTHY",
     "FALSY",
+    "types_int_to_bytes",
     # Format conversions
     "formats_json_decode",
     "formats_base64_encode",
@@ -167,6 +170,7 @@ __all__: list[str] = [
     "TextDecodeError",
     "formats_url_encode",
     "formats_url_decode",
+    "formats_base64url_uint",
     # Unit conversions - Bytes
     "units_bytes_to_string",
     # Unit conversions - Temperature

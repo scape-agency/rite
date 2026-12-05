@@ -35,6 +35,7 @@ True
 from __future__ import annotations
 
 # Import | Local Modules
+from .types_int_to_bytes import types_int_to_bytes
 from .types_is_number import types_is_number
 from .types_to_bool import FALSY, TRUTHY, types_to_bool
 from .types_to_bounded_float import types_to_bounded_float
@@ -78,4 +79,5 @@ __all__: list[str] = [
     "types_to_dict",
     "types_to_set",
     "types_to_tuple",
+    "types_int_to_bytes",
 ]
