@@ -56,7 +56,7 @@ _UTC = datetime.timezone.utc
 def datetime_parse_lenient(
     value: Any,
     *,
-    time_of_day: datetime.time = datetime.time(0, 0),
+    time_of_day: datetime.time = datetime.time(23, 59, 59),
 ) -> datetime.datetime | None:
     """
     Return ``value`` as an aware UTC datetime, or ``None``.
@@ -81,8 +81,9 @@ def datetime_parse_lenient(
     Args:
         value: The value.
         time_of_day: The time given to a value without one (a ``date``,
-            ``2027-03-01``, ``01/03/2027`` …); midnight by default, for
-            example ``time(23, 59, 59)`` for "valid through that day".
+            ``2027-03-01``, ``01/03/2027`` …); by default 23:59:59, the
+            end of that day ("valid through that day"); pass
+            ``time(0, 0)`` for the start of the day.
 
     Returns:
         The aware datetime, or ``None``.
@@ -90,8 +91,8 @@ def datetime_parse_lenient(
     Examples:
         >>> datetime_parse_lenient("2027-03-01T10:00:00Z")
         datetime.datetime(2027, 3, 1, 10, 0, tzinfo=datetime.timezone.utc)
-        >>> datetime_parse_lenient("03/04/2027").date()
-        datetime.date(2027, 4, 3)
+        >>> datetime_parse_lenient("03/04/2027")
+        datetime.datetime(2027, 4, 3, 23, 59, 59, tzinfo=datetime.timezone.utc)
         >>> datetime_parse_lenient(1_800_000_000_000).year
         2027
         >>> datetime_parse_lenient("never") is None

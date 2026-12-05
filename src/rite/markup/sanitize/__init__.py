@@ -20,7 +20,10 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .sanitize_css import sanitize_css
-from .sanitize_css_imports import css_import_targets, CSS_IMPORTS_MAX_SIZE
+from .sanitize_css_import_targets import (
+    css_import_targets,
+    CSS_IMPORTS_MAX_SIZE,
+)
 from .sanitize_data_image import DATA_IMAGE_TYPES, sanitize_data_image
 from .sanitize_html import (
     ALLOWED_ATTRIBUTES,

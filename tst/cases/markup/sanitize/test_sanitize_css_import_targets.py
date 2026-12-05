@@ -1,9 +1,9 @@
 # =============================================================================
-# Test: sanitize_css_imports
+# Test: sanitize_css_import_targets
 # =============================================================================
 
 """
-Tests for rite.markup.sanitize.sanitize_css_imports.
+Tests for rite.markup.sanitize.sanitize_css_import_targets.
 """
 
 # =============================================================================
@@ -20,7 +20,7 @@ from typing import Any
 import pytest
 
 # Import | Local Modules
-from rite.markup.sanitize.sanitize_css_imports import css_import_targets
+from rite.markup.sanitize.sanitize_css_import_targets import css_import_targets
 
 # =============================================================================
 # Test Functions

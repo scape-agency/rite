@@ -3,8 +3,8 @@
 # =============================================================================
 
 """
-CSS Import Targets
-==================
+Sanitize CSS Import Targets
+===========================
 
 List the ``@import`` targets of a style sheet, as written, so a caller
 can resolve them against the sheet's own address before fetching (or

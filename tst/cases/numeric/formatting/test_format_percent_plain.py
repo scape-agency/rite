@@ -44,7 +44,9 @@ from rite.numeric.formatting.format_percent_plain import format_percent_plain
         (-0.2, "0%"),
         (float("inf"), "100%"),
         (float("-inf"), "0%"),
-        (float("nan"), "0%"),
+        (float("nan"), "100%"),
+        ("nan", "100%"),
+        ("NaN", "100%"),
         (None, "0%"),
         ("junk", "0%"),
         (10**400, "0%"),
@@ -65,6 +67,8 @@ def test_options() -> None:
     assert format_percent_plain(-0.25, clamp=False) == "-25%"
     assert format_percent_plain(-0.0000001, clamp=False) == "0%"
     assert format_percent_plain(float("inf"), clamp=False) == "0%"
+    assert format_percent_plain(float("nan"), clamp=False) == "0%"
+    assert format_percent_plain("nan", clamp=False, unknown="?") == "?"
     assert format_percent_plain(None, unknown="") == ""
     with pytest.raises(ValueError):
         format_percent_plain(0.5, -1)

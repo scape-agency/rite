@@ -47,9 +47,10 @@ def format_percent_plain(
         fraction: The fraction (``1`` is 100 %); anything ``float()``
             reads.
         places: The most decimals of the percentage.
-        clamp: Keep the fraction between 0 and 1 first.
-        unknown: Text for a value that is not a finite number (``None``,
-            junk, NaN; infinities too unless clamped).
+        clamp: Keep the fraction between 0 and 1 first. NaN clamps to
+            1, so it is ``100%``, as ``max(0, min(1, x))`` gives it.
+        unknown: Text for a value that is not a number (``None``, junk;
+            NaN and infinities too when not clamped).
 
     Returns:
         The percentage.
@@ -66,6 +67,8 @@ def format_percent_plain(
         '100%'
         >>> format_percent_plain("junk")
         '0%'
+        >>> format_percent_plain("nan")
+        '100%'
     """
     if places < 0:
         raise ValueError(f"places must not be negative, not {places}")
@@ -73,11 +76,11 @@ def format_percent_plain(
         number = float(fraction)
     except (TypeError, ValueError, OverflowError):
         return unknown
-    if math.isnan(number):
-        return unknown
     if clamp:
+        # min() before max(), so NaN becomes 1.0 (min keeps its first
+        # argument when the comparison with NaN is false).
         number = max(0.0, min(1.0, number))
-    if math.isinf(number):
+    if not math.isfinite(number):
         return unknown
     text = f"{number * 100:.{places}f}"
     if "." in text:

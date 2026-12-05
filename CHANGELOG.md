@@ -77,7 +77,7 @@ All notable changes to this project will be documented in this file.
   `image-set(`, `expression(`, `-moz-binding`, `behavior:` and `src(`
   to `none(`, `</` to `<\/`); `css_import_targets` lists a sheet's
   `@import` targets as written (comments ignored; `limit`, `distinct`,
-  `max_size`).
+  `max_size`), from `rite.markup.sanitize.sanitize_css_import_targets`.
 * net: `http_parse_range` reads one RFC 9110 byte range from a `Range`
   header: `(first, last)` inclusive (suffix and open ranges, the last
   byte cut to the end), `False` when unsatisfiable (416), `None` to
@@ -112,12 +112,14 @@ All notable changes to this project will be documented in this file.
   URL or a bare id, hyphens optional).
 * temporal: `datetime_parse_lenient` reads ISO 8601, Unix timestamps in
   seconds or milliseconds, and common written dates (day first where
-  both fit, English month names) into an aware UTC datetime;
-  `time_of_day=` for values without a time; `None` for empty markers
-  (`never`, `n/a`, `0` …) and junk.
+  both fit, English month names) into an aware UTC datetime; a value
+  without a time is the end of that day (23:59:59, so an expiry date
+  stays valid through it), `time_of_day=` to choose another; `None` for
+  empty markers (`never`, `n/a`, `0` …) and junk.
 * numeric: `format_percent_plain` writes a fraction as a C-locale
   percentage (`12.5%`: dot separator, at most `places` decimals,
-  trailing zeros dropped; `clamp`, `unknown`).
+  trailing zeros dropped; `clamp`, `unknown`). Clamping turns NaN into
+  `100%`, as `max(0, min(1, x))` does.
 
 ### 📦 Build
 
