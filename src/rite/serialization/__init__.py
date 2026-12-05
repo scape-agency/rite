@@ -49,7 +49,9 @@ from .pickle import pickle_dump, pickle_dumps, pickle_load, pickle_loads
 from .toml import toml_load, toml_loads
 from .xlsx import (
     xlsx_column_index,
+    xlsx_column_letter,
     xlsx_read_rows,
+    xlsx_sheet_name,
     xlsx_sheet_names,
     XlsxError,
     XlsxFormula,
@@ -95,6 +97,8 @@ __all__: list[str] = [
     "toml_load",
     "toml_loads",
     "xlsx_column_index",
+    "xlsx_column_letter",
     "xlsx_read_rows",
+    "xlsx_sheet_name",
     "xlsx_sheet_names",
 ]

@@ -79,14 +79,14 @@ def test_one_line_no_limit() -> None:
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        ("a​b", "a b"),
-        ("a b c", "a b c"),
+        ("a\u200bb", "a b"),
+        ("a\u2028b\u2029c", "a b c"),
         ("a\x85b", "a b"),
         ("a\x00b", "a b"),
-        ("a‮b", "a b"),
-        ("ab", "a b"),
-        (" x　", "x"),
-        ("café — ok", "café — ok"),
+        ("a\u202eb", "a b"),
+        ("a\ue000b", "a b"),
+        ("\xa0x\u3000", "x"),
+        ("caf\xe9 \u2014 ok", "caf\xe9 \u2014 ok"),
     ],
 )
 def test_one_line_controls(value: str, expected: str) -> None:
@@ -96,9 +96,9 @@ def test_one_line_controls(value: str, expected: str) -> None:
 
 def test_one_line_controls_off_keeps_format_characters() -> None:
     """Without ``controls`` only white space and NUL are handled."""
-    assert one_line("a​b") == "a​b"
+    assert one_line("a\u200bb") == "a\u200bb"
 
 
 def test_one_line_controls_with_limit() -> None:
     """The limit applies after the characters are replaced."""
-    assert one_line("abc​def ghi", 6, controls=True) == "abc d…"
+    assert one_line("abc\u200bdef ghi", 6, controls=True) == "abc d…"

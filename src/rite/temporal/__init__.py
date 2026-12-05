@@ -80,6 +80,7 @@ from .duration import (
     duration_to_seconds,
 )
 from .formatting import (
+    format_date_long,
     format_human_readable,
     format_iso8601,
     format_iso8601_utc,
@@ -145,6 +146,7 @@ __all__: list[str] = [
     "calendar_weeks_from",
     # Formatting
     "format_human_readable",
+    "format_date_long",
     "format_iso8601",
     "format_iso8601_utc",
     "format_rfc3339",

@@ -13,6 +13,7 @@ Submodules
 - entities: HTML entity encoding
 - html: HTML escaping, unescaping, shown text, element removal
 - ical: iCalendar/vCard text escaping, line folding, UTC times, VTIMEZONE
+- js: JavaScript string literals and one-line comments
 - markdown: Markdown escaping, safe subset to HTML, to text, title split
 - sanitize: URL, data-image, filename, HTML (allowlist) and CSS sanitization
 - svg: SVG sanitization
@@ -60,6 +61,7 @@ from .ical import (
     MAX_LINE_OCTETS,
     MAX_VTIMEZONE_SPAN_YEARS,
 )
+from .js import js_comment, js_string
 from .markdown import (
     markdown_escape,
     markdown_split_title,
@@ -131,6 +133,8 @@ __all__: list[str] = [
     "ical_format_utc",
     "ical_unescape_text",
     "ical_unfold_lines",
+    "js_comment",
+    "js_string",
     "markdown_escape",
     "markdown_split_title",
     "markdown_to_html",

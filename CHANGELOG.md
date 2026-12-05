@@ -89,6 +89,19 @@ All notable changes to this project will be documented in this file.
   but never quote its value.
 * markup: `html_code_spans` escapes a text for HTML and wraps each
   `` `span` `` in `<code>`.
+* temporal: `format_date_long` writes a date in words for a locale
+  (`2 March 2026`, `March 2, 2026` for en-US, `2. März 2026`,
+  `2026年3月2日`): month names for 15 languages (genitive in fi, pl,
+  cs), patterns by full tag or language, English otherwise.
+* markup: a new `rite.markup.js` group: `js_string` quotes a text as a
+  JavaScript literal safe in ES3 hosts (ExtendScript) and as UTF-8
+  (U+2028/U+2029 and lone surrogates escaped); `js_comment` puts a text
+  on one line for a `//` comment (line terminators, C0/C1 controls and
+  lone surrogates to one space).
+* serialization: `xlsx_sheet_name` turns a title into a valid worksheet
+  name (forbidden characters and controls out, edge apostrophes
+  stripped, 31 UTF-16 units, `Sheet1` for empty or `History`);
+  `xlsx_column_letter` is the inverse of `xlsx_column_index`.
 
 ### 📦 Build
 

@@ -83,7 +83,7 @@ repos:
     rev: v2.2.6
     hooks:
       - id: codespell
-        args: ["--ignore-words-list=crate,nd,te,assertIn,hel,caf,statics,pres,fo"]
+        args: ["--ignore-words-list=crate,nd,te,assertIn,hel,caf,statics,pres,fo,januar,februar,juni,juli,oktober,dezember"]
         exclude: ^(uv\.lock|\.git|htmlcov/|res/)
 
   # uv lock file validation (uv.lock matches pyproject.toml)
