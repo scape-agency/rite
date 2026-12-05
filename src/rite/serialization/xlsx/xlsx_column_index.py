@@ -65,12 +65,12 @@ def xlsx_column_index(reference: str) -> int:
     """
     match = _COLUMN.match(reference)
     if match is None:
-        raise XlsxError(f"bad cell reference {reference!r}")
+        raise XlsxError(f"bad cell reference {reference!r}", "bad_reference")
     index = 0
     for char in match.group(1).upper():
         index = index * 26 + (ord(char) - ord("A") + 1)
     if index > XLSX_MAX_COLUMNS:
-        raise XlsxError(f"bad cell reference {reference!r}")
+        raise XlsxError(f"bad cell reference {reference!r}", "bad_reference")
     return index - 1
 
 

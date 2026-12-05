@@ -111,7 +111,9 @@ class _Cells:
         try:
             return self.strings[int(text)]
         except (ValueError, IndexError) as error:
-            raise XlsxError(f"bad shared string index {text!r}") from error
+            raise XlsxError(
+                f"bad shared string index {text!r}", "bad_reference"
+            ) from error
 
     def _raw(self, kind: str, text: str | None) -> str:
         """Return the text the file stores for a cell."""
@@ -186,7 +188,7 @@ def _pick(workbook: Workbook, sheet: int | str) -> str:
                 else candidate.name == wanted
             ):
                 return candidate.path
-    raise XlsxError(f"no sheet {sheet!r}")
+    raise XlsxError(f"no sheet {sheet!r}", "no_sheet")
 
 
 def _events(name: str, text: str) -> Iterator[tuple[str, ET.Element]]:
@@ -203,7 +205,9 @@ def _events(name: str, text: str) -> Iterator[tuple[str, ET.Element]]:
         parser.close()
         yield from cast(Iterator[tuple[str, ET.Element]], parser.read_events())
     except ET.ParseError as error:
-        raise XlsxError(f"part {name}: unreadable XML ({error})") from error
+        raise XlsxError(
+            f"part {name}: unreadable XML ({error})", "bad_xml"
+        ) from error
 
 
 def _rows(
@@ -252,7 +256,7 @@ def _row_number(row: ET.Element, previous: int) -> int:
         number = previous + 1
     number = max(number, previous + 1)
     if number > XLSX_MAX_ROWS:
-        raise XlsxError(f"bad row number {number}")
+        raise XlsxError(f"bad row number {number}", "bad_reference")
     return number
 
 

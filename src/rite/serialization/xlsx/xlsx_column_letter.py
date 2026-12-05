@@ -50,7 +50,9 @@ def xlsx_column_letter(index: int) -> str:
         'XFD'
     """
     if index < 0:
-        raise XlsxError(f"column index must not be negative, not {index}")
+        raise XlsxError(
+            f"column index must not be negative, not {index}", "bad_reference"
+        )
     letters = ""
     number = index + 1
     while number > 0:

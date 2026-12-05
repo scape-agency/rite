@@ -22,7 +22,7 @@ from __future__ import annotations
 # Import | Local Modules
 from .xlsx_column_index import xlsx_column_index, XLSX_MAX_COLUMNS
 from .xlsx_column_letter import xlsx_column_letter
-from .xlsx_error import XlsxError
+from .xlsx_error import XlsxError, XlsxErrorReason
 from .xlsx_formula import XlsxFormula
 from .xlsx_read_rows import xlsx_read_rows
 from .xlsx_sheet_name import (
@@ -41,6 +41,7 @@ __all__: list[str] = [
     "XLSX_MAX_COLUMNS",
     "XLSX_MAX_SHEET_NAME",
     "XlsxError",
+    "XlsxErrorReason",
     "XlsxFormula",
     "xlsx_column_index",
     "xlsx_column_letter",
