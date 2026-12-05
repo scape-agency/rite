@@ -372,6 +372,10 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   typed text; other line breaks stay as they were.
 * filesystem: `HEIF_BRANDS` has `mif2` (`image/heif`, generic like
   `mif1`, so a coded brand such as `avif` still wins).
+* system: `process_kill_group` checks for `os.killpg` instead of catching
+  the `AttributeError`, and kills only the child (`proc.kill()`) on
+  Windows, which has no process groups; the POSIX-only tests are
+  skipped there.
 
 ### ✅ Tests
 

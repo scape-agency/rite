@@ -46,6 +46,12 @@ def test_process_kill_group_kills_and_reaps() -> None:
     assert child.returncode is not None
 
 
+POSIX_ONLY = pytest.mark.skipif(
+    sys.platform == "win32", reason="process groups are POSIX-only"
+)
+
+
+@POSIX_ONLY
 def test_process_kill_group_kills_grandchildren(tmp_path: Path) -> None:
     """The grandchild in the same group dies with the child."""
     marker = tmp_path / "pid"
@@ -87,6 +93,7 @@ def _is_zombie(pid: int) -> bool:
     return result.stdout.strip().startswith("Z") or not result.stdout.strip()
 
 
+@POSIX_ONLY
 def test_process_kill_group_falls_back_to_kill(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -115,6 +122,18 @@ def test_process_kill_group_reaped_child_not_signalled(
     child = subprocess.Popen([sys.executable, "-c", "pass"])
     child.wait()
     calls: list[int] = []
-    monkeypatch.setattr(os, "killpg", lambda pid, sig: calls.append(pid))
+    monkeypatch.setattr(
+        os, "killpg", lambda pid, sig: calls.append(pid), raising=False
+    )
     process_kill_group(child)
     assert calls == []
+
+
+def test_process_kill_group_without_process_groups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without os.killpg (Windows) the child itself is killed and reaped."""
+    child = _sleeper()
+    monkeypatch.delattr(os, "killpg", raising=False)
+    process_kill_group(child)
+    assert child.returncode is not None
