@@ -263,6 +263,17 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   values that are not awaitable come back unchanged.
   `asyncio_keep_alive(task)` keeps a task referenced until it is
   done. Both in the new `rite.functional.asyncio`.
+* text: `text_mask(value, visible=4, mask_char="*")` keeps the last
+  characters and masks the rest (all of it for short values or
+  `visible <= 0`); `strip_unprintable(value, limit=None)` drops what
+  `str.isprintable` refuses, strips and cuts; `is_secret_name(key,
+  words=SECRET_WORDS)` matches secret words in a name with case,
+  `-` and `_` ignored; `sql_like_escape(text, escape="\\")` escapes
+  `%`, `_` and the escape character for `LIKE … ESCAPE`.
+* text: `text_require_identifier(name, *, label=, qualified=False)`
+  returns an ASCII `[A-Za-z_][A-Za-z0-9_]*` name (optionally
+  `schema.name`) or raises `ValueError`; `text_levenshtein(a, b)`
+  gives the edit distance.
 
 ### 🐛 Bug Fixes
 

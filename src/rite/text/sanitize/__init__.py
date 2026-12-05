@@ -21,10 +21,14 @@ from __future__ import annotations
 # Import | Local Modules
 from .sanitize_ensure_str import ensure_str
 from .sanitize_has_nul import has_nul
+from .sanitize_is_secret_name import is_secret_name
 from .sanitize_one_line import ELLIPSIS, one_line
 from .sanitize_redact_secrets import MASK, redact_secrets, SECRET_WORDS
+from .sanitize_sql_like_escape import sql_like_escape
 from .sanitize_strip_nul import NUL, strip_nul
+from .sanitize_strip_unprintable import strip_unprintable
 from .sanitize_text import sanitize
+from .sanitize_text_mask import text_mask
 
 # =============================================================================
 # Exports
@@ -37,8 +41,12 @@ __all__: list[str] = [
     "SECRET_WORDS",
     "ensure_str",
     "has_nul",
+    "is_secret_name",
     "one_line",
     "redact_secrets",
     "sanitize",
+    "sql_like_escape",
     "strip_nul",
+    "strip_unprintable",
+    "text_mask",
 ]

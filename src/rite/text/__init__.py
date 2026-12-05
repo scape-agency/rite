@@ -38,7 +38,13 @@ Example:
 from __future__ import annotations
 
 # Import | Local Modules
-from .analysis import char_frequency, is_palindrome, longest_word, word_count
+from .analysis import (
+    char_frequency,
+    is_palindrome,
+    longest_word,
+    text_levenshtein,
+    word_count,
+)
 from .case import (
     split_words,
     to_camel_case,
@@ -73,10 +79,14 @@ from .random import random_alphanumeric, random_hex, random_string
 from .sanitize import (
     ensure_str,
     has_nul,
+    is_secret_name,
     one_line,
     redact_secrets,
     sanitize,
+    sql_like_escape,
     strip_nul,
+    strip_unprintable,
+    text_mask,
 )
 from .search import (
     text_contains,
@@ -98,6 +108,7 @@ from .validation import (
     text_is_alpha,
     text_is_alphanumeric,
     text_is_numeric,
+    text_require_identifier,
 )
 
 # =============================================================================
@@ -112,6 +123,7 @@ __all__: list[str] = [
     "has_nul",
     "hash_slug",
     "is_palindrome",
+    "is_secret_name",
     "is_valid_slug",
     "longest_word",
     "morse_decode",
@@ -124,7 +136,9 @@ __all__: list[str] = [
     "sanitize",
     "slugify",
     "split_words",
+    "sql_like_escape",
     "strip_nul",
+    "strip_unprintable",
     "text_clip",
     "text_contains",
     "text_count",
@@ -136,9 +150,12 @@ __all__: list[str] = [
     "text_is_alpha",
     "text_is_alphanumeric",
     "text_is_numeric",
+    "text_levenshtein",
+    "text_mask",
     "text_normalise_header",
     "text_pad_left",
     "text_pad_right",
+    "text_require_identifier",
     "text_split_values",
     "text_starts_with",
     "text_strip_accents",

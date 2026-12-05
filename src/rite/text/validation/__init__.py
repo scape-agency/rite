@@ -30,6 +30,7 @@ from __future__ import annotations
 from .text_is_alpha import text_is_alpha
 from .text_is_alphanumeric import text_is_alphanumeric
 from .text_is_numeric import text_is_numeric
+from .text_require_identifier import text_require_identifier
 
 # =============================================================================
 # Exports
@@ -39,4 +40,5 @@ __all__: list[str] = [
     "text_is_numeric",
     "text_is_alpha",
     "text_is_alphanumeric",
+    "text_require_identifier",
 ]
