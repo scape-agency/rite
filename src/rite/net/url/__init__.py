@@ -40,6 +40,7 @@ from .url_has_allowed_host_and_scheme import (
     MAX_URL_LENGTH,
     url_has_allowed_host_and_scheme,
 )
+from .url_host_matches import url_host_matches
 from .url_host_within import url_host_within
 from .url_hostname import url_hostname
 from .url_is_local_path import url_is_local_path
@@ -59,6 +60,7 @@ __all__: list[str] = [
     "url_decode",
     "url_encode",
     "url_has_allowed_host_and_scheme",
+    "url_host_matches",
     "url_host_within",
     "url_hostname",
     "url_is_local_path",

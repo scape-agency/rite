@@ -43,6 +43,7 @@ from .entities import (
     entities_encode,
 )
 from .html import (
+    html_code_spans,
     html_escape,
     html_remove_elements,
     html_to_text,
@@ -119,6 +120,7 @@ __all__: list[str] = [
     "XML_INVALID",
     "css_import_targets",
     "entities_encode",
+    "html_code_spans",
     "html_escape",
     "html_remove_elements",
     "html_to_text",

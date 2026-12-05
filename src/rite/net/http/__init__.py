@@ -43,6 +43,7 @@ from .http_is_retryable_status import (
 )
 from .http_parse_authorization import http_parse_authorization
 from .http_parse_headers import http_parse_headers
+from .http_parse_range import http_parse_range
 from .http_parse_retry_after import http_parse_retry_after
 from .http_signature_timestamped_sign import http_signature_timestamped_sign
 from .http_signature_timestamped_verify import (
@@ -66,6 +67,7 @@ __all__: list[str] = [
     "http_is_retryable_status",
     "http_parse_authorization",
     "http_parse_headers",
+    "http_parse_range",
     "http_parse_retry_after",
     "http_signature_timestamped_sign",
     "http_signature_timestamped_verify",

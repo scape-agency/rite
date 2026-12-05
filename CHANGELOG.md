@@ -78,6 +78,17 @@ All notable changes to this project will be documented in this file.
   to `none(`, `</` to `<\/`); `css_import_targets` lists a sheet's
   `@import` targets as written (comments ignored; `limit`, `distinct`,
   `max_size`).
+* net: `http_parse_range` reads one RFC 9110 byte range from a `Range`
+  header: `(first, last)` inclusive (suffix and open ranges, the last
+  byte cut to the end), `False` when unsatisfiable (416), `None` to
+  ignore the header (several ranges, other units, malformed).
+  `url_host_matches` checks a host against exact names and `*.domain`
+  patterns (strict subdomains, a domain with at least one dot).
+* system: `env_json` reads a JSON environment variable (`default` when
+  unset or blank, `kind=` to require a type); errors name the variable
+  but never quote its value.
+* markup: `html_code_spans` escapes a text for HTML and wraps each
+  `` `span` `` in `<code>`.
 
 ### 📦 Build
 
