@@ -121,6 +121,22 @@ All notable changes to this project will be documented in this file.
   trailing zeros dropped; `clamp`, `unknown`). Clamping turns NaN into
   `100%`, as `max(0, min(1, x))` does.
 
+### 👷 CI/CD
+
+* Docker: the image test and the Trivy scan use the tag metadata-action
+  pushed (`0.3.1` for the tag `v0.3.1`, not `v0.3.1`).
+
+## [0.3.1](https://github.com/scape-agency/rite/compare/v0.3.0...v0.3.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* Windows: a pipe or socket descriptor counts as a stream in
+  `file_handle_size` and `mimetype_read_head_bytes`; `process_cgroup_bytes`
+  refuses names with a root or drive; `path_safe_join` joins `Path` bases
+  in POSIX form.
+* `mimetype_sniff`: an ISO media box of exactly 256 bytes (size
+  `00 00 01 00`) is sniffed by its `ftyp`/atom type, not as an ICO.
+
 ### 📦 Build
 
 * mypy 2.4 (`mypy>=2.4.1,<3`); Dependabot no longer ignores mypy 2.
