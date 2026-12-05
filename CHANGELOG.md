@@ -121,6 +121,13 @@ All notable changes to this project will be documented in this file.
   trailing zeros dropped; `clamp`, `unknown`). Clamping turns NaN into
   `100%`, as `max(0, min(1, x))` does.
 
+### 📦 Build
+
+* The pre-commit mypy hook runs mypy 2.4.1, as the project does (1.14.1
+  refused `XMLPullParser[Element]`); `mypy.ini` drops six per-module
+  sections for paths mypy never checks (they raised "unused section"
+  notes); tox type-checks with mypy >= 2.4.1.
+
 ### 👷 CI/CD
 
 * Docker: the image test and the Trivy scan use the tag metadata-action
