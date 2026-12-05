@@ -36,6 +36,7 @@ from .inspection_get_functions import inspection_get_functions
 from .inspection_get_members import inspection_get_members
 from .inspection_get_methods import inspection_get_methods
 from .inspection_get_source import inspection_get_source
+from .inspection_qualified_name import inspection_qualified_name
 
 # =============================================================================
 # Exports
@@ -46,4 +47,5 @@ __all__: list[str] = [
     "inspection_get_methods",
     "inspection_get_functions",
     "inspection_get_source",
+    "inspection_qualified_name",
 ]

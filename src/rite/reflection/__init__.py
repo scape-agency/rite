@@ -47,6 +47,7 @@ from __future__ import annotations
 from .attributes import (
     attributes_del_attr,
     attributes_get_attr,
+    attributes_get_field,
     attributes_has_attr,
     attributes_set_attr,
 )
@@ -61,6 +62,7 @@ from .documentation import (
 # Import | Importing Utilities
 from .importing import (
     ClassImportError,
+    importing_is_available,
     importing_load_class,
     importing_load_function,
     importing_load_module,
@@ -72,13 +74,16 @@ from .inspection import (
     inspection_get_members,
     inspection_get_methods,
     inspection_get_source,
+    inspection_qualified_name,
 )
 
 # Import | Signature Utilities
 from .signature import (
+    signature_accepts_keyword,
     signature_get_parameters,
     signature_get_return_annotation,
     signature_get_signature,
+    signature_keyword_names,
 )
 
 # Import | Types Utilities
@@ -100,16 +105,19 @@ __all__: list[str] = [
     "importing_load_class",
     "importing_load_module",
     "importing_load_function",
+    "importing_is_available",
     # Inspection Utilities
     "inspection_get_members",
     "inspection_get_methods",
     "inspection_get_functions",
     "inspection_get_source",
+    "inspection_qualified_name",
     # Attributes Utilities
     "attributes_has_attr",
     "attributes_get_attr",
     "attributes_set_attr",
     "attributes_del_attr",
+    "attributes_get_field",
     # Types Utilities
     "types_is_class",
     "types_is_function",
@@ -119,6 +127,8 @@ __all__: list[str] = [
     "signature_get_signature",
     "signature_get_parameters",
     "signature_get_return_annotation",
+    "signature_accepts_keyword",
+    "signature_keyword_names",
     # Documentation Utilities
     "documentation_get_docstring",
     "documentation_get_comments",

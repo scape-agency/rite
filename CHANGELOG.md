@@ -223,6 +223,19 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 * markup: `svg_length_px` reads an absolute SVG length (`px`, `pt`,
   `pc`, `mm`, `cm`, `in`, `q`) in CSS pixels; percentages, relative
   units, signs, zero and non-finite values (`1e999`) give `None`.
+* reflection: `signature_accepts_keyword(fn, name, *, unknown=False)`
+  tells whether `fn(name=...)` is accepted: a positional-or-keyword
+  or keyword-only parameter of that name, or `**kwargs`; a
+  positional-only one does not count. `unknown` is returned when the
+  signature cannot be read. `signature_keyword_names(fn, *,
+  unknown=False)` gives `(names, takes_var_keyword)`.
+* reflection: `importing_is_available(name)` is `find_spec(name) is not
+  None`, with `False` for a missing or non-package parent, a relative
+  or empty name, a `__spec__` of `None` and non-strings.
+* reflection: `attributes_get_field(obj, name, default=None)` reads
+  `obj[name]` from a mapping, else `obj.<name>`.
+* reflection: `inspection_qualified_name(obj)` gives
+  `module.qualname`, or `repr(obj)` for objects without both.
 
 ### 🐛 Bug Fixes
 

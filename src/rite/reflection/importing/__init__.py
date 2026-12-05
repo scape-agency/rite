@@ -30,6 +30,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .importing_is_available import importing_is_available
 from .importing_load_class import ClassImportError, importing_load_class
 from .importing_load_function import importing_load_function
 from .importing_load_module import importing_load_module
@@ -43,4 +44,5 @@ __all__: list[str] = [
     "importing_load_module",
     "importing_load_function",
     "ClassImportError",
+    "importing_is_available",
 ]
