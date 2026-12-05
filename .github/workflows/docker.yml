@@ -24,6 +24,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      # The image tag metadata-action made: "dev" on a branch, "0.3.1" on
+      # the tag v0.3.1 (no "v").
+      version: ${{ steps.meta.outputs.version }}
 
     steps:
       - name: Checkout repository
@@ -79,8 +83,7 @@ jobs:
       - name: Test production image
         if: github.event_name != 'pull_request'
         run: |
-          # Use the branch name tag (e.g., 'dev' or 'main') instead of full SHA
-          docker run --rm ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }} python -c "import rite; print(f'Rite version: {rite.__version__}')"
+          docker run --rm ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }} python -c "import rite; print(f'Rite version: {rite.__version__}')"
 
   security-scan:
     name: Security Scan
@@ -104,12 +107,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull image for scanning
-        run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+        run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.build.outputs.version }}
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.build.outputs.version }}
           format: "sarif"
           output: "trivy-results.sarif"
 

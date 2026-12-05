@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### 👷 CI/CD
+
+* Docker: the image test and the Trivy scan use the tag metadata-action
+  pushed (`0.3.1` for the tag `v0.3.1`, not `v0.3.1`).
+
 ## [0.3.1](https://github.com/scape-agency/rite/compare/v0.3.0...v0.3.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
