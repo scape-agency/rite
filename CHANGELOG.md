@@ -257,6 +257,12 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   `json_schema_type_matches(value, type, *, unknown=False)` checks a
   JSON Schema `type` (a name or a list; `bool` is not a number,
   `2.0` is an integer).
+* functional: `asyncio_run_sync(awaitable)` runs an awaitable to its
+  result from sync code: `asyncio.run` without a running loop, else
+  a new loop on a worker thread in a copy of the caller's context;
+  values that are not awaitable come back unchanged.
+  `asyncio_keep_alive(task)` keeps a task referenced until it is
+  done. Both in the new `rite.functional.asyncio`.
 
 ### 🐛 Bug Fixes
 

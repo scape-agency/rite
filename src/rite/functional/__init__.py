@@ -9,7 +9,7 @@ Functional Programming Module
 Comprehensive functional programming utilities.
 
 This module provides utilities for decorators, function composition,
-currying, partial application, memoization, and predicates.
+currying, partial application, memoization, predicates and asyncio.
 
 Submodules
 ----------
@@ -19,6 +19,7 @@ Submodules
 - partial: Partial application from left and right
 - memoization: Result caching with various strategies
 - predicates: Identity, constant, negate predicates
+- asyncio: Run an awaitable from sync code, keep tasks alive
 
 Examples
 --------
@@ -60,6 +61,7 @@ Memoization:
 from __future__ import annotations
 
 # Import | Local Modules
+from .asyncio import asyncio_keep_alive, asyncio_run_sync
 from .composition import (
     composition_chain,
     composition_compose,
@@ -107,4 +109,7 @@ __all__: list[str] = [
     "predicates_identity",
     "predicates_constant",
     "predicates_negate",
+    # Asyncio
+    "asyncio_run_sync",
+    "asyncio_keep_alive",
 ]
