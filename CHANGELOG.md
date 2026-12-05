@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0-beta.2](https://github.com/scape-agency/rite/compare/v0.4.0-beta.1...v0.4.0-beta.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* close the spooled file when seeding it fails; drop a dead int() fallback in the xlsx reader ([bb444b5](https://github.com/scape-agency/rite/commit/bb444b5374aa854a2b8138347d2767e346fcf4f4))
+
+### ✅ Tests
+
+* xlsx edge cases and two helper branches, close spooled files in gzip tests ([3d5cc1c](https://github.com/scape-agency/rite/commit/3d5cc1c11a2ea8c7489f43bf731ffd825fcd66dd))
+
+### 📦 Build
+
+* mypy 2.4.1 in the pre-commit hook, drop unused mypy.ini sections ([4e49c32](https://github.com/scape-agency/rite/commit/4e49c327ded36252bfc8b9b06e06d446c37f6c05))
+
 ## [0.4.0-beta.1](https://github.com/scape-agency/rite/compare/v0.3.1...v0.4.0-beta.1) (2026-12-05)
 
 ### ✨ Features
