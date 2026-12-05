@@ -9,13 +9,15 @@ Numeric Module
 Comprehensive numeric operations and utilities.
 
 This module provides utilities organized into semantic submodules:
-- math: Basic math operations (clamp, abs, sign, power)
+- math: Basic math operations (clamp, abs, sign, power, linear systems)
 - conversion: Type conversions (decimal, percentage)
-- coordinates: Geographic coordinate conversions (DMS)
+- coordinates: Geographic coordinates (DMS, bearing)
 - formatting: Locale-aware number formatting (decimal, percent)
 - rounding: Rounding operations (round, floor, ceil, trunc)
 - statistics: Statistical calculations (mean, median, percentile, ...)
-- range: Range operations (normalize, scale, in_range)
+- range: Range operations (normalize, scale, in_range, overlap)
+- geometry: Planar polygons (signed area, point in polygon)
+- vector: Plain-list vectors (normalize)
 
 Examples
 --------
@@ -46,6 +48,7 @@ from .conversion import (
 
 # Import | Coordinate Utilities
 from .coordinates import (
+    coordinates_bearing,
     coordinates_from_degree_minute_second,
     coordinates_to_degree_minute,
     coordinates_to_degree_minute_second,
@@ -54,6 +57,7 @@ from .coordinates import (
 # Import | Formatting Utilities
 from .formatting import (
     format_decimal,
+    format_decimal_plain,
     format_number_locale,
     format_number_pattern,
     format_percent,
@@ -62,11 +66,14 @@ from .formatting import (
     NumberLocale,
 )
 
+# Import | Geometry Utilities
+from .geometry import geometry_point_in_polygon, geometry_polygon_signed_area
+
 # Import | Math Utilities
-from .math import math_abs, math_clamp, math_pow, math_sign
+from .math import math_abs, math_clamp, math_pow, math_sign, math_solve_linear
 
 # Import | Range Utilities
-from .range import range_in_range, range_normalize, range_scale
+from .range import range_in_range, range_normalize, range_overlap, range_scale
 
 # Import | Rounding Utilities
 from .rounding import (
@@ -87,6 +94,9 @@ from .statistics import (
     statistics_weighted_mean,
 )
 
+# Import | Vector Utilities
+from .vector import vector_normalize
+
 # =============================================================================
 # Exports
 # =============================================================================
@@ -97,6 +107,7 @@ __all__: list[str] = [
     "math_abs",
     "math_sign",
     "math_pow",
+    "math_solve_linear",
     # Conversion Utilities
     "conversion_to_decimal",
     "conversion_to_percentage",
@@ -107,6 +118,7 @@ __all__: list[str] = [
     "coordinates_to_degree_minute",
     "coordinates_to_degree_minute_second",
     "coordinates_from_degree_minute_second",
+    "coordinates_bearing",
     # Formatting Utilities
     "NUMBER_LOCALES",
     "NumberLocale",
@@ -115,6 +127,7 @@ __all__: list[str] = [
     "format_number_pattern",
     "format_percent",
     "format_percent_plain",
+    "format_decimal_plain",
     # Rounding Utilities
     "rounding_round",
     "rounding_floor",
@@ -132,4 +145,10 @@ __all__: list[str] = [
     "range_in_range",
     "range_normalize",
     "range_scale",
+    "range_overlap",
+    # Geometry Utilities
+    "geometry_polygon_signed_area",
+    "geometry_point_in_polygon",
+    # Vector Utilities
+    "vector_normalize",
 ]

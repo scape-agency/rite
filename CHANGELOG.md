@@ -293,6 +293,20 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 * filesystem: `filename_random(filename, folder="")` gives
   `[folder/]<uuid4 hex>[.ext]`, the extension lower-cased and kept
   only when it is 1 to 16 ASCII letters and digits.
+* numeric: `geometry_polygon_signed_area` (shoelace, positive
+  counter-clockwise) and `geometry_point_in_polygon` (even-odd) in
+  the new `rite.numeric.geometry`; `vector_normalize` (zeros stay
+  zeros, NaN/inf raise) in the new `rite.numeric.vector`.
+* numeric: `coordinates_bearing(lat1, lon1, lat2, lon2)` gives the
+  initial great-circle bearing in `[0, 360)`; `range_overlap(a, b)`
+  the length of two intervals' intersection;
+  `math_solve_linear(matrix, rhs, *, tolerance=1e-12)` solves a
+  square system with partial pivoting (`None` when singular,
+  relative to the largest coefficient).
+* numeric: `format_decimal_plain(value, *, unknown=None)` writes a
+  number without exponent or trailing zeros, exact for `int` and
+  `Decimal`; non-finite values, junk and exponents beyond 4300 raise
+  `ValueError` or give `unknown`.
 
 ### 🐛 Bug Fixes
 

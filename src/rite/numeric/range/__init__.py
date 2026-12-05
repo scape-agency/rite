@@ -34,6 +34,7 @@ from __future__ import annotations
 # Import | Local Modules
 from .range_in_range import range_in_range
 from .range_normalize import range_normalize
+from .range_overlap import range_overlap
 from .range_scale import range_scale
 
 # =============================================================================
@@ -43,5 +44,6 @@ from .range_scale import range_scale
 __all__: list[str] = [
     "range_in_range",
     "range_normalize",
+    "range_overlap",
     "range_scale",
 ]

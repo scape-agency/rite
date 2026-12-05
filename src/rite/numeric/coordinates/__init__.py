@@ -32,6 +32,7 @@ Examples
 from __future__ import annotations
 
 # Import | Local Modules
+from .coordinates_bearing import coordinates_bearing
 from .coordinates_from_degree_minute_second import (
     coordinates_from_degree_minute_second,
 )
@@ -48,4 +49,5 @@ __all__: list[str] = [
     "coordinates_to_degree_minute",
     "coordinates_to_degree_minute_second",
     "coordinates_from_degree_minute_second",
+    "coordinates_bearing",
 ]

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .format_decimal import format_decimal
+from .format_decimal_plain import format_decimal_plain
 from .format_number_locale import format_number_locale
 from .format_number_pattern import format_number_pattern
 from .format_percent import format_percent
@@ -43,6 +44,7 @@ __all__: list[str] = [
     "NUMBER_LOCALES",
     "NumberLocale",
     "format_decimal",
+    "format_decimal_plain",
     "format_number_locale",
     "format_number_pattern",
     "format_percent",

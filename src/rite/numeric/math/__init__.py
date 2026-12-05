@@ -33,6 +33,7 @@ from .math_abs import math_abs
 from .math_clamp import math_clamp
 from .math_pow import math_pow
 from .math_sign import math_sign
+from .math_solve_linear import math_solve_linear
 
 # =============================================================================
 # Exports
@@ -43,4 +44,5 @@ __all__: list[str] = [
     "math_abs",
     "math_sign",
     "math_pow",
+    "math_solve_linear",
 ]
