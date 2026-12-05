@@ -29,7 +29,15 @@ from rite.net.url.url_is_local_path import url_is_local_path
 
 @pytest.mark.parametrize(
     "value",
-    ["/", "/nl/workshops/?a=1#b", " /a ", "/a:b", "/é/ü?x=%2F"],
+    [
+        "/",
+        "/nl/workshops/?a=1#b",
+        " /a ",
+        "\t/a\r\n",
+        "/a b",
+        "/a:b",
+        "/é/ü?x=%2F",
+    ],
 )
 def test_local_paths(value: str) -> None:
     """Paths on this site pass."""
@@ -57,6 +65,14 @@ def test_local_paths(value: str) -> None:
         "/a\x00",
         "/a\x7f",
         "/a\x85b",
+        "/ok\x85",
+        "\x85/ok",
+        "/ok\xa0",
+        "/ok\u2028",
+        "\u3000/ok",
+        "/a\u2029/evil.example",
+        "\x1c/ok",
+        "/ok\x1f",
         "https://example.com/",
         "javascript:alert(1)",
         "http:/evil",
