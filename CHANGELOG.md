@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.1-beta.1](https://github.com/scape-agency/rite/compare/v0.4.0...v0.4.1-beta.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **net:** request_open_public falls back to the next vetted address ([3c7b813](https://github.com/scape-agency/rite/commit/3c7b813fffffd9339e4555dd97312f0a9a277ec1))
+* **net:** url_hostname refuses tab, CR and LF in the authority ([831828f](https://github.com/scape-agency/rite/commit/831828fea3f5ce03e4213add4ec32810662a2146))
+
 ## [0.4.0](https://github.com/scape-agency/rite/compare/v0.3.1...v0.4.0) (2026-12-05)
 
 Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under those two betas below.
