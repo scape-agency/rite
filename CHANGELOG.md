@@ -52,6 +52,14 @@ All notable changes to this project will be documented in this file.
   `XlsxFormula`; streamed rows, `max_rows`, `max_columns`,
   `max_part_size`, `max_unpacked_size`, DTDs refused), `xlsx_column_index`
   and `XlsxError`.
+* serialization: `csv_unneutralise` undoes `csv_neutralise` on import: an
+  apostrophe before a formula character goes, any other text stays
+  (`strip=True` trims afterwards).
+* text: `one_line(controls=True)` turns every Unicode `C*` and `Z*`
+  character (controls, zero-width and bidi marks, line and paragraph
+  separators, private use, NUL) into a space before collapsing; `has_nul`
+  tells whether a string or JSON-like structure holds a NUL (the check
+  beside `strip_nul`).
 
 ### 📦 Build
 

@@ -67,6 +67,7 @@ from .normalize import text_fold, text_strip_accents
 from .random import random_alphanumeric, random_hex, random_string
 from .sanitize import (
     ensure_str,
+    has_nul,
     one_line,
     redact_secrets,
     sanitize,
@@ -102,6 +103,7 @@ __all__: list[str] = [
     "add_slug_suffix",
     "char_frequency",
     "ensure_str",
+    "has_nul",
     "hash_slug",
     "is_palindrome",
     "is_valid_slug",

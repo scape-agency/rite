@@ -27,6 +27,7 @@ from .csv import (
     csv_read,
     csv_sniff_dialect,
     csv_text,
+    csv_unneutralise,
     csv_write,
 )
 from .ini import ini_get, ini_read, ini_set, ini_write
@@ -70,6 +71,7 @@ __all__: list[str] = [
     "csv_read",
     "csv_sniff_dialect",
     "csv_text",
+    "csv_unneutralise",
     "csv_write",
     "ini_get",
     "ini_read",
