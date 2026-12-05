@@ -14,7 +14,7 @@ Submodules
 - html: HTML escaping, unescaping, shown text, element removal
 - ical: iCalendar/vCard text escaping, line folding, UTC times, VTIMEZONE
 - markdown: Markdown escaping, safe subset to HTML, to text, title split
-- sanitize: URL, data-image, filename and HTML (allowlist) sanitization
+- sanitize: URL, data-image, filename, HTML (allowlist) and CSS sanitization
 - svg: SVG sanitization
 - xml: XML escaping, invalid-character stripping, safe parsing, formatting
 
@@ -68,11 +68,14 @@ from .markdown import (
 from .sanitize import (
     ALLOWED_ATTRIBUTES,
     ALLOWED_TAGS,
+    css_import_targets,
+    CSS_IMPORTS_MAX_SIZE,
     DATA_IMAGE_TYPES,
     DROPPED_TAGS,
     HOST_URL_SCHEMES,
     LINK_REL,
     SAFE_URL_SCHEMES,
+    sanitize_css,
     sanitize_data_image,
     sanitize_html,
     sanitize_url,
@@ -100,6 +103,7 @@ from .xml import (
 __all__: list[str] = [
     "ALLOWED_ATTRIBUTES",
     "ALLOWED_TAGS",
+    "CSS_IMPORTS_MAX_SIZE",
     "DATA_IMAGE_TYPES",
     "DROPPED_TAGS",
     "HOST_URL_SCHEMES",
@@ -113,6 +117,7 @@ __all__: list[str] = [
     "XLINK_NS",
     "XML_DECLARATIONS",
     "XML_INVALID",
+    "css_import_targets",
     "entities_encode",
     "html_escape",
     "html_remove_elements",
@@ -128,6 +133,7 @@ __all__: list[str] = [
     "markdown_split_title",
     "markdown_to_html",
     "markdown_to_text",
+    "sanitize_css",
     "sanitize_data_image",
     "sanitize_html",
     "sanitize_url",

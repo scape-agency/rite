@@ -72,6 +72,12 @@ All notable changes to this project will be documented in this file.
   backslashed, `.`/`..` or hold a NUL refused, repeated names refused,
   all before anything is inflated. Refusals raise `ZipReadError` (a
   `ValueError`) with a `reason`, the member `name` and `count`.
+* markup: `sanitize_css` makes untrusted CSS inert (comments to a space,
+  backslashes out, `@import` rules out, `url(…)` to `none`,
+  `image-set(`, `expression(`, `-moz-binding`, `behavior:` and `src(`
+  to `none(`, `</` to `<\/`); `css_import_targets` lists a sheet's
+  `@import` targets as written (comments ignored; `limit`, `distinct`,
+  `max_size`).
 
 ### 📦 Build
 
