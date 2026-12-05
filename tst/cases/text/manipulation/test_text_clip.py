@@ -39,3 +39,10 @@ def test_text_clip_edge_values() -> None:
     assert text_clip(12345, 3) == "123"
     assert text_clip("abc", 0) == ""
     assert text_clip("abc", -1) == ""
+
+
+def test_text_clip_folds_crlf_and_cr() -> None:
+    """CRLF and a lone CR become LF, before the cut."""
+    assert text_clip("a\r\nb\rc\nd", 20) == "a\nb\nc\nd"
+    assert text_clip("ab\r\ncd", 4) == "ab\nc"
+    assert text_clip("\r\n x \r\n", 5) == "x"

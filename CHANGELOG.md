@@ -292,6 +292,9 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   `\u003e` and `\u0026`, so a literal inlined in an HTML
   `<script>` block cannot end it (`"</script>"`) or open a comment
   (`"<!--"`); the value read back is unchanged.
+* text: `text_clip` turns CRLF and a lone CR into LF before it cuts,
+  so text from a `<textarea>` or Windows is stored and counted like
+  typed text; other line breaks stay as they were.
 
 ### ✅ Tests
 
