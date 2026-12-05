@@ -2073,6 +2073,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.net.http.http_header_is_safe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        http_header_is_safe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.net.http.http_is_method" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2099,6 +2110,17 @@
     <span class="md-ellipsis">
       
         http_parse_authorization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.net.http.http_parse_etag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        http_parse_etag
       
     </span>
   </a>
@@ -3095,6 +3117,134 @@ http_forwarded_client("10.0.0.2", "1.1.1.1", 0)
 
 
 
+<h3 id="rite.net.http.http_header_is_safe" class="doc doc-heading">
+            <code>http_header_is_safe</code>
+
+
+<a href="#rite.net.http.http_header_is_safe" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.net.http.http_header_is_safe--http-header-is-safe">HTTP Header Is Safe<a class="headerlink" href="#rite.net.http.http_header_is_safe--http-header-is-safe" title="Permanent link">&para;</a></h4>
+<p>Tell whether a header name or value is free of line breaks and NULs.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.net.http.http_header_is_safe-functions">Functions:<a href="#rite.net.http.http_header_is_safe-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.net.http.http_header_is_safe.http_header_is_safe" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">http_header_is_safe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#rite.net.http.http_header_is_safe.http_header_is_safe" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether <code>value</code> can go into an HTTP or mail header as is.</p>
+<p>A CR or LF would end the header line and start a new one (header
+injection, response splitting) and a NUL ends it in C code; any
+of them makes the value unsafe. Other control characters are not
+checked. Text and bytes are checked as they are, anything else as
+its <code>str()</code>; <code>None</code> counts as safe (nothing is written).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A header name or value.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether it holds no CR, LF or NUL.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">http_header_is_safe</span><span class="p">(</span><span class="s2">"text/plain; charset=utf-8"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">True</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">http_header_is_safe</span><span class="p">(</span><span class="s2">"x</span><span class="se">\r\n</span><span class="s2">Set-Cookie: a=b"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">False</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
 <h3 id="rite.net.http.http_is_method" class="doc doc-heading">
             <code>http_is_method</code>
 
@@ -3512,6 +3662,140 @@ http_parse_authorization(None)
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.net.http.http_parse_etag" class="doc doc-heading">
+            <code>http_parse_etag</code>
+
+
+<a href="#rite.net.http.http_parse_etag" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.net.http.http_parse_etag--http-parse-etag">HTTP Parse ETag<a class="headerlink" href="#rite.net.http.http_parse_etag--http-parse-etag" title="Permanent link">&para;</a></h4>
+<p>Split an entity tag into its opaque value and its weak flag.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.net.http.http_parse_etag-functions">Functions:<a href="#rite.net.http.http_parse_etag-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.net.http.http_parse_etag.http_parse_etag" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">http_parse_etag</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#rite.net.http.http_parse_etag.http_parse_etag" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>(opaque, weak)</code> for one entity tag, or <code>None</code>.</p>
+<p>An entity tag (RFC 9110 section 8.8.3) is <code>"opaque"</code> or, when
+weak, <code>W/"opaque"</code>. Surrounding white space is ignored, one
+pair of quotes is removed, and an unquoted tag without any quote
+(sent by some servers) is taken as it is. <code>None</code>, an empty
+value, a lone quote, quotes inside the tag and an unbalanced
+quote give <code>None</code>. For <code>If-Match</code> and <code>If-None-Match</code>,
+split the list on commas and handle <code>*</code> first; compare
+<code>opaque</code> values, and also the weak flags for a strong
+comparison.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An <code>ETag</code> header or one item of a conditional header.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, <span title="bool">bool</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(opaque, weak)</code>, or <code>None</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">http_parse_etag</span><span class="p">(</span><span class="s1">'W/"abc123"'</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">('abc123', True)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">http_parse_etag</span><span class="p">(</span><span class="s1">'"v2"'</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">('v2', False)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">http_parse_etag</span><span class="p">(</span><span class="s1">'"open'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">True</span>
+</span></code></pre></div>
+
 
     </div>
 

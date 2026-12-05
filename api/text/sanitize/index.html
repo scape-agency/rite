@@ -2023,6 +2023,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.sanitize.is_secret_name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_secret_name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.sanitize.one_line" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2056,10 +2067,43 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.sanitize.sql_like_escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sql_like_escape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.sanitize.strip_nul" class="md-nav__link">
     <span class="md-ellipsis">
       
         strip_nul
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.text.sanitize.strip_unprintable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        strip_unprintable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.text.sanitize.text_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        text_mask
       
     </span>
   </a>
@@ -2106,6 +2150,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.sanitize.sanitize_is_secret_name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sanitize_is_secret_name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.sanitize.sanitize_one_line" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2128,6 +2183,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.sanitize.sanitize_sql_like_escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sanitize_sql_like_escape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.sanitize.sanitize_strip_nul" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2139,10 +2205,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.sanitize.sanitize_strip_unprintable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sanitize_strip_unprintable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.sanitize.sanitize_text" class="md-nav__link">
     <span class="md-ellipsis">
       
         sanitize_text
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.text.sanitize.sanitize_text_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sanitize_text_mask
       
     </span>
   </a>
@@ -2368,6 +2456,114 @@ True</p>
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="rite.text.sanitize.is_secret_name" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_secret_name</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">words</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">SECRET_WORDS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#rite.text.sanitize.is_secret_name" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether the name <code>key</code> holds one of the secret <code>words</code>.</p>
+<p>Name and words are compared lower-cased and without <code>-</code> and
+<code>_</code>, so <code>api_key</code>, <code>apiKey</code>, <code>X-API-Key</code> and <code>APIKEY</code>
+all hold <code>key</code>, and a word <code>api_key</code> matches <code>apiKey</code>. The
+default words are those <code>redact_secrets</code> masks parameters for
+(<code>key</code>, <code>token</code>, <code>secret</code>, <code>password</code>, <code>code</code>,
+<code>authorization</code>, <code>signature</code>); being a substring test, it
+errs towards secret (<code>monkey</code>, <code>postcode</code>). For deciding
+which log fields, GraphQL variables or settings to mask.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The name (<code>str()</code> is taken; <code>None</code> is not secret).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>words</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The secret words (blank ones are ignored).</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="rite.text.sanitize.sanitize_redact_secrets.SECRET_WORDS">SECRET_WORDS</span></code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the name looks secret.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"X-Api-Key"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">True</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"refresh_token"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">True</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"username"</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">False</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"api-key"</span><span class="p">,</span> <span class="n">words</span><span class="o">=</span><span class="p">(</span><span class="s2">"apikey"</span><span class="p">,))</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">True</span>
+</span></code></pre></div>
+
 
     </div>
 
@@ -2752,6 +2948,133 @@ one_line("a\u200bb\x85c", controls=True)
 <div class="doc doc-object doc-function">
 
 
+<h3 id="rite.text.sanitize.sql_like_escape" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">sql_like_escape</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">escape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\\</span><span class="s1">'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.sql_like_escape" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>text</code> with the <code>LIKE</code> wildcards escaped.</p>
+<p><code>%</code> and <code>_</code> (and the escape character itself) get <code>escape</code>
+in front, so the text matches literally inside a <code>LIKE</code> or
+<code>ILIKE</code> pattern: <code>"%" + sql_like_escape(term) + "%"</code>. The
+statement must name the escape character (<code>LIKE %s ESCAPE
+'\\'</code>): PostgreSQL and MySQL default to a backslash, SQLite
+and the SQL standard have none. The value still goes in as a
+bound parameter; this is not quoting.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>text</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The search text (<code>None</code> gives <code>""</code>; others
+<code>str()</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>escape</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The escape character (one character).</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;\\&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The escaped text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>escape</code> is not one character.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">sql_like_escape</span><span class="p">(</span><span class="s2">"50%_off"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'50\\%\\_off'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">sql_like_escape</span><span class="p">(</span><span class="s2">"a!b%"</span><span class="p">,</span> <span class="n">escape</span><span class="o">=</span><span class="s2">"!"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'a!!b!%'</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="rite.text.sanitize.strip_nul" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">strip_nul</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span></code>
 
@@ -2832,6 +3155,230 @@ strip_nul({"a\x00": ["b\x00c", 1]})</p>
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="rite.text.sanitize.strip_unprintable" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">strip_unprintable</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.strip_unprintable" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> without unprintable characters, stripped.</p>
+<p>A character stays when <code>str.isprintable</code> says so: letters,
+marks, numbers, punctuation, symbols and the ASCII space. Control
+characters (line breaks and tabs too), format characters (zero
+width, bidi controls), surrogates, private-use and unassigned code
+points and white space other than the ASCII space are dropped,
+not replaced (see <code>one_line(controls=True)</code> to turn them into
+spaces). The result is stripped, then cut at <code>limit</code>
+characters. For untrusted one-line values bound for logs, headers
+or tables (a <code>User-Agent</code>, a referrer, a file name).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The text (<code>None</code> gives <code>""</code>; others <code>str()</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>limit</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The longest result (<code>None</code>: no limit; <code>&lt;= 0</code>
+gives <code>""</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The printable text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">strip_unprintable</span><span class="p">(</span><span class="s2">"  Mozilla</span><span class="se">\x00</span><span class="s2">/5.0​</span><span class="se">\r\n</span><span class="s2"> "</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'Mozilla/5.0'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">strip_unprintable</span><span class="p">(</span><span class="s2">"abcdef"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'abc'</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="rite.text.sanitize.text_mask" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">text_mask</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">visible</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">mask_char</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'*'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.text_mask" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> with all but its last <code>visible</code> characters masked.</p>
+<p>Each hidden character becomes <code>mask_char</code>, so the length shows.
+When <code>visible</code> is zero or less, or the text is not longer than
+<code>visible</code>, everything is masked (a short secret is not shown
+whole). <code>None</code> gives <code>""</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The text (<code>str()</code> is taken).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>visible</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How many trailing characters stay visible.</p>
+              </div>
+            </td>
+            <td>
+                  <code>4</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask_char</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The masking character.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;*&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The masked text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"ghp_token123456"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'***********3456'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"1234"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'****'</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"secret"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">mask_char</span><span class="o">=</span><span class="s2">"#"</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">'######'</span>
+</span></code></pre></div>
+
 
     </div>
 
@@ -3075,6 +3622,157 @@ True</p>
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.text.sanitize.sanitize_is_secret_name" class="doc doc-heading">
+            <code>sanitize_is_secret_name</code>
+
+
+<a href="#rite.text.sanitize.sanitize_is_secret_name" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.text.sanitize.sanitize_is_secret_name--is-secret-name">Is Secret Name<a class="headerlink" href="#rite.text.sanitize.sanitize_is_secret_name--is-secret-name" title="Permanent link">&para;</a></h4>
+<p>Tell whether a field, header or variable name looks like it holds a secret.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.text.sanitize.sanitize_is_secret_name-functions">Functions:<a href="#rite.text.sanitize.sanitize_is_secret_name-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.text.sanitize.sanitize_is_secret_name.is_secret_name" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_secret_name</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">words</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">SECRET_WORDS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#rite.text.sanitize.sanitize_is_secret_name.is_secret_name" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether the name <code>key</code> holds one of the secret <code>words</code>.</p>
+<p>Name and words are compared lower-cased and without <code>-</code> and
+<code>_</code>, so <code>api_key</code>, <code>apiKey</code>, <code>X-API-Key</code> and <code>APIKEY</code>
+all hold <code>key</code>, and a word <code>api_key</code> matches <code>apiKey</code>. The
+default words are those <code>redact_secrets</code> masks parameters for
+(<code>key</code>, <code>token</code>, <code>secret</code>, <code>password</code>, <code>code</code>,
+<code>authorization</code>, <code>signature</code>); being a substring test, it
+errs towards secret (<code>monkey</code>, <code>postcode</code>). For deciding
+which log fields, GraphQL variables or settings to mask.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The name (<code>str()</code> is taken; <code>None</code> is not secret).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>words</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The secret words (blank ones are ignored).</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="rite.text.sanitize.sanitize_redact_secrets.SECRET_WORDS">SECRET_WORDS</span></code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the name looks secret.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"X-Api-Key"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">True</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"refresh_token"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">True</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"username"</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">False</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_secret_name</span><span class="p">(</span><span class="s2">"api-key"</span><span class="p">,</span> <span class="n">words</span><span class="o">=</span><span class="p">(</span><span class="s2">"apikey"</span><span class="p">,))</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">True</span>
+</span></code></pre></div>
+
 
     </div>
 
@@ -3480,6 +4178,176 @@ redact_secrets("Authorization: Bearer eyJhbGc.x.y")
 
 
 
+<h3 id="rite.text.sanitize.sanitize_sql_like_escape" class="doc doc-heading">
+            <code>sanitize_sql_like_escape</code>
+
+
+<a href="#rite.text.sanitize.sanitize_sql_like_escape" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.text.sanitize.sanitize_sql_like_escape--sql-like-escape">SQL LIKE Escape<a class="headerlink" href="#rite.text.sanitize.sanitize_sql_like_escape--sql-like-escape" title="Permanent link">&para;</a></h4>
+<p>Escape the wildcards of a text for a SQL <code>LIKE</code> pattern.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.text.sanitize.sanitize_sql_like_escape-functions">Functions:<a href="#rite.text.sanitize.sanitize_sql_like_escape-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.text.sanitize.sanitize_sql_like_escape.sql_like_escape" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">sql_like_escape</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">escape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\\</span><span class="s1">'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.sanitize_sql_like_escape.sql_like_escape" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>text</code> with the <code>LIKE</code> wildcards escaped.</p>
+<p><code>%</code> and <code>_</code> (and the escape character itself) get <code>escape</code>
+in front, so the text matches literally inside a <code>LIKE</code> or
+<code>ILIKE</code> pattern: <code>"%" + sql_like_escape(term) + "%"</code>. The
+statement must name the escape character (<code>LIKE %s ESCAPE
+'\\'</code>): PostgreSQL and MySQL default to a backslash, SQLite
+and the SQL standard have none. The value still goes in as a
+bound parameter; this is not quoting.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>text</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The search text (<code>None</code> gives <code>""</code>; others
+<code>str()</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>escape</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The escape character (one character).</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;\\&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The escaped text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>escape</code> is not one character.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">sql_like_escape</span><span class="p">(</span><span class="s2">"50%_off"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'50\\%\\_off'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">sql_like_escape</span><span class="p">(</span><span class="s2">"a!b%"</span><span class="p">,</span> <span class="n">escape</span><span class="o">=</span><span class="s2">"!"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'a!!b!%'</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
 <h3 id="rite.text.sanitize.sanitize_strip_nul" class="doc doc-heading">
             <code>sanitize_strip_nul</code>
 
@@ -3611,6 +4479,155 @@ strip_nul({"a\x00": ["b\x00c", 1]})</p>
 
 
 
+<h3 id="rite.text.sanitize.sanitize_strip_unprintable" class="doc doc-heading">
+            <code>sanitize_strip_unprintable</code>
+
+
+<a href="#rite.text.sanitize.sanitize_strip_unprintable" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.text.sanitize.sanitize_strip_unprintable--strip-unprintable">Strip Unprintable<a class="headerlink" href="#rite.text.sanitize.sanitize_strip_unprintable--strip-unprintable" title="Permanent link">&para;</a></h4>
+<p>Drop the characters that are not printable from a text.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.text.sanitize.sanitize_strip_unprintable-functions">Functions:<a href="#rite.text.sanitize.sanitize_strip_unprintable-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.text.sanitize.sanitize_strip_unprintable.strip_unprintable" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">strip_unprintable</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.sanitize_strip_unprintable.strip_unprintable" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> without unprintable characters, stripped.</p>
+<p>A character stays when <code>str.isprintable</code> says so: letters,
+marks, numbers, punctuation, symbols and the ASCII space. Control
+characters (line breaks and tabs too), format characters (zero
+width, bidi controls), surrogates, private-use and unassigned code
+points and white space other than the ASCII space are dropped,
+not replaced (see <code>one_line(controls=True)</code> to turn them into
+spaces). The result is stripped, then cut at <code>limit</code>
+characters. For untrusted one-line values bound for logs, headers
+or tables (a <code>User-Agent</code>, a referrer, a file name).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The text (<code>None</code> gives <code>""</code>; others <code>str()</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>limit</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The longest result (<code>None</code>: no limit; <code>&lt;= 0</code>
+gives <code>""</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The printable text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">strip_unprintable</span><span class="p">(</span><span class="s2">"  Mozilla</span><span class="se">\x00</span><span class="s2">/5.0​</span><span class="se">\r\n</span><span class="s2"> "</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'Mozilla/5.0'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">strip_unprintable</span><span class="p">(</span><span class="s2">"abcdef"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'abc'</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
 <h3 id="rite.text.sanitize.sanitize_text" class="doc doc-heading">
             <code>sanitize_text</code>
 
@@ -3724,6 +4741,167 @@ strip_nul({"a\x00": ["b\x00c", 1]})</p>
           </tr>
       </tbody>
     </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.text.sanitize.sanitize_text_mask" class="doc doc-heading">
+            <code>sanitize_text_mask</code>
+
+
+<a href="#rite.text.sanitize.sanitize_text_mask" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.text.sanitize.sanitize_text_mask--text-mask">Text Mask<a class="headerlink" href="#rite.text.sanitize.sanitize_text_mask--text-mask" title="Permanent link">&para;</a></h4>
+<p>Mask a secret or personal value, keeping only its last characters.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.text.sanitize.sanitize_text_mask-functions">Functions:<a href="#rite.text.sanitize.sanitize_text_mask-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.text.sanitize.sanitize_text_mask.text_mask" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">text_mask</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">visible</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">mask_char</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'*'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.text.sanitize.sanitize_text_mask.text_mask" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> with all but its last <code>visible</code> characters masked.</p>
+<p>Each hidden character becomes <code>mask_char</code>, so the length shows.
+When <code>visible</code> is zero or less, or the text is not longer than
+<code>visible</code>, everything is masked (a short secret is not shown
+whole). <code>None</code> gives <code>""</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The text (<code>str()</code> is taken).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>visible</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How many trailing characters stay visible.</p>
+              </div>
+            </td>
+            <td>
+                  <code>4</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask_char</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The masking character.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;*&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The masked text.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"ghp_token123456"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'***********3456'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"1234"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'****'</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_mask</span><span class="p">(</span><span class="s2">"secret"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">mask_char</span><span class="o">=</span><span class="s2">"#"</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">'######'</span>
+</span></code></pre></div>
 
 
     </div>

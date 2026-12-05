@@ -2095,6 +2095,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.conversion.formats.formats_base64url_uint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        formats_base64url_uint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.conversion.formats.formats_data_url_decode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3396,6 +3407,155 @@ JWTs, PKCE challenges and cursors use it.</p>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'-_8'</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">formats_base64url_encode</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\xfb\xff</span><span class="s2">"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">'-_8='</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.conversion.formats.formats_base64url_uint" class="doc doc-heading">
+            <code>formats_base64url_uint</code>
+
+
+<a href="#rite.conversion.formats.formats_base64url_uint" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.conversion.formats.formats_base64url_uint--base64url-uint">Base64url UInt<a class="headerlink" href="#rite.conversion.formats.formats_base64url_uint--base64url-uint" title="Permanent link">&para;</a></h4>
+<p>Encode a non-negative integer as JWA <code>Base64urlUInt</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.conversion.formats.formats_base64url_uint-functions">Functions:<a href="#rite.conversion.formats.formats_base64url_uint-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.conversion.formats.formats_base64url_uint.formats_base64url_uint" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">formats_base64url_uint</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.conversion.formats.formats_base64url_uint.formats_base64url_uint" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> as a <code>Base64urlUInt</code> (RFC 7518 section 2).</p>
+<p>The shortest big-endian bytes of the integer (one zero byte for
+<code>0</code>), base64url-encoded without padding: the form of <code>n</code>,
+<code>e</code> and the other integers of a JSON Web Key.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A non-negative <code>int</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The encoded value.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a negative value or a non-int.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">formats_base64url_uint</span><span class="p">(</span><span class="mi">65537</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'AQAB'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">formats_base64url_uint</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'AA'</span>
 </span></code></pre></div>
 
 

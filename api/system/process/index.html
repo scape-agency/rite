@@ -2051,10 +2051,43 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.system.process.process_kill_group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process_kill_group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.system.process.process_limit_memory" class="md-nav__link">
     <span class="md-ellipsis">
       
         process_limit_memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.system.process.process_malloc_trim" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process_malloc_trim
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.system.process.process_prlimit_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process_prlimit_command
       
     </span>
   </a>
@@ -2672,6 +2705,136 @@ raised CalledProcessError.</p>
 
 
 
+<h3 id="rite.system.process.process_kill_group" class="doc doc-heading">
+            <code>process_kill_group</code>
+
+
+<a href="#rite.system.process.process_kill_group" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.system.process.process_kill_group--process-kill-group">Process Kill Group<a class="headerlink" href="#rite.system.process.process_kill_group--process-kill-group" title="Permanent link">&para;</a></h4>
+<p>Kill a child process and everything it started, and reap it.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.system.process.process_kill_group-functions">Functions:<a href="#rite.system.process.process_kill_group-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.system.process.process_kill_group.process_kill_group" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">process_kill_group</span><span class="p">(</span><span class="n">proc</span><span class="p">:</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#rite.system.process.process_kill_group.process_kill_group" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Kill <code>proc</code>'s process group with <code>SIGKILL</code>, then reap it.</p>
+<p>For a child started with <code>start_new_session=True</code> (or
+<code>process_group=0</code>), whose process group id is its pid: the
+whole group goes, so the grandchildren a tool spawned (a shell, a
+renderer's helpers) do not linger after a timeout. When the group
+cannot be signalled (no such group) only <code>proc</code> is killed; on
+Windows, which has no process groups, <code>proc.kill()</code>
+(<code>TerminateProcess</code>) is used, so its children are not killed. A
+child that was already reaped is not signalled at all, as its pid
+may have been reused. <code>wait</code> reaps the child, so it does not stay
+a zombie.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>proc</code>
+            </td>
+            <td>
+                  <code><span title="subprocess.Popen">Popen</span>[<span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The child process.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>wait</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Wait for the child to exit after the signal.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">child</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">... </span>    <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="s2">"import time; time.sleep(60)"</span><span class="p">],</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">... </span>    <span class="n">start_new_session</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">... </span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">process_kill_group</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">child</span><span class="o">.</span><span class="n">returncode</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">True</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
 <h3 id="rite.system.process.process_limit_memory" class="doc doc-heading">
             <code>process_limit_memory</code>
 
@@ -2807,6 +2970,313 @@ False</p>
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.system.process.process_malloc_trim" class="doc doc-heading">
+            <code>process_malloc_trim</code>
+
+
+<a href="#rite.system.process.process_malloc_trim" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.system.process.process_malloc_trim--process-malloc-trim">Process Malloc Trim<a class="headerlink" href="#rite.system.process.process_malloc_trim--process-malloc-trim" title="Permanent link">&para;</a></h4>
+<p>Give free heap pages back to the system (glibc <code>malloc_trim</code>).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.system.process.process_malloc_trim-functions">Functions:<a href="#rite.system.process.process_malloc_trim-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.system.process.process_malloc_trim.process_malloc_trim" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">process_malloc_trim</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#rite.system.process.process_malloc_trim.process_malloc_trim" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the allocator's free memory to the system, where possible.</p>
+<p>glibc keeps freed heap blocks in per-thread arenas for reuse, so
+a long-running worker's resident size stays at its peak after a
+big job. <code>malloc_trim(0)</code> hands the free pages back. The libc
+function is looked up once; on other platforms and C libraries
+(macOS, musl) this does nothing. Never raises. Run
+<code>gc.collect()</code> first to free unreachable Python objects.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>True</code> when <code>malloc_trim</code> was there and ran, <code>False</code></p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>otherwise.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">process_malloc_trim</span><span class="p">(),</span> <span class="nb">bool</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">True</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.system.process.process_prlimit_command" class="doc doc-heading">
+            <code>process_prlimit_command</code>
+
+
+<a href="#rite.system.process.process_prlimit_command" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.system.process.process_prlimit_command--process-prlimit-command">Process Prlimit Command<a class="headerlink" href="#rite.system.process.process_prlimit_command--process-prlimit-command" title="Permanent link">&para;</a></h4>
+<p>Put a command behind <code>prlimit</code> (util-linux) to cap its resources.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.system.process.process_prlimit_command-functions">Functions:<a href="#rite.system.process.process_prlimit_command-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.system.process.process_prlimit_command.process_prlimit_command" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">process_prlimit_command</span><span class="p">(</span><span class="n">cmd</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cpu_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">file_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memory_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span></code>
+
+<a href="#rite.system.process.process_prlimit_command.process_prlimit_command" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>cmd</code> behind <code>prlimit</code> with the given limits.</p>
+<p>On Linux with <code>prlimit</code> on the <code>PATH</code> the command becomes
+<code>prlimit --cpu=… --fsize=… --as=… -- cmd…</code>, so the program
+(and what it starts) is killed after <code>cpu_seconds</code> of CPU time,
+cannot write a file larger than <code>file_bytes</code> and cannot map
+more than <code>memory_bytes</code> of address space. Elsewhere, without
+<code>prlimit</code> or without any limit, <code>cmd</code> comes back as a new
+list, unchanged: the limits are a safety net, not a guarantee.
+Fractions are rounded up.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cmd</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The command and its arguments.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cpu_seconds</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>CPU time limit (<code>RLIMIT_CPU</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>file_bytes</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest file the process may write
+(<code>RLIMIT_FSIZE</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>memory_bytes</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Address space limit (<code>RLIMIT_AS</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="list">list</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The command to run.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When a limit is not a positive finite number.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">process_prlimit_command</span><span class="p">([</span><span class="s2">"true"</span><span class="p">])</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">['true']</span>
+</span></code></pre></div>
+
 
     </div>
 

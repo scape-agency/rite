@@ -2046,6 +2046,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rite.reflection.importing.importing_is_available" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        importing_is_available
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.reflection.importing.importing_load_class" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2183,6 +2194,139 @@ importing_load_class("collections.OrderedDict")
 </div>
 
 <h2 id="rite.reflection.importing-modules">Modules<a href="#rite.reflection.importing-modules" class="headerlink" title="Permanent link">&para;</a></h2>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.reflection.importing.importing_is_available" class="doc doc-heading">
+            <code>importing_is_available</code>
+
+
+<a href="#rite.reflection.importing.importing_is_available" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.reflection.importing.importing_is_available--importing-is-available">Importing Is Available<a class="headerlink" href="#rite.reflection.importing.importing_is_available--importing-is-available" title="Permanent link">&para;</a></h4>
+<p>Tell whether a module can be imported, without importing it.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.reflection.importing.importing_is_available-functions">Functions:<a href="#rite.reflection.importing.importing_is_available-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.reflection.importing.importing_is_available.importing_is_available" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">importing_is_available</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#rite.reflection.importing.importing_is_available.importing_is_available" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether the module <code>name</code> can be found.</p>
+<p><code>importlib.util.find_spec</code> raises instead of answering for a
+dotted name whose parent package is missing or is not a package
+(<code>ModuleNotFoundError</code>), for a relative or empty name, and for
+a module whose <code>__spec__</code> is <code>None</code> (<code>ValueError</code>); all of
+these, and a name that is not a string, give <code>False</code>. The
+module itself is not imported, but for a dotted name its parent
+packages are (<code>find_spec</code> needs their <code>__path__</code>).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An absolute module name (<code>"zoneinfo"</code>,
+<code>"chimp.stability"</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the module can be imported.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">importing_is_available</span><span class="p">(</span><span class="s2">"json"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">True</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">importing_is_available</span><span class="p">(</span><span class="s2">"no_such_package.sub"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">False</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">importing_is_available</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">False</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 

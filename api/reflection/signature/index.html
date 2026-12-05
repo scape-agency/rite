@@ -2018,6 +2018,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rite.reflection.signature.signature_accepts_keyword" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        signature_accepts_keyword
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.reflection.signature.signature_get_parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2044,6 +2055,17 @@
     <span class="md-ellipsis">
       
         signature_get_signature
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.reflection.signature.signature_keyword_names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        signature_keyword_names
       
     </span>
   </a>
@@ -2127,6 +2149,171 @@ len(sig.parameters)
 
 
 <h2 id="rite.reflection.signature-modules">Modules<a href="#rite.reflection.signature-modules" class="headerlink" title="Permanent link">&para;</a></h2>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.reflection.signature.signature_accepts_keyword" class="doc doc-heading">
+            <code>signature_accepts_keyword</code>
+
+
+<a href="#rite.reflection.signature.signature_accepts_keyword" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.reflection.signature.signature_accepts_keyword--signature-accepts-keyword">Signature Accepts Keyword<a class="headerlink" href="#rite.reflection.signature.signature_accepts_keyword--signature-accepts-keyword" title="Permanent link">&para;</a></h4>
+<p>Tell whether a callable can be called with a given keyword argument.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.reflection.signature.signature_accepts_keyword-functions">Functions:<a href="#rite.reflection.signature.signature_accepts_keyword-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.reflection.signature.signature_accepts_keyword.signature_accepts_keyword" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">signature_accepts_keyword</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unknown</span><span class="p">:</span> <span class="n">_Unknown</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">_Unknown</span></code>
+
+<a href="#rite.reflection.signature.signature_accepts_keyword.signature_accepts_keyword" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return whether <code>fn(**{name: value})</code> is accepted.</p>
+<p>A parameter called <code>name</code> counts when it can be passed by
+keyword (positional-or-keyword or keyword-only; a positional-only
+one does not), and so does any <code>**kwargs</code>. For a class the
+<code>__init__</code> parameters are read, without <code>self</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>fn</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The callable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The keyword.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>unknown</code>
+            </td>
+            <td>
+                  <code><span title="rite.reflection.signature.signature_accepts_keyword._Unknown">_Unknown</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What to return when the signature cannot be read (a
+builtin without one, something not callable).</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span> | <span title="rite.reflection.signature.signature_accepts_keyword._Unknown">_Unknown</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the keyword is accepted, or <code>unknown</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span> <span class="o">...</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">signature_accepts_keyword</span><span class="p">(</span><span class="n">chat</span><span class="p">,</span> <span class="s2">"max_tokens"</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="go">True</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">signature_accepts_keyword</span><span class="p">(</span><span class="k">lambda</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="n">kw</span><span class="p">,</span> <span class="s2">"anything"</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="go">True</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">signature_accepts_keyword</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="o">/</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">False</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">signature_accepts_keyword</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="n">unknown</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="go">True</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 
@@ -2545,6 +2732,155 @@ str(sig)
   <p>Uses inspect.signature.
 Returns Signature object.</p>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.reflection.signature.signature_keyword_names" class="doc doc-heading">
+            <code>signature_keyword_names</code>
+
+
+<a href="#rite.reflection.signature.signature_keyword_names" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.reflection.signature.signature_keyword_names--signature-keyword-names">Signature Keyword Names<a class="headerlink" href="#rite.reflection.signature.signature_keyword_names--signature-keyword-names" title="Permanent link">&para;</a></h4>
+<p>List the parameters of a callable that can be passed by keyword.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.reflection.signature.signature_keyword_names-functions">Functions:<a href="#rite.reflection.signature.signature_keyword_names-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.reflection.signature.signature_keyword_names.signature_keyword_names" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">signature_keyword_names</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unknown</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span></code>
+
+<a href="#rite.reflection.signature.signature_keyword_names.signature_keyword_names" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the keyword parameter names of <code>fn</code> and its <code>**kwargs</code>.</p>
+<p>The names are those of positional-or-keyword and keyword-only
+parameters (positional-only ones and <code>*args</code> are left out).
+The second item tells whether <code>fn</code> takes <code>**kwargs</code>, so any
+other keyword is accepted too. For a class the <code>__init__</code>
+parameters are read, without <code>self</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>fn</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The callable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>unknown</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The second item when the signature cannot be read
+(a builtin without one, something not callable); the
+names are then empty. Pass <code>True</code> to treat such a
+callable as accepting anything.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="frozenset">frozenset</span>[<span title="str">str</span>], <span title="bool">bool</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(names, takes_var_keyword)</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">form</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">files</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">):</span> <span class="o">...</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">signature_keyword_names</span><span class="p">(</span><span class="n">form</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="n">rest</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">(['files'], True)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">signature_keyword_names</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="n">unknown</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">(frozenset(), True)</span>
+</span></code></pre></div>
+
 
     </div>
 

@@ -2045,6 +2045,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.text.analysis.text_levenshtein" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        text_levenshtein
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.text.analysis.word_count" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2834,6 +2845,150 @@ True</p>
 </blockquote>
 </blockquote>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.text.analysis.text_levenshtein" class="doc doc-heading">
+            <code>text_levenshtein</code>
+
+
+<a href="#rite.text.analysis.text_levenshtein" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.text.analysis.text_levenshtein--text-levenshtein">Text Levenshtein<a class="headerlink" href="#rite.text.analysis.text_levenshtein--text-levenshtein" title="Permanent link">&para;</a></h4>
+<p>The edit distance between two texts.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.text.analysis.text_levenshtein-functions">Functions:<a href="#rite.text.analysis.text_levenshtein-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.text.analysis.text_levenshtein.text_levenshtein" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">text_levenshtein</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+<a href="#rite.text.analysis.text_levenshtein.text_levenshtein" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the Levenshtein distance between <code>a</code> and <code>b</code>.</p>
+<p>The least number of single-character insertions, deletions and
+substitutions that turn one text into the other. Characters are
+compared as they are (fold case or accents first to ignore them).
+Time is the product of the lengths and memory the shorter one, so
+cap the input length for untrusted text.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>a</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A text.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>b</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Another text.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The edit distance.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_levenshtein</span><span class="p">(</span><span class="s2">"kitten"</span><span class="p">,</span> <span class="s2">"sitting"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">3</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">text_levenshtein</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"abc"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">3</span>
+</span></code></pre></div>
+
 
     </div>
 

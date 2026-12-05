@@ -2018,6 +2018,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rite.conversion.types.types_int_to_bytes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        types_int_to_bytes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.conversion.types.types_is_number" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2262,6 +2273,173 @@ types_to_list((1, 2, 3))
 
 
 <h2 id="rite.conversion.types-modules">Modules<a href="#rite.conversion.types-modules" class="headerlink" title="Permanent link">&para;</a></h2>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.conversion.types.types_int_to_bytes" class="doc doc-heading">
+            <code>types_int_to_bytes</code>
+
+
+<a href="#rite.conversion.types.types_int_to_bytes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.conversion.types.types_int_to_bytes--int-to-bytes">Int To Bytes<a class="headerlink" href="#rite.conversion.types.types_int_to_bytes--int-to-bytes" title="Permanent link">&para;</a></h4>
+<p>Write a non-negative integer as big-endian bytes.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.conversion.types.types_int_to_bytes-functions">Functions:<a href="#rite.conversion.types.types_int_to_bytes-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.conversion.types.types_int_to_bytes.types_int_to_bytes" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">types_int_to_bytes</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span></code>
+
+<a href="#rite.conversion.types.types_int_to_bytes.types_int_to_bytes" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>value</code> as unsigned big-endian bytes.</p>
+<p>Without <code>length</code> the shortest form is used, at least one byte
+(<code>0</code> is <code>b"\x00"</code>), as JWK and JWA want for RSA moduli and
+exponents; with <code>length</code> the bytes are left-padded with zeros
+to it (a fixed-size EC coordinate).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A non-negative <code>int</code> (<code>bool</code> is refused).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>length</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exact number of bytes, or <code>None</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bytes">bytes</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The bytes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a negative value, a non-int, or a <code>length</code>
+that is too short for the value.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_int_to_bytes</span><span class="p">(</span><span class="mi">65537</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">b'\x01\x00\x01'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_int_to_bytes</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">b'\x00\x00\x00\x01'</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 
@@ -4826,7 +5004,9 @@ types_to_str(None)
 types_to_tuple([1, 2, 3])
 (1, 2, 3)
 types_to_tuple("hello")
-('h', 'e', 'l', 'l', 'o')</p>
+('h', 'e', 'l', 'l', 'o')
+types_to_tuple("hello", split_strings=False)
+('hello',)</p>
 </blockquote>
 </blockquote>
 </blockquote>
@@ -4855,7 +5035,7 @@ types_to_tuple("hello")
 
 
 <h5 id="rite.conversion.types.types_to_tuple.types_to_tuple" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">types_to_tuple</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">types_to_tuple</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">split_strings</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></code>
 
 <a href="#rite.conversion.types.types_to_tuple.types_to_tuple" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -4892,6 +5072,25 @@ types_to_tuple("hello")
                 <em>required</em>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>split_strings</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If True (the default, kept for compatibility), a
+string becomes a tuple of its characters; if False, strings,
+bytes and bytearrays are wrapped whole, as <code>types_to_list</code>
+does by default. Bytes are wrapped either way.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -4926,8 +5125,10 @@ types_to_tuple("hello")
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">(1, 2, 3)</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_to_tuple</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">('h', 'e', 'l', 'l', 'o')</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_to_tuple</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">(42,)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_to_tuple</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">,</span> <span class="n">split_strings</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">('hello',)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">types_to_tuple</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">(42,)</span>
 </span></code></pre></div>
 
 

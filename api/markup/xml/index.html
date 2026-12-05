@@ -2023,6 +2023,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.markup.xml.xml_local_name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        xml_local_name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.markup.xml.xml_parse_safe" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2445,6 +2456,138 @@ so is input longer than <code>max_bytes</code> characters.</p>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="go">&lt;root&gt;</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">  &lt;child&gt;text&lt;/child&gt;</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="go">&lt;/root&gt;</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.markup.xml.xml_local_name" class="doc doc-heading">
+            <code>xml_local_name</code>
+
+
+<a href="#rite.markup.xml.xml_local_name" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.markup.xml.xml_local_name--xml-local-name">XML Local Name<a class="headerlink" href="#rite.markup.xml.xml_local_name--xml-local-name" title="Permanent link">&para;</a></h4>
+<p>The local name of an ElementTree tag, without its <code>{namespace}</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.markup.xml.xml_local_name-functions">Functions:<a href="#rite.markup.xml.xml_local_name-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.markup.xml.xml_local_name.xml_local_name" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">xml_local_name</span><span class="p">(</span><span class="n">tag</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.markup.xml.xml_local_name.xml_local_name" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the local name of an ElementTree tag.</p>
+<p>ElementTree writes a namespaced tag as <code>{uri}name</code>; the part
+after the closing brace is returned, a tag without a namespace as
+it is. Comments and processing instructions have a function, not
+a string, as their tag; they (and anything else that is not a
+string) give <code>""</code>, so a loop over <code>element.iter()</code> can skip
+them without an <code>AttributeError</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>tag</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An element's <code>tag</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The local name, or <code>""</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">xml_local_name</span><span class="p">(</span><span class="s2">"{http://www.opengis.net/gml/3.2}Point"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'Point'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">xml_local_name</span><span class="p">(</span><span class="s2">"Point"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'Point'</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="kn">import</span> <span class="n">Comment</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">xml_local_name</span><span class="p">(</span><span class="n">Comment</span><span class="p">(</span><span class="s2">"note"</span><span class="p">)</span><span class="o">.</span><span class="n">tag</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="go">''</span>
 </span></code></pre></div>
 
 

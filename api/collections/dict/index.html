@@ -919,6 +919,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rite.collections.dict.dict_check_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dict_check_keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.collections.dict.dict_deep_get" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2272,6 +2283,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#rite.collections.dict.dict_check_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dict_check_keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.collections.dict.dict_deep_get" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2475,6 +2497,185 @@ dict_filter({"a": 1, "b": 2}, lambda k, v: v &gt; 1)</p>
 
 
 <h2 id="rite.collections.dict-modules">Modules<a href="#rite.collections.dict-modules" class="headerlink" title="Permanent link">&para;</a></h2>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.collections.dict.dict_check_keys" class="doc doc-heading">
+            <code>dict_check_keys</code>
+
+
+<a href="#rite.collections.dict.dict_check_keys" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.collections.dict.dict_check_keys--dict-check-keys">Dict Check Keys<a class="headerlink" href="#rite.collections.dict.dict_check_keys--dict-check-keys" title="Permanent link">&para;</a></h4>
+<p>Refuse an object with missing or unknown keys (imported files, payloads).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.collections.dict.dict_check_keys-functions">Functions:<a href="#rite.collections.dict.dict_check_keys-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.collections.dict.dict_check_keys.dict_check_keys" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">dict_check_keys</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">required</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">allowed</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'data'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#rite.collections.dict.dict_check_keys.dict_check_keys" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Raise <code>ValueError</code> when <code>data</code> misses or has unexpected keys.</p>
+<p>Every key in <code>required</code> must be present. When <code>allowed</code> is
+given, every key must be in <code>allowed</code> or <code>required</code>; with
+<code>None</code> other keys are fine. Missing keys are reported in the
+order of <code>required</code>, unknown ones sorted. <code>path</code> names the
+object in the message (<code>questions[2].options</code>), so the error
+can be shown to whoever wrote the file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The object (a mapping).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>required</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Keys that must be present.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>allowed</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Keys that may be present (besides the required ones).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the object is, for the message.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;data&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>data</code> is not a mapping, misses a required
+key or has an unknown one.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">dict_check_keys</span><span class="p">({</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">},</span> <span class="p">[</span><span class="s2">"title"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"text"</span><span class="p">])</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">dict_check_keys</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">},</span> <span class="p">[</span><span class="s2">"title"</span><span class="p">],</span> <span class="n">path</span><span class="o">=</span><span class="s2">"survey"</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gt">Traceback (most recent call last):</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c">...</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gr">ValueError</span>: <span class="n">survey misses required key(s): ['title'].</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 

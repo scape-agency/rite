@@ -2193,7 +2193,8 @@ text_pad_left("5", 3, "0")
     <div class="doc doc-contents ">
 
         <h4 id="rite.text.manipulation.text_clip--text-clip">Text Clip<a class="headerlink" href="#rite.text.manipulation.text_clip--text-clip" title="Permanent link">&para;</a></h4>
-<p>Strip a text and cut it hard at a limit, NULs left out.</p>
+<p>Strip a text and cut it hard at a limit, NULs left out and line breaks
+folded to LF.</p>
 
 
 
@@ -2228,8 +2229,10 @@ text_pad_left("5", 3, "0")
 
         <p>Return <code>value</code> stripped and cut at <code>limit</code> characters.</p>
 <p>NUL characters are left out first (PostgreSQL refuses them). Line
-breaks stay; no ellipsis is added (see <code>one_line</code> and
-<code>text_excerpt</code> for that). <code>None</code> gives <code>""</code>.</p>
+breaks stay, but CRLF and a lone CR become LF, so text pasted from
+Windows or posted from a <code>&lt;textarea&gt;</code> (which sends CRLF) is stored
+and counted the same as typed text; no ellipsis is added (see
+<code>one_line</code> and <code>text_excerpt</code> for that). <code>None</code> gives <code>""</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2310,7 +2313,9 @@ breaks stay; no ellipsis is added (see <code>one_line</code> and
 <p>text_clip("  hello world  ", 5)
 'hello'
 text_clip(None, 5)
-''</p>
+''
+text_clip("a\r\nb\rc", 10)
+'a\nb\nc'</p>
 </blockquote>
 </blockquote>
 </blockquote>
