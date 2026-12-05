@@ -236,6 +236,17 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   `obj[name]` from a mapping, else `obj.<name>`.
 * reflection: `inspection_qualified_name(obj)` gives
   `module.qualname`, or `repr(obj)` for objects without both.
+* temporal: `timezone_assume_utc` attaches UTC to a naive datetime
+  (aware ones and `None` unchanged); `timezone_to_naive_utc`
+  converts an aware datetime to UTC and drops the offset (naive ones
+  and `None` unchanged).
+* temporal: `datetime_parse_rfc3339(value, *, to_utc=True)` reads only
+  the RFC 3339 date-time (`T`/`t`, `Z`/`z` or `±HH:MM`, ASCII digits)
+  and gives `None` for anything else, out-of-range fields and leap
+  seconds included; fractions are cut to microseconds.
+* temporal: `duration_parse_timestamp` reads `[hh:]mm:ss[.,]mmm`
+  (WebVTT, SubRip) in seconds; minutes and seconds above 59 give
+  `None`.
 
 ### 🐛 Bug Fixes
 

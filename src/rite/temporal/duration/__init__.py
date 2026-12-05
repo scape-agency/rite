@@ -38,6 +38,7 @@ from .duration_from_hours import duration_from_hours
 from .duration_from_minutes import duration_from_minutes
 from .duration_from_seconds import duration_from_seconds
 from .duration_parse import duration_parse
+from .duration_parse_timestamp import duration_parse_timestamp
 from .duration_to_seconds import duration_to_seconds
 
 # =============================================================================
@@ -54,5 +55,6 @@ __all__: list[str] = [
     "duration_from_minutes",
     "duration_from_seconds",
     "duration_parse",
+    "duration_parse_timestamp",
     "duration_to_seconds",
 ]

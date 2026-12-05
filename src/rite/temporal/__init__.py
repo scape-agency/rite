@@ -66,6 +66,7 @@ from .datetime import (
     datetime_parse,
     datetime_parse_iso,
     datetime_parse_lenient,
+    datetime_parse_rfc3339,
     datetime_to_timestamp,
 )
 from .duration import (
@@ -78,6 +79,7 @@ from .duration import (
     duration_from_minutes,
     duration_from_seconds,
     duration_parse,
+    duration_parse_timestamp,
     duration_to_seconds,
 )
 from .formatting import (
@@ -90,11 +92,13 @@ from .formatting import (
 from .range import range_clamp_dates
 from .timezone import (
     timezone_as_utc_instant,
+    timezone_assume_utc,
     timezone_convert,
     timezone_format_offset,
     timezone_get,
     timezone_list,
     timezone_normalize_wall_time,
+    timezone_to_naive_utc,
 )
 
 # =============================================================================
@@ -112,6 +116,7 @@ __all__: list[str] = [
     "datetime_parse_iso",
     "datetime_parse_lenient",
     "datetime_to_timestamp",
+    "datetime_parse_rfc3339",
     # Duration
     "duration_format",
     "duration_format_clock",
@@ -123,6 +128,7 @@ __all__: list[str] = [
     "duration_from_seconds",
     "duration_parse",
     "duration_to_seconds",
+    "duration_parse_timestamp",
     # Timezone
     "timezone_as_utc_instant",
     "timezone_convert",
@@ -130,6 +136,8 @@ __all__: list[str] = [
     "timezone_get",
     "timezone_list",
     "timezone_normalize_wall_time",
+    "timezone_assume_utc",
+    "timezone_to_naive_utc",
     # Calendar
     "calendar_add_business_days",
     "calendar_add_months",

@@ -40,6 +40,7 @@ from .datetime_parse_lenient import (
     LENIENT_DATETIME_EMPTY,
     LENIENT_DATETIME_FORMATS,
 )
+from .datetime_parse_rfc3339 import datetime_parse_rfc3339
 from .datetime_to_timestamp import datetime_to_timestamp
 
 # =============================================================================
@@ -57,5 +58,6 @@ __all__: list[str] = [
     "datetime_parse",
     "datetime_parse_iso",
     "datetime_parse_lenient",
+    "datetime_parse_rfc3339",
     "datetime_to_timestamp",
 ]
