@@ -216,3 +216,25 @@ def test_max_probe() -> None:
     data = b"x" * 600 + b"%PDF-1.4"
     assert mimetype_sniff(data) == "application/pdf"
     assert mimetype_sniff(data, max_probe=512) is None
+
+
+@pytest.mark.parametrize(
+    ("box", "expected"),
+    [
+        (b"ftypheic", "image/heic"),
+        (b"ftypisom", "video/mp4"),
+        (b"ftypqt  ", "video/quicktime"),
+        (b"moov\x00\x00\x00\x6c", "video/quicktime"),
+        (b"ftypzzzz", None),
+    ],
+)
+def test_256_byte_box_is_not_ico(box: bytes, expected: str | None) -> None:
+    """A 256-byte ISO box (size 00 00 01 00) is not taken for an ICO."""
+    data = (256).to_bytes(4, "big") + box + b"\x00" * 244
+    assert mimetype_sniff(data) == expected
+
+
+def test_ico_with_directory_entry() -> None:
+    """A real ICO header with its first directory entry stays an ICO."""
+    data = b"\x00\x00\x01\x00\x01\x00" + b"\x10\x10\x00\x00\x01\x00"
+    assert mimetype_sniff(data + b"\x20\x00" * 4) == "image/vnd.microsoft.icon"

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+* Windows: a pipe or socket descriptor counts as a stream in
+  `file_handle_size` and `mimetype_read_head_bytes`; `process_cgroup_bytes`
+  refuses names with a root or drive; `path_safe_join` joins `Path` bases
+  in POSIX form.
+* `mimetype_sniff`: an ISO media box of exactly 256 bytes (size
+  `00 00 01 00`) is sniffed by its `ftyp`/atom type, not as an ICO.
+
 ### 📦 Build
 
 * mypy 2.4 (`mypy>=2.4.1,<3`); Dependabot no longer ignores mypy 2.

@@ -24,6 +24,8 @@ import re
 # Constants
 # =============================================================================
 
+_ICO = "image/vnd.microsoft.icon"
+
 _SIGNATURES: tuple[tuple[bytes, str], ...] = (
     (b"\x89PNG\r\n\x1a\n", "image/png"),
     (b"\xff\xd8\xff", "image/jpeg"),
@@ -31,7 +33,7 @@ _SIGNATURES: tuple[tuple[bytes, str], ...] = (
     (b"GIF89a", "image/gif"),
     (b"II*\x00", "image/tiff"),
     (b"MM\x00*", "image/tiff"),
-    (b"\x00\x00\x01\x00", "image/vnd.microsoft.icon"),
+    (b"\x00\x00\x01\x00", _ICO),
     (b"8BPS", "image/vnd.adobe.photoshop"),
     (b"\xff\x0a", "image/jxl"),
     (b"\x00\x00\x00\x0cJXL \r\n\x87\n", "image/jxl"),
@@ -260,6 +262,20 @@ def _markup(data: bytes) -> str | None:
     return None
 
 
+def _signature(data: bytes) -> tuple[bool, str | None]:
+    """Return ``(True, type)`` when a fixed signature matches ``data``."""
+    for signature, mime in _SIGNATURES:
+        if data.startswith(signature):
+            # An ISO box of exactly 256 bytes starts with the ICO header
+            # bytes (size 00 00 01 00): its ftyp/atom at offset 4 wins.
+            if mime == _ICO and len(data) >= 12:
+                iso = _iso_bmff(data)
+                if iso is not None or data[4:8] == b"ftyp":
+                    return True, iso
+            return True, mime
+    return False, None
+
+
 # =============================================================================
 # Functions
 # =============================================================================
@@ -301,9 +317,9 @@ def mimetype_sniff(
         return None
     data = bytes(memoryview(buf)[:max_probe])
 
-    for signature, mime in _SIGNATURES:
-        if data.startswith(signature):
-            return mime
+    matched, mime = _signature(data)
+    if matched:
+        return mime
     if b"%PDF-" in data[:1024]:
         return "application/pdf"
     if data[:4] == b"RIFF" and len(data) >= 12:
