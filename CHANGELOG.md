@@ -208,6 +208,21 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   `bad_reference` (cell reference, column index, row number or shared
   string index); `invalid` when constructed without one. Messages are
   unchanged.
+* markup: `xml_local_name` gives an ElementTree tag without its
+  `{namespace}`, and `""` for comments and processing instructions
+  (whose tag is not a string).
+* markup: `js_json(value, **dumps_kwargs)` writes JSON that is safe
+  inside an HTML `<script>`: `<`, `>`, `&`, U+2028, U+2029 and lone
+  surrogates as `\uXXXX`.
+* markup: `pdf_escape_text` escapes a text for a PDF literal string
+  (`(`, `)`, `\` escaped; anything but printable ASCII becomes
+  `replacement`, `?` by default), in the new `rite.markup.pdf`.
+* markup: `markdown_code_span` wraps a text in a CommonMark code span
+  with a fence longer than any backtick run in it, padded where it
+  starts or ends with a backtick or a space; `""` for empty text.
+* markup: `svg_length_px` reads an absolute SVG length (`px`, `pt`,
+  `pc`, `mm`, `cm`, `in`, `q`) in CSS pixels; percentages, relative
+  units, signs, zero and non-finite values (`1e999`) give `None`.
 
 ### 🐛 Bug Fixes
 

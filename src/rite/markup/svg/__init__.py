@@ -18,6 +18,7 @@ Sanitize SVG from outside (standard library only).
 from __future__ import annotations
 
 # Import | Local Modules
+from .svg_length_px import svg_length_px
 from .svg_sanitize import SVG_NS, svg_sanitize, XLINK_NS
 
 # =============================================================================
@@ -27,5 +28,6 @@ from .svg_sanitize import SVG_NS, svg_sanitize, XLINK_NS
 __all__: list[str] = [
     "SVG_NS",
     "XLINK_NS",
+    "svg_length_px",
     "svg_sanitize",
 ]

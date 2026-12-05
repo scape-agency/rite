@@ -13,11 +13,14 @@ Submodules
 - entities: HTML entity encoding
 - html: HTML escaping, unescaping, shown text, element removal
 - ical: iCalendar/vCard text escaping, line folding, UTC times, VTIMEZONE
-- js: JavaScript string literals and one-line comments
-- markdown: Markdown escaping, safe subset to HTML, to text, title split
+- js: JavaScript string literals, script-safe JSON and one-line comments
+- markdown: Markdown escaping, code spans, safe subset to HTML, to text,
+  title split
+- pdf: Text for PDF literal strings
 - sanitize: URL, data-image, filename, HTML (allowlist) and CSS sanitization
-- svg: SVG sanitization
-- xml: XML escaping, invalid-character stripping, safe parsing, formatting
+- svg: SVG sanitization, lengths in pixels
+- xml: XML escaping, invalid-character stripping, safe parsing, formatting,
+  local names
 
 Examples
 --------
@@ -61,13 +64,15 @@ from .ical import (
     MAX_LINE_OCTETS,
     MAX_VTIMEZONE_SPAN_YEARS,
 )
-from .js import js_comment, js_string
+from .js import js_comment, js_json, js_string
 from .markdown import (
+    markdown_code_span,
     markdown_escape,
     markdown_split_title,
     markdown_to_html,
     markdown_to_text,
 )
+from .pdf import pdf_escape_text
 from .sanitize import (
     ALLOWED_ATTRIBUTES,
     ALLOWED_TAGS,
@@ -83,17 +88,14 @@ from .sanitize import (
     sanitize_html,
     sanitize_url,
 )
-from .svg import (
-    SVG_NS,
-    svg_sanitize,
-    XLINK_NS,
-)
+from .svg import svg_length_px, SVG_NS, svg_sanitize, XLINK_NS
 from .xml import (
     MAX_XML_BYTES,
     XML_DECLARATIONS,
     xml_escape,
     xml_format,
     XML_INVALID,
+    xml_local_name,
     xml_parse_safe,
     xml_strip_invalid,
     xml_unescape,
@@ -134,18 +136,23 @@ __all__: list[str] = [
     "ical_unescape_text",
     "ical_unfold_lines",
     "js_comment",
+    "js_json",
     "js_string",
+    "markdown_code_span",
     "markdown_escape",
     "markdown_split_title",
     "markdown_to_html",
     "markdown_to_text",
+    "pdf_escape_text",
     "sanitize_css",
     "sanitize_data_image",
     "sanitize_html",
     "sanitize_url",
+    "svg_length_px",
     "svg_sanitize",
     "xml_escape",
     "xml_format",
+    "xml_local_name",
     "xml_parse_safe",
     "xml_strip_invalid",
     "xml_unescape",

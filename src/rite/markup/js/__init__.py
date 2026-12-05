@@ -21,6 +21,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .js_comment import js_comment
+from .js_json import js_json
 from .js_string import js_string
 
 # =============================================================================
@@ -29,5 +30,6 @@ from .js_string import js_string
 
 __all__: list[str] = [
     "js_comment",
+    "js_json",
     "js_string",
 ]
