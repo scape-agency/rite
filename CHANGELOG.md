@@ -188,6 +188,10 @@ All notable changes to this project will be documented in this file.
   (`"/ok\x85"`), a no-break space or a Unicode line separator passed
   before, as `str.strip()` removed it. `\x1c`–`\x1f` at the ends are now
   refused as control characters.
+* temporal: the `calendar_weekday` doctests compare `int(...)`, so they
+  pass on Python 3.12+ too, where `calendar.weekday` returns a
+  `calendar.Day` member (repr `calendar.FRIDAY`); the function is
+  unchanged.
 
 ### ✅ Tests
 
