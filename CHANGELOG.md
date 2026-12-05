@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0-beta.1](https://github.com/scape-agency/rite/compare/v0.5.0...v0.6.0-beta.1) (2026-12-05)
+
+### ✨ Features
+
+* **collections:** dict_check_keys ([c281824](https://github.com/scape-agency/rite/commit/c281824fc13c0283b74f7927f818fe6fff4d8e9b))
+* **conversion:** types_int_to_bytes, formats_base64url_uint and types_to_tuple(split_strings=) ([b6053c9](https://github.com/scape-agency/rite/commit/b6053c9d050f0452c80d271e3e359aa67cadc251))
+* **crypto:** uuid_parse and random_password ([6778adc](https://github.com/scape-agency/rite/commit/6778adc270dad9f49abcbb9a66327c0737d8f756))
+* **filesystem:** filename_random ([60fffa6](https://github.com/scape-agency/rite/commit/60fffa6c9b3dda0677604977d122a77b69c11900))
+* **functional:** asyncio_run_sync and asyncio_keep_alive ([e4e682d](https://github.com/scape-agency/rite/commit/e4e682da422d20da2bf4cb7d4bdf2667c79ecc3a))
+* **markup:** xml_local_name, js_json, pdf_escape_text, markdown_code_span and svg_length_px ([f926fb0](https://github.com/scape-agency/rite/commit/f926fb03f6954098addc207decb591693ff23fb4))
+* **net:** mime_is_json, http_header_is_safe, http_parse_etag and email_parse_tag_list ([919264a](https://github.com/scape-agency/rite/commit/919264a07fa4d69b4f327dbce8c6bbabe1545d22))
+* **numeric:** planar geometry, vector_normalize, coordinates_bearing, range_overlap, solver, format_decimal_plain ([18553b0](https://github.com/scape-agency/rite/commit/18553b0fb5b2318886dd1a1e3e44d960665b9d88))
+* **reflection:** signature keyword checks, importing_is_available, attributes_get_field, inspection_qualified_name ([ac12f6d](https://github.com/scape-agency/rite/commit/ac12f6d2aff38c7136a2458a140787abeedba222))
+* **serialization:** png_chunk, json_equal, json_loads_strict and json_schema_type_matches ([41b8a48](https://github.com/scape-agency/rite/commit/41b8a48fdc23a0f7cee05fab2791119dcbcefd50))
+* **system:** process_kill_group, process_prlimit_command and process_malloc_trim ([c9a3ca0](https://github.com/scape-agency/rite/commit/c9a3ca04171e3fec66555d71c8e41caf69e8946c))
+* **temporal:** timezone_assume_utc, timezone_to_naive_utc, datetime_parse_rfc3339 and duration_parse_timestamp ([88a6c36](https://github.com/scape-agency/rite/commit/88a6c36e571b018aad47526d65a083e5d9350bc9))
+* **text:** text_mask, strip_unprintable, is_secret_name, sql_like_escape, text_require_identifier, text_levenshtein ([f93a906](https://github.com/scape-agency/rite/commit/f93a9062f65a4a37ae81a5f471b08dc6b002f11f))
+
+### 🐛 Bug Fixes
+
+* **filesystem:** mimetype_sniff reads the HEIF brand mif2 ([2617466](https://github.com/scape-agency/rite/commit/261746647990b4b15ac032bb9cf79c3ab47779af))
+* **markup:** js_string escapes <, > and & so </script> cannot end a script ([fc1c95f](https://github.com/scape-agency/rite/commit/fc1c95fa15cf1ceecd284869c84b528705bc74fb))
+* **text:** text_clip folds CRLF and CR to LF ([5a5c1f6](https://github.com/scape-agency/rite/commit/5a5c1f6499166f2e9f21ef6b2d8122179f305738))
+
 ## [0.5.0](https://github.com/scape-agency/rite/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 Stable release of 0.4.1-beta.1 and 0.5.0-beta.1: the changes are listed under those two betas below.
