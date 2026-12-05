@@ -56,7 +56,7 @@ def dict_check_keys(
 
     Examples:
         >>> dict_check_keys({"title": "x"}, ["title"], ["text"])
-        >>> dict_check_keys({"titel": "x"}, ["title"], path="survey")
+        >>> dict_check_keys({"name": "x"}, ["title"], path="survey")
         Traceback (most recent call last):
         ...
         ValueError: survey misses required key(s): ['title'].
