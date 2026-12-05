@@ -61,7 +61,10 @@ from .process import (
     process_call,
     process_cgroup_bytes,
     process_check_output,
+    process_kill_group,
     process_limit_memory,
+    process_malloc_trim,
+    process_prlimit_command,
     process_rss_mb,
     process_run,
 )
@@ -99,6 +102,9 @@ __all__: list[str] = [
     "process_limit_memory",
     "process_rss_mb",
     "process_run",
+    "process_kill_group",
+    "process_malloc_trim",
+    "process_prlimit_command",
     # Shell
     "shell_escape",
     "shell_join",

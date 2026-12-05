@@ -274,6 +274,14 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   returns an ASCII `[A-Za-z_][A-Za-z0-9_]*` name (optionally
   `schema.name`) or raises `ValueError`; `text_levenshtein(a, b)`
   gives the edit distance.
+* system: `process_kill_group(proc, *, wait=True)` sends `SIGKILL` to
+  a child's process group (falling back to the child alone) and reaps
+  it; a child already reaped is not signalled, as its pid may have
+  been reused. `process_prlimit_command(cmd, *, cpu_seconds=,
+  file_bytes=, memory_bytes=)` puts a command behind `prlimit` on
+  Linux when it is installed (unchanged elsewhere).
+  `process_malloc_trim()` runs glibc's `malloc_trim(0)` and says
+  whether it could.
 
 ### 🐛 Bug Fixes
 
