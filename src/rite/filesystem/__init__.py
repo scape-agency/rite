@@ -75,6 +75,7 @@ from .file_extension import (
 from .file_name import (
     DATE_DIRECTIVES,
     filename_date_regex,
+    filename_random,
     filename_sanitize,
     filename_to_date,
     filename_to_datestring,
@@ -140,6 +141,7 @@ __all__: list[str] = [
     "file_write_bytes",
     "file_write_text",
     "filename_date_regex",
+    "filename_random",
     "filename_sanitize",
     "filename_to_date",
     "filename_to_datestring",

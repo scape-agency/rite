@@ -290,6 +290,9 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   `email_parse_tag_list(value, *, remove_whitespace=False)` reads a
   DKIM or DMARC `tag=value;` list (names lower-cased, first value
   wins).
+* filesystem: `filename_random(filename, folder="")` gives
+  `[folder/]<uuid4 hex>[.ext]`, the extension lower-cased and kept
+  only when it is 1 to 16 ASCII letters and digits.
 
 ### 🐛 Bug Fixes
 
