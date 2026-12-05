@@ -47,13 +47,13 @@ def _is_control(char: str) -> bool:
         char: One character.
 
     Returns:
-        ``True`` for white space, ``\\x00``-``\\x1f`` and ``\\x7f``.
+        ``True`` for white space and the ASCII control codes 0-31 and 127.
     """
     return char.isspace() or ord(char) < 32 or ord(char) == 127
 
 
 def url_hostname(value: Any, *, strip_www: bool = False) -> str:
-    """
+    r"""
     Return the lower-case host of a URL or of a bare host, or ``""``.
 
     Accepts ``https://Example.org/x``, ``//example.org``,
@@ -79,7 +79,7 @@ def url_hostname(value: Any, *, strip_www: bool = False) -> str:
         '2001:db8::1'
         >>> url_hostname("http://[::1")
         ''
-        >>> url_hostname("example.com\\r\\nQUIT")
+        >>> url_hostname("example.com\r\nQUIT")
         ''
     """
     if not isinstance(value, str):
