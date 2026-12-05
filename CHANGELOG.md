@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0](https://github.com/scape-agency/rite/compare/v0.4.0...v0.5.0) (2026-12-05)
+
+Stable release of 0.4.1-beta.1 and 0.5.0-beta.1: the changes are listed under those two betas below.
+
 ## [0.5.0-beta.1](https://github.com/scape-agency/rite/compare/v0.4.1-beta.1...v0.5.0-beta.1) (2026-12-05)
 
 ### ✨ Features
