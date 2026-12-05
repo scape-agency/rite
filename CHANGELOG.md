@@ -60,6 +60,11 @@ All notable changes to this project will be documented in this file.
   separators, private use, NUL) into a space before collapsing; `has_nul`
   tells whether a string or JSON-like structure holds a NUL (the check
   beside `strip_nul`).
+* conversion: `types_is_number`, a `TypeGuard[int | float]` that rejects
+  `bool`; `types_to_finite_float(value, what, error=)` raises (with
+  `what` in the message, `ValueError` or the given class) for NaN,
+  infinities and ints too large for a float instead of returning a
+  default.
 
 ### 📦 Build
 

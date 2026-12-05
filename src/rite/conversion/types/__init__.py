@@ -35,10 +35,12 @@ True
 from __future__ import annotations
 
 # Import | Local Modules
+from .types_is_number import types_is_number
 from .types_to_bool import FALSY, TRUTHY, types_to_bool
 from .types_to_bounded_float import types_to_bounded_float
 from .types_to_bounded_int import types_to_bounded_int
 from .types_to_dict import types_to_dict
+from .types_to_finite_float import types_to_finite_float
 from .types_to_float import types_to_float
 from .types_to_id import INT64_MAX, types_to_id
 from .types_to_int import types_to_int
@@ -61,6 +63,8 @@ __all__: list[str] = [
     # Numeric
     "types_to_int",
     "types_to_float",
+    "types_is_number",
+    "types_to_finite_float",
     "types_to_number",
     "types_to_percentage",
     "types_to_bounded_int",
