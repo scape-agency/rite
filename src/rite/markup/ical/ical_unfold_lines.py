@@ -2,7 +2,7 @@
 # Docstring
 # =============================================================================
 
-"""
+r"""
 iCalendar Unfold Lines
 ======================
 
@@ -12,7 +12,7 @@ continuation lines (RFC 5545 section 3.1, RFC 6350 section 3.2).
 Examples
 --------
 >>> from rite.markup.ical import ical_unfold_lines
->>> ical_unfold_lines("SUMMARY:Long\\r\\n  title\\r\\nEND:VEVENT\\r\\n")
+>>> ical_unfold_lines("SUMMARY:Long\r\n  title\r\nEND:VEVENT\r\n")
 ['SUMMARY:Long title', 'END:VEVENT']
 
 """

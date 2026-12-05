@@ -26,7 +26,7 @@ from datetime import datetime
 from decimal import Decimal
 import functools
 import math
-from typing import Any
+from typing import Any, cast
 import xml.etree.ElementTree as ET  # nosec B405  # DTDs refused
 
 # Import | Local Modules
@@ -46,7 +46,7 @@ from ._xlsx_package import (
     XLSX_MAX_ROWS,
     XlsxSource,
 )
-from .xlsx_column_index import XLSX_MAX_COLUMNS, xlsx_column_index
+from .xlsx_column_index import xlsx_column_index, XLSX_MAX_COLUMNS
 from .xlsx_error import XlsxError
 from .xlsx_formula import XlsxFormula
 
@@ -193,13 +193,17 @@ def _pick(workbook: Workbook, sheet: int | str) -> str:
 
 def _events(name: str, text: str) -> Iterator[tuple[str, ET.Element]]:
     """Yield the start and end events of a part, fed in chunks."""
-    parser = ET.XMLPullParser(events=("start", "end"))
+    parser: ET.XMLPullParser[ET.Element] = ET.XMLPullParser(
+        events=("start", "end")
+    )
     try:
         for start in range(0, len(text), _CHUNK):
             parser.feed(text[start : start + _CHUNK])
-            yield from parser.read_events()
+            yield from cast(
+                Iterator[tuple[str, ET.Element]], parser.read_events()
+            )
         parser.close()
-        yield from parser.read_events()
+        yield from cast(Iterator[tuple[str, ET.Element]], parser.read_events())
     except ET.ParseError as error:
         raise XlsxError(f"part {name}: unreadable XML ({error})") from error
 

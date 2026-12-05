@@ -79,10 +79,11 @@ def text_fold(
     value = ("" if text is None else str(text)).replace(NUL, "")
     if alnum_only:
         if strip_accents:
-            # Decomposed (NFKD), accents are combining marks, which are no
-            # letters, so they drop out with the rest.
+            # Decomposed (NFKD), accents are combining marks, which are
+            # no letters, so they drop out with the rest.
             value = unicodedata.normalize("NFKD", value)
-        return "".join(char for char in value.casefold() if char.isalnum())
+        folded = value.casefold()
+        return "".join(char for char in folded if char.isalnum())
     if strip_accents:
         value = text_strip_accents(value)
     value = value.casefold()

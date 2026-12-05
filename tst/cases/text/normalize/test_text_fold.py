@@ -69,6 +69,7 @@ def test_text_fold_alnum_only() -> None:
 
 def test_text_fold_alnum_only_matches_nfkd_casefold() -> None:
     """With strip_accents it equals NFKD, casefold, keep alphanumerics."""
+
     def reference(text: str) -> str:
         folded = unicodedata.normalize("NFKD", text).casefold()
         return "".join(c for c in folded if c.isalnum())

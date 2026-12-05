@@ -36,6 +36,7 @@ import zlib
 from rite.filesystem.compress.zip_read_member import zip_read_member
 from rite.markup.xml.xml_parse_safe import XML_DECLARATIONS, xml_parse_safe
 
+# Import | Local Modules
 from .xlsx_error import XlsxError
 
 # =============================================================================
@@ -129,7 +130,8 @@ def open_package(
     if isinstance(source, (bytes, bytearray, memoryview)):
         source = io.BytesIO(bytes(source))
     try:
-        archive = zipfile.ZipFile(source)
+        # The caller closes it (``with open_package(...)``).
+        archive = zipfile.ZipFile(source)  # pylint: disable=R1732
     except (zipfile.BadZipFile, OSError, ValueError) as error:
         raise XlsxError("not an .xlsx workbook") from error
     if max_unpacked_size is not None:

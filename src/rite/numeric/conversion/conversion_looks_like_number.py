@@ -46,9 +46,7 @@ def _number_pattern(currencies: tuple[str, ...]) -> re.Pattern[str]:
     currency = rf"(?:(?:{marks})\s*+)?" if marks else ""
     # Possessive white space keeps matching linear; a digit is required
     # after it anyway, so nothing that would match is lost.
-    return re.compile(
-        rf"^[+-]?\(?\s*+{currency}[\d.,' ]+\)?$", re.IGNORECASE
-    )
+    return re.compile(rf"^[+-]?\(?\s*+{currency}[\d.,' ]+\)?$", re.IGNORECASE)
 
 
 def conversion_looks_like_number(

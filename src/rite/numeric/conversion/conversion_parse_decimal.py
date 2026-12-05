@@ -157,9 +157,10 @@ def conversion_parse_decimal(
     elif isinstance(value, float):
         number = Decimal(repr(value))
     else:
-        number = _parse_text(str(value), decimal_separator, tuple(currencies))
-        if number is None:
+        parsed = _parse_text(str(value), decimal_separator, tuple(currencies))
+        if parsed is None:
             raise ValueError(f"not a number: {value!r}")
+        number = parsed
 
     if not number.is_finite():
         raise ValueError(f"not a finite number: {value!r}")

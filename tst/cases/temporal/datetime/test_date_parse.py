@@ -77,9 +77,7 @@ def test_date_parse_refused(value: object) -> None:
 
 def test_date_parse_formats() -> None:
     """The formats can be replaced or extended."""
-    assert date_parse("01/31/2026", formats=("%m/%d/%Y",)) == date(
-        2026, 1, 31
-    )
+    assert date_parse("01/31/2026", formats=("%m/%d/%Y",)) == date(2026, 1, 31)
     with pytest.raises(ValueError):
         date_parse("31-01-2026", formats=("%Y-%m-%d",))
     extended = (*DATE_FORMATS, "%Y/%m/%d")
@@ -88,8 +86,6 @@ def test_date_parse_formats() -> None:
 
 def test_date_parse_cuts_long_text_at_a_space() -> None:
     """Text over ten characters is cut at its first space (a time part)."""
-    assert date_parse("31 Jan 26", formats=("%d %b %y",)) == date(
-        2026, 1, 31
-    )
+    assert date_parse("31 Jan 26", formats=("%d %b %y",)) == date(2026, 1, 31)
     with pytest.raises(ValueError):
         date_parse("31 Jan 2026", formats=("%d %b %Y",))
