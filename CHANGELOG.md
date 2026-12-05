@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1-beta.1](https://github.com/scape-agency/rite/compare/v0.3.0...v0.3.1-beta.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* mimetype_sniff: a 256-byte ISO box is not an ICO ([2bca4b4](https://github.com/scape-agency/rite/commit/2bca4b4e8a2df3c83de0f82caa12c12f291d99e8))
+* Windows: pipes are not seekable files, rooted cgroup names refused, Path bases in POSIX form ([45e58bd](https://github.com/scape-agency/rite/commit/45e58bde88585ea9776197f3cbaa7465f40e70a6))
+
+### 📚 Documentation
+
+* sphinx -W passes, examples run against the real API ([7befd27](https://github.com/scape-agency/rite/commit/7befd27a4a287cf37ae8405ebb9ee7f0e62b408b))
+
+### 📦 Build
+
+* mypy 2.4, Dependabot stops ignoring mypy 2 ([56e6c94](https://github.com/scape-agency/rite/commit/56e6c94148181a251d630dbeed85f8ecbd33afe0))
+
 ## [Unreleased]
 
 ### 🐛 Bug Fixes
