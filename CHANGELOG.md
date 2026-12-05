@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0-beta.2](https://github.com/scape-agency/rite/compare/v0.6.0-beta.1...v0.6.0-beta.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **system:** process_kill_group works without process groups (Windows) ([187a8f5](https://github.com/scape-agency/rite/commit/187a8f5b40369e312b060fb3715d2625adf86d8b))
+
+### 📚 Documentation
+
+* **collections:** dict_check_keys example without a misspelt key ([3f66072](https://github.com/scape-agency/rite/commit/3f6607211545237d0aae3b9ce12b9a3cdaa198ee))
+
 ## [0.6.0-beta.1](https://github.com/scape-agency/rite/compare/v0.5.0...v0.6.0-beta.1) (2026-12-05)
 
 ### ✨ Features
