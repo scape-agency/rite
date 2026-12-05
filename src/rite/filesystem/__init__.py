@@ -26,7 +26,7 @@ Canonical functions are organized by domain:
 - **MIME type:** mimetype_guess, mimetype_match, mimetype_sniff,
   mimetype_verify, read_head_bytes, validate_mimetype
 - **Compress:** compress_file, uncompress_file, GzipStream,
-  zlib_inflate_bounded, zip_read_member
+  zlib_inflate_bounded, zip_read_member, zip_read_all, ZipReadError
 
 Example:
     >>> from rite.filesystem import path_leaf
@@ -47,7 +47,9 @@ from .compress import (
     compress_file,
     GzipStream,
     uncompress_file,
+    zip_read_all,
     zip_read_member,
+    ZipReadError,
     zlib_inflate_bounded,
 )
 from .file import (
@@ -120,6 +122,7 @@ __all__: list[str] = [
     "GzipStream",
     "HEIF_BRANDS",
     "MimeValidationError",
+    "ZipReadError",
     "compress_file",
     "copy_file",
     "copy_files",
@@ -165,6 +168,7 @@ __all__: list[str] = [
     "rename_file",
     "uncompress_file",
     "validate_mimetype",
+    "zip_read_all",
     "zip_read_member",
     "zlib_inflate_bounded",
 ]

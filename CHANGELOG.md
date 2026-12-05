@@ -65,6 +65,13 @@ All notable changes to this project will be documented in this file.
   `what` in the message, `ValueError` or the given class) for NaN,
   infinities and ints too large for a float instead of returning a
   default.
+* filesystem: `zip_read_all` reads every file member of an untrusted zip
+  (bytes, a file object or an open `ZipFile`) into `{name: bytes}`:
+  `max_members`, `max_member_size` and `max_total_size` (sizes measured
+  while inflating), names that are absolute, drive-lettered,
+  backslashed, `.`/`..` or hold a NUL refused, repeated names refused,
+  all before anything is inflated. Refusals raise `ZipReadError` (a
+  `ValueError`) with a `reason`, the member `name` and `count`.
 
 ### 📦 Build
 
