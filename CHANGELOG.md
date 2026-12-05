@@ -247,6 +247,16 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 * temporal: `duration_parse_timestamp` reads `[hh:]mm:ss[.,]mmm`
   (WebVTT, SubRip) in seconds; minutes and seconds above 59 give
   `None`.
+* serialization: `png_chunk(kind, body)` builds a PNG chunk (length,
+  type, data, CRC) in the new `rite.serialization.png`; the type must
+  be four ASCII letters.
+* serialization: `json_equal` compares JSON values with booleans never
+  equal to numbers, recursively (lists and tuples alike, mappings by
+  key); `json_loads_strict` is `json.loads` that raises `ValueError`
+  for `NaN`, `Infinity` and floats that overflow (`1e400`);
+  `json_schema_type_matches(value, type, *, unknown=False)` checks a
+  JSON Schema `type` (a name or a list; `bool` is not a number,
+  `2.0` is an integer).
 
 ### 🐛 Bug Fixes
 

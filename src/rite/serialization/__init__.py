@@ -6,7 +6,8 @@
 Serialization Module
 ====================
 
-CSV, INI, JSON (and JSON Lines), pickle, TOML and XLSX (read) helpers.
+CSV, INI, JSON (and JSON Lines), pickle, PNG chunks, TOML and XLSX (read)
+helpers.
 
 """
 
@@ -36,16 +37,20 @@ from .json import (
     json_canonical_hash,
     json_dump,
     json_dumps,
+    json_equal,
     json_extract,
     json_load,
     json_loads,
+    json_loads_strict,
     json_repair,
+    json_schema_type_matches,
     json_validate,
     JsonEncoder,
     jsonl_read,
     jsonl_write,
 )
 from .pickle import pickle_dump, pickle_dumps, pickle_load, pickle_loads
+from .png import png_chunk
 from .toml import toml_load, toml_loads
 from .xlsx import (
     xlsx_column_index,
@@ -83,10 +88,13 @@ __all__: list[str] = [
     "json_canonical_hash",
     "json_dump",
     "json_dumps",
+    "json_equal",
     "json_extract",
     "json_load",
     "json_loads",
+    "json_loads_strict",
     "json_repair",
+    "json_schema_type_matches",
     "json_validate",
     "jsonl_read",
     "jsonl_write",
@@ -94,6 +102,7 @@ __all__: list[str] = [
     "pickle_dumps",
     "pickle_load",
     "pickle_loads",
+    "png_chunk",
     "toml_load",
     "toml_loads",
     "xlsx_column_index",
