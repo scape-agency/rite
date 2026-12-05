@@ -3528,7 +3528,8 @@ url_hostname("<a href="https://www.Example.org:8443/x?y">https://www.Example.org
 <code>example.org:8080/path</code> and <code>[2001:db8::1]:443</code>; drops the scheme,
 user information, port, path, query and surrounding dots. An IPv6
 literal comes back without brackets. A host with whitespace, control
-characters or backslashes, or longer than 253 characters, is none.</p>
+characters or backslashes, or longer than 253 characters, is none;
+that includes tab, CR and LF, which <code>urlsplit</code> would silently drop.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3613,6 +3614,8 @@ url_hostname("<a href="http://www.example.org/">http://www.example.org/</a>", st
 url_hostname("[2001:DB8::1]:443")
 '2001:db8::1'
 url_hostname("http://[::1")
+''
+url_hostname("example.com\r\nQUIT")
 ''</p>
 </blockquote>
 </blockquote>
@@ -3693,8 +3696,12 @@ False</p>
         <p>Return <code>True</code> when <code>value</code> (stripped) is a path on this site.</p>
 <p>A path starts with <code>/</code> and may carry a query and a <code>#fragment</code>.
 Refused: a scheme or host, <code>//host</code> and <code>///host</code>, any backslash
-(a browser reads <code>/\host</code> as <code>//host</code>) and control characters
-anywhere (browsers drop them, which can join <code>/</code> and <code>/host</code>).
+(a browser reads <code>/\host</code> as <code>//host</code>), control characters
+anywhere (browsers drop them, which can join <code>/</code> and <code>/host</code>) and
+white space other than the ASCII space anywhere, ends included (NEL
+<code>\x85</code>, no-break and other Unicode spaces, line separators). Only
+ASCII white space (space, tab, CR, LF, FF, VT) is stripped from the
+ends, so for an accepted value <code>value.strip()</code> is the same string.
 Redirect to the <em>stripped</em> value.</p>
 
 
@@ -3745,7 +3752,7 @@ refused).</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether <code>value.strip()</code> is a safe local path.</p>
+                <p>Whether the stripped <code>value</code> is a safe local path.</p>
               </div>
             </td>
           </tr>
@@ -3763,6 +3770,8 @@ True
 url_is_local_path("/\evil.example")
 False
 url_is_local_path("/\t/evil.example")
+False
+url_is_local_path("/ok\x85")
 False
 url_is_local_path("<a href="https://example.com/">https://example.com/</a>")
 False</p>
