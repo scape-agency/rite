@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0-beta.1](https://github.com/scape-agency/rite/compare/v0.4.1-beta.1...v0.5.0-beta.1) (2026-12-05)
+
+### ✨ Features
+
+* **serialization:** XlsxError.reason says why a workbook was refused ([aeb5367](https://github.com/scape-agency/rite/commit/aeb5367cae9562de7e6e0d1238992634b9548235))
+
+### 🐛 Bug Fixes
+
+* **net:** url_is_local_path refuses non-ASCII white space such as NEL ([87f1e20](https://github.com/scape-agency/rite/commit/87f1e202adb4928ca298cbe519ed44cee827bb73))
+* **temporal:** version-independent calendar_weekday doctests ([ec19b98](https://github.com/scape-agency/rite/commit/ec19b98458e75e7e095dc20febdf0eba0d094d8c))
+
+### 📚 Documentation
+
+* **net:** raw docstring for url_hostname (pydocstyle D301) ([2523a88](https://github.com/scape-agency/rite/commit/2523a8831c623cb60dd8850107b34c37e937b6d0))
+
 ## [0.4.1-beta.1](https://github.com/scape-agency/rite/compare/v0.4.0...v0.4.1-beta.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
