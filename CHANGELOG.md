@@ -314,6 +314,8 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 * text: `text_clip` turns CRLF and a lone CR into LF before it cuts,
   so text from a `<textarea>` or Windows is stored and counted like
   typed text; other line breaks stay as they were.
+* filesystem: `HEIF_BRANDS` has `mif2` (`image/heif`, generic like
+  `mif1`, so a coded brand such as `avif` still wins).
 
 ### ✅ Tests
 

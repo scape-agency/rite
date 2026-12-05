@@ -82,9 +82,10 @@ HEIF_BRANDS: dict[bytes, str] = {
     b"avif": "image/avif",
     b"avis": "image/avif",
     b"mif1": "image/heif",
+    b"mif2": "image/heif",
     b"msf1": "image/heif-sequence",
 }
-_GENERIC_HEIF = frozenset({b"mif1", b"msf1"})
+_GENERIC_HEIF = frozenset({b"mif1", b"mif2", b"msf1"})
 _MOV_BRANDS = frozenset({b"qt  "})
 _M4A_BRANDS = frozenset({b"M4A ", b"M4B ", b"M4P ", b"F4A ", b"F4B "})
 _MP4_BRANDS = frozenset(

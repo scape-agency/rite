@@ -109,6 +109,9 @@ def test_signatures(data: bytes, expected: str) -> None:
         (_ftyp(b"mif1", b"mif1", b"heic"), "image/heic"),
         (_ftyp(b"mif1", b"mif1", b"avif"), "image/avif"),
         (_ftyp(b"mif1", b"mif1"), "image/heif"),
+        (_ftyp(b"mif2", b"mif2"), "image/heif"),
+        (_ftyp(b"mif2", b"mif2", b"avif"), "image/avif"),
+        (_ftyp(b"XXXX", b"mif2"), "image/heif"),
         (_ftyp(b"msf1", b"hevc"), "image/heic-sequence"),
         (_ftyp(b"avis"), "image/avif"),
         (_ftyp(b"XXXX", b"avif"), "image/avif"),
@@ -128,6 +131,7 @@ def test_heif_brands_table() -> None:
     """The HEIF brand table names the coded and generic brands."""
     assert HEIF_BRANDS[b"heic"] == "image/heic"
     assert HEIF_BRANDS[b"mif1"] == "image/heif"
+    assert HEIF_BRANDS[b"mif2"] == "image/heif"
 
 
 @pytest.mark.parametrize(
