@@ -63,3 +63,25 @@ def test_url_hostname_control_characters() -> None:
     assert url_hostname("exa\x01mple.org") == ""
     assert url_hostname("exa\\mple.org") == ""
     assert url_hostname("exa\x7fmple.org") == ""
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "example.com\r\nQUIT",
+        "https://exa\tmple.org/",
+        "//example.org\n/",
+        "https://us\ter@example.org/",
+        "example.org:8\r0",
+    ],
+)
+def test_url_hostname_refuses_what_urlsplit_drops(value: str) -> None:
+    """Tab, CR and LF in the authority give none instead of being dropped."""
+    assert url_hostname(value) == ""
+
+
+def test_url_hostname_controls_after_the_authority() -> None:
+    """Controls in the path, query or fragment leave the host alone."""
+    assert url_hostname("https://example.org/a\tb") == "example.org"
+    assert url_hostname("example.org?q=\n") == "example.org"
+    assert url_hostname("example.org#\r") == "example.org"
