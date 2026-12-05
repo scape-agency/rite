@@ -24,6 +24,7 @@ True
 from __future__ import annotations
 
 # Import | Local Modules
+from .uuid_find import uuid_find
 from .uuid_from_name import uuid_from_name
 from .uuid_get_version import uuid_get_version
 from .uuid_hex import uuid_hex
@@ -37,6 +38,7 @@ from .uuid_string import uuid_string
 # =============================================================================
 
 __all__: list[str] = [
+    "uuid_find",
     "uuid_from_name",
     "uuid_get_version",
     "uuid_hex",

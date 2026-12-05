@@ -31,6 +31,7 @@ from .format_decimal import format_decimal
 from .format_number_locale import format_number_locale
 from .format_number_pattern import format_number_pattern
 from .format_percent import format_percent
+from .format_percent_plain import format_percent_plain
 from .number_locale import NumberLocale
 from .number_locales import NUMBER_LOCALES
 
@@ -45,4 +46,5 @@ __all__: list[str] = [
     "format_number_locale",
     "format_number_pattern",
     "format_percent",
+    "format_percent_plain",
 ]

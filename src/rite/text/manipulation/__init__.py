@@ -34,6 +34,7 @@ from .text_clip import text_clip
 from .text_excerpt import text_excerpt
 from .text_pad_left import text_pad_left
 from .text_pad_right import text_pad_right
+from .text_split_values import text_split_values
 from .text_truncate import text_truncate
 from .text_truncate_bytes import text_truncate_bytes
 from .text_wrap import text_wrap
@@ -47,6 +48,7 @@ __all__: list[str] = [
     "text_excerpt",
     "text_pad_left",
     "text_pad_right",
+    "text_split_values",
     "text_truncate",
     "text_truncate_bytes",
     "text_wrap",

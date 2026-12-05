@@ -19,6 +19,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .text_fold import text_fold
+from .text_normalise_header import text_normalise_header
 from .text_strip_accents import text_strip_accents
 
 # =============================================================================
@@ -27,5 +28,6 @@ from .text_strip_accents import text_strip_accents
 
 __all__: list[str] = [
     "text_fold",
+    "text_normalise_header",
     "text_strip_accents",
 ]

@@ -102,6 +102,22 @@ All notable changes to this project will be documented in this file.
   name (forbidden characters and controls out, edge apostrophes
   stripped, 31 UTF-16 units, `Sheet1` for empty or `History`);
   `xlsx_column_letter` is the inverse of `xlsx_column_index`.
+* text: `text_find_excerpt` finds a quoted excerpt in a text (exact, then
+  ignoring case, then with any white space between its words), skipping
+  spans already `taken`; `text_split_values` splits a multi-value cell
+  at `;`, `|`, line breaks and (unless `commas=False`) commas into
+  trimmed, distinct parts; `text_normalise_header` turns `File Name`,
+  `file_name`, `fileName` and `FILE-NAME` into `file name`.
+* crypto: `uuid_find` returns the last UUID written in a text (a page
+  URL or a bare id, hyphens optional).
+* temporal: `datetime_parse_lenient` reads ISO 8601, Unix timestamps in
+  seconds or milliseconds, and common written dates (day first where
+  both fit, English month names) into an aware UTC datetime;
+  `time_of_day=` for values without a time; `None` for empty markers
+  (`never`, `n/a`, `0` …) and junk.
+* numeric: `format_percent_plain` writes a fraction as a C-locale
+  percentage (`12.5%`: dot separator, at most `places` decimals,
+  trailing zeros dropped; `clamp`, `unknown`).
 
 ### 📦 Build
 

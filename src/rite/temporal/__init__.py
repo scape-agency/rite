@@ -65,6 +65,7 @@ from .datetime import (
     datetime_now,
     datetime_parse,
     datetime_parse_iso,
+    datetime_parse_lenient,
     datetime_to_timestamp,
 )
 from .duration import (
@@ -109,6 +110,7 @@ __all__: list[str] = [
     "datetime_now",
     "datetime_parse",
     "datetime_parse_iso",
+    "datetime_parse_lenient",
     "datetime_to_timestamp",
     # Duration
     "duration_format",

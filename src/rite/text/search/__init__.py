@@ -33,6 +33,7 @@ from .text_contains import text_contains
 from .text_count import text_count
 from .text_ends_with import text_ends_with
 from .text_find import text_find
+from .text_find_excerpt import text_find_excerpt
 from .text_starts_with import text_starts_with
 
 # =============================================================================
@@ -44,5 +45,6 @@ __all__: list[str] = [
     "text_starts_with",
     "text_ends_with",
     "text_find",
+    "text_find_excerpt",
     "text_count",
 ]

@@ -35,6 +35,11 @@ from .datetime_from_timestamp import datetime_from_timestamp
 from .datetime_now import datetime_now
 from .datetime_parse import datetime_parse
 from .datetime_parse_iso import datetime_parse_iso
+from .datetime_parse_lenient import (
+    datetime_parse_lenient,
+    LENIENT_DATETIME_EMPTY,
+    LENIENT_DATETIME_FORMATS,
+)
 from .datetime_to_timestamp import datetime_to_timestamp
 
 # =============================================================================
@@ -42,6 +47,8 @@ from .datetime_to_timestamp import datetime_to_timestamp
 # =============================================================================
 
 __all__: list[str] = [
+    "LENIENT_DATETIME_EMPTY",
+    "LENIENT_DATETIME_FORMATS",
     "date_parse",
     "date_parse_iso",
     "datetime_format",
@@ -49,5 +56,6 @@ __all__: list[str] = [
     "datetime_now",
     "datetime_parse",
     "datetime_parse_iso",
+    "datetime_parse_lenient",
     "datetime_to_timestamp",
 ]

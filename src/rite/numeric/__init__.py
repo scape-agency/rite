@@ -57,6 +57,7 @@ from .formatting import (
     format_number_locale,
     format_number_pattern,
     format_percent,
+    format_percent_plain,
     NUMBER_LOCALES,
     NumberLocale,
 )
@@ -113,6 +114,7 @@ __all__: list[str] = [
     "format_number_locale",
     "format_number_pattern",
     "format_percent",
+    "format_percent_plain",
     # Rounding Utilities
     "rounding_round",
     "rounding_floor",

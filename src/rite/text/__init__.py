@@ -58,12 +58,17 @@ from .manipulation import (
     text_excerpt,
     text_pad_left,
     text_pad_right,
+    text_split_values,
     text_truncate,
     text_truncate_bytes,
     text_wrap,
 )
 from .morse import morse_decode, morse_encode
-from .normalize import text_fold, text_strip_accents
+from .normalize import (
+    text_fold,
+    text_normalise_header,
+    text_strip_accents,
+)
 from .random import random_alphanumeric, random_hex, random_string
 from .sanitize import (
     ensure_str,
@@ -78,6 +83,7 @@ from .search import (
     text_count,
     text_ends_with,
     text_find,
+    text_find_excerpt,
     text_starts_with,
 )
 from .slug import (
@@ -125,12 +131,15 @@ __all__: list[str] = [
     "text_ends_with",
     "text_excerpt",
     "text_find",
+    "text_find_excerpt",
     "text_fold",
     "text_is_alpha",
     "text_is_alphanumeric",
     "text_is_numeric",
+    "text_normalise_header",
     "text_pad_left",
     "text_pad_right",
+    "text_split_values",
     "text_starts_with",
     "text_strip_accents",
     "text_truncate",

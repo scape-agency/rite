@@ -112,6 +112,7 @@ from .random import (
 
 # Import | Local Modules - UUID
 from .uuid import (
+    uuid_find,
     uuid_from_name,
     uuid_get_version,
     uuid_hex,
@@ -174,6 +175,7 @@ __all__: list[str] = [
     "random_int",
     "random_string",
     "random_urlsafe",
+    "uuid_find",
     "uuid_from_name",
     "uuid_get_version",
     "uuid_hex",
