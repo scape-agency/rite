@@ -56,3 +56,8 @@ def test_find_excerpt(
 def test_taken_may_be_any_collection() -> None:
     """A list of spans works as well as a set."""
     assert text_find_excerpt("ab ab", "ab", [(0, 2)]) == (3, 5)
+
+
+def test_white_space_match_already_taken() -> None:
+    """A white-space-forgiving match that is taken is not given again."""
+    assert text_find_excerpt("a  b", "a b", {(0, 4)}) == (-1, -1)

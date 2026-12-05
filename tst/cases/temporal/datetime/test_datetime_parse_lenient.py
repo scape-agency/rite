@@ -126,3 +126,10 @@ def test_aware_datetime_kept() -> None:
 def test_time_of_day(value: Any, expected: dt.datetime) -> None:
     """A value without a time gets time_of_day; others keep theirs."""
     assert datetime_parse_lenient(value, time_of_day=MIDNIGHT) == expected
+
+
+def test_unpadded_date_time_is_utc() -> None:
+    """A date and time ISO cannot read (no zero padding) is read as UTC."""
+    assert datetime_parse_lenient("2027-3-1 9:05") == dt.datetime(
+        2027, 3, 1, 9, 5, tzinfo=UTC
+    )

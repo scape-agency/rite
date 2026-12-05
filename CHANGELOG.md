@@ -157,6 +157,19 @@ All notable changes to this project will be documented in this file.
   trailing zeros dropped; `clamp`, `unknown`). Clamping turns NaN into
   `100%`, as `max(0, min(1, x))` does.
 
+### 🐛 Bug Fixes
+
+* `create_spooled_temporary_file` closes the new file when copying the
+  source fails (a missing path leaked it).
+
+### ✅ Tests
+
+* xlsx reader edge cases (folder and unreadable parts, UTF-16 and
+  non-UTF-8 sheets, DTDs in sheets, styles without formats, ISO date and
+  text cells, row shapes), unpadded lenient date-times and taken
+  white-space excerpt matches: 100% line and branch coverage again; the
+  gzip tests close their spooled files (no `ResourceWarning`).
+
 ### 📦 Build
 
 * The pre-commit mypy hook runs mypy 2.4.1, as the project does (1.14.1

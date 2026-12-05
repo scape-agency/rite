@@ -45,6 +45,7 @@ def test_only_trailing_gz_removed(name: str, expected: str) -> None:
     out, new_name = uncompress_file(io.BytesIO(gzip.compress(b"x")), name)
     assert new_name == expected
     assert out.read() == b"x"
+    out.close()
 
 
 def test_size_limit_stops_bomb() -> None:
@@ -59,6 +60,7 @@ def test_size_limit_exact_fits() -> None:
     data = io.BytesIO(gzip.compress(b"a" * 50))
     out, _name = uncompress_file(data, "a.gz", max_output_size=50)
     assert out.read() == b"a" * 50
+    out.close()
 
 
 def test_bad_gzip_raises() -> None:
@@ -88,3 +90,5 @@ def test_round_trip_with_spool_options(tmp_path: Path) -> None:
     assert new_name == "p.bin"
     assert out.read() == payload
     assert out._rolled  # type: ignore[attr-defined]
+    out.close()
+    packed.close()
