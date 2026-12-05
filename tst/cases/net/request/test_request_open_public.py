@@ -29,6 +29,7 @@ import pytest
 from rite.net.ip import UnsafeAddressError
 from rite.net.request._request_pinned_opener import (
     pinned_opener,
+    PinnedHTTPConnection,
     PinnedHTTPSConnection,
     PinnedHTTPSHandler,
 )
@@ -57,6 +58,62 @@ def public_loopback() -> Any:
 def _named(local_server: str, name: str = "svc.test") -> str:
     """Return the local server's base URL under a host name."""
     return local_server.replace("127.0.0.1", name)
+
+
+_CREATE = "rite.net.request._request_pinned_opener.socket.create_connection"
+
+
+def test_pinned_connection_falls_back_to_the_next_address() -> None:
+    """A refused first address moves on to the next vetted one."""
+    raw = MagicMock(spec=socket.socket)
+    with patch(
+        _CREATE, side_effect=[ConnectionRefusedError("v6 refused"), raw]
+    ) as create:
+        conn = PinnedHTTPConnection(
+            "svc.test", address=["::1", "127.0.0.1"], port=8080
+        )
+        conn.connect()
+    assert conn.sock is raw
+    assert [c.args[0] for c in create.call_args_list] == [
+        ("::1", 8080),
+        ("127.0.0.1", 8080),
+    ]
+
+
+def test_pinned_connection_raises_the_last_error() -> None:
+    """When no address accepts, the last address's error is raised."""
+    last = ConnectionRefusedError("v4 refused")
+    with patch(_CREATE, side_effect=[OSError("v6 unreachable"), last]):
+        conn = PinnedHTTPConnection("svc.test", address=("::1", "127.0.0.1"))
+        with pytest.raises(ConnectionRefusedError) as raised:
+            conn.connect()
+    assert raised.value is last
+
+
+def test_pinned_connection_without_addresses() -> None:
+    """No address at all is an OSError, without any connection attempt."""
+    with patch(_CREATE) as create:
+        conn = PinnedHTTPConnection("svc.test", address=[])
+        with pytest.raises(OSError, match="no address to connect to"):
+            conn.connect()
+    create.assert_not_called()
+
+
+def test_request_open_public_tries_every_vetted_address() -> None:
+    """The opener gets every vetted address, not only the first."""
+    with (
+        patch(
+            "rite.net.request.request_open_public.url_check_outbound",
+            return_value=["2001:db8::1", "93.184.216.34"],
+        ),
+        patch(
+            "rite.net.request.request_open_public.pinned_opener",
+            side_effect=URLError("stop"),
+        ) as opener,
+    ):
+        with pytest.raises(URLError):
+            request_open_public("https://svc.test/")
+    assert opener.call_args[0][0] == ["2001:db8::1", "93.184.216.34"]
 
 
 # =============================================================================

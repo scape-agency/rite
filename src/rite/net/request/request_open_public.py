@@ -97,8 +97,9 @@ def request_open_public(
 
     Each hop is checked with :func:`rite.net.url.url_check_outbound`
     (http(s) only, no user information, a host whose addresses are all
-    public) and the socket opens to the first vetted address, so the name
-    is not resolved again (DNS rebinding). TLS still verifies the host
+    public) and the socket opens to the vetted addresses in order (the
+    first that accepts; each gets the full ``timeout``), so the name is not
+    resolved again (DNS rebinding). TLS still verifies the host
     name. Environment proxies are not used. Redirects (up to
     ``max_redirects``) are re-checked before they are followed; one that
     leaves the origin drops ``Authorization``, ``Cookie`` and
@@ -161,7 +162,7 @@ def request_open_public(
             headers=current_headers,
             method=current_method,
         )
-        opener = pinned_opener(addresses[0], context)
+        opener = pinned_opener(addresses, context)
         try:
             response = opener.open(request, timeout=timeout)
         except HTTPError as error:
