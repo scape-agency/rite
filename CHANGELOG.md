@@ -44,6 +44,14 @@ All notable changes to this project will be documented in this file.
 * serialization: `csv_count_delimiter` picks `;`, `,` or tab (or given
   candidates) by counting them in the first line; ties go to the first
   candidate, none gives `default` (`,`).
+* serialization: a new `rite.serialization.xlsx` group reads `.xlsx`
+  workbooks with the standard library only: `xlsx_sheet_names`,
+  `xlsx_read_rows` (a sheet by index, name or `prefix*`; stored text, or
+  `typed=True` for `int`/`Decimal`/`bool`/`datetime`/`time`/`timedelta`
+  by number format and 1904 date system; `formulas=True` gives
+  `XlsxFormula`; streamed rows, `max_rows`, `max_columns`,
+  `max_part_size`, `max_unpacked_size`, DTDs refused), `xlsx_column_index`
+  and `XlsxError`.
 
 ### 📦 Build
 

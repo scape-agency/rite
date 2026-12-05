@@ -6,7 +6,7 @@
 Serialization Module
 ====================
 
-CSV, INI, JSON (and JSON Lines), pickle and TOML helpers.
+CSV, INI, JSON (and JSON Lines), pickle, TOML and XLSX (read) helpers.
 
 """
 
@@ -46,6 +46,13 @@ from .json import (
 )
 from .pickle import pickle_dump, pickle_dumps, pickle_load, pickle_loads
 from .toml import toml_load, toml_loads
+from .xlsx import (
+    xlsx_column_index,
+    xlsx_read_rows,
+    xlsx_sheet_names,
+    XlsxError,
+    XlsxFormula,
+)
 
 # =============================================================================
 # Module Exports
@@ -54,6 +61,8 @@ from .toml import toml_load, toml_loads
 __all__: list[str] = [
     "CSV_FORMULA_PREFIXES",
     "JsonEncoder",
+    "XlsxError",
+    "XlsxFormula",
     "csv_count_delimiter",
     "csv_detect_delimiter",
     "csv_neutralise",
@@ -83,4 +92,7 @@ __all__: list[str] = [
     "pickle_loads",
     "toml_load",
     "toml_loads",
+    "xlsx_column_index",
+    "xlsx_read_rows",
+    "xlsx_sheet_names",
 ]
