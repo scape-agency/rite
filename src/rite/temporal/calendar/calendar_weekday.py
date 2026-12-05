@@ -11,7 +11,7 @@ Get weekday for date.
 Examples
 --------
 >>> from rite.temporal.calendar import calendar_weekday
->>> calendar_weekday(2024, 12, 27)
+>>> int(calendar_weekday(2024, 12, 27))
 4
 
 """
@@ -44,14 +44,17 @@ def calendar_weekday(year: int, month: int, day: int) -> int:
         Weekday (0=Monday, 6=Sunday).
 
     Examples:
-        >>> calendar_weekday(2024, 12, 27)
+        >>> int(calendar_weekday(2024, 12, 27))
         4
-        >>> calendar_weekday(2024, 1, 1)
+        >>> int(calendar_weekday(2024, 1, 1))
         0
 
     Notes:
         Uses calendar.weekday().
         0=Monday, 6=Sunday.
+        On Python 3.12 and newer the value is a ``calendar.Day`` member
+        (an ``IntEnum``, equal to its number); its repr differs by
+        version, hence ``int(...)`` in the examples.
     """
     return calendar.weekday(year, month, day)
 
