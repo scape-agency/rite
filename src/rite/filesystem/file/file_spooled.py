@@ -67,6 +67,7 @@ def create_spooled_temporary_file(
         >>> f = create_spooled_temporary_file(max_size=1024)
         >>> f.write(b"data")
         4
+        >>> f.close()
 
     """
     spooled_file: tempfile.SpooledTemporaryFile[bytes] = (
@@ -76,14 +77,17 @@ def create_spooled_temporary_file(
             mode="w+b",
         )
     )
-    if filepath:
-        with open(filepath, mode="rb") as input_file:
-            copyfileobj(input_file, spooled_file, chunk_size)
-    elif fileobj is not None:
-        fileobj.seek(0)
-        copyfileobj(fileobj, spooled_file, chunk_size)
-
-    spooled_file.seek(0)
+    try:
+        if filepath:
+            with open(filepath, mode="rb") as input_file:
+                copyfileobj(input_file, spooled_file, chunk_size)
+        elif fileobj is not None:
+            fileobj.seek(0)
+            copyfileobj(fileobj, spooled_file, chunk_size)
+        spooled_file.seek(0)
+    except BaseException:
+        spooled_file.close()
+        raise
     return spooled_file
 
 

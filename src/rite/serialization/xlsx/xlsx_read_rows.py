@@ -160,10 +160,8 @@ class _Cells:
             except (OverflowError, ValueError):
                 pass
         if not any(char in text for char in ".eE") and math.isfinite(number):
-            try:
-                return int(text)
-            except ValueError:
-                pass
+            # float() read it without a point or exponent, so int() can too.
+            return int(text)
         return Decimal(repr(number))
 
 
