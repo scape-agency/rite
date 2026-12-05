@@ -170,6 +170,14 @@ All notable changes to this project will be documented in this file.
   percentage (`12.5%`: dot separator, at most `places` decimals,
   trailing zeros dropped; `clamp`, `unknown`). Clamping turns NaN into
   `100%`, as `max(0, min(1, x))` does.
+* serialization: `XlsxError` has a `reason` (`XlsxErrorReason`), like
+  `TextDecodeError` and `ZipReadError`, so a caller can tell refusals
+  apart without matching the message: `not_xlsx`, `unpacked_too_large`,
+  `missing_part`, `too_large` (a part over `max_part_size`),
+  `unreadable`, `encoding`, `dtd`, `bad_xml`, `no_sheet` and
+  `bad_reference` (cell reference, column index, row number or shared
+  string index); `invalid` when constructed without one. Messages are
+  unchanged.
 
 ### 🐛 Bug Fixes
 

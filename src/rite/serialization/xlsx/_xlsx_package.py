@@ -133,14 +133,15 @@ def open_package(
         # The caller closes it (``with open_package(...)``).
         archive = zipfile.ZipFile(source)  # pylint: disable=R1732
     except (zipfile.BadZipFile, OSError, ValueError) as error:
-        raise XlsxError("not an .xlsx workbook") from error
+        raise XlsxError("not an .xlsx workbook", "not_xlsx") from error
     if max_unpacked_size is not None:
         unpacked = sum(info.file_size for info in archive.infolist())
         if unpacked > max_unpacked_size:
             archive.close()
             raise XlsxError(
                 f"workbook is too large when unpacked ({unpacked} bytes, "
-                f"limit {max_unpacked_size})"
+                f"limit {max_unpacked_size})",
+                "unpacked_too_large",
             )
     return archive
 
@@ -150,19 +151,21 @@ def read_part(archive: zipfile.ZipFile, name: str, max_size: int) -> bytes:
     try:
         info = archive.getinfo(name)
     except KeyError as error:
-        raise XlsxError(f"missing part {name}") from error
+        raise XlsxError(f"missing part {name}", "missing_part") from error
     if info.is_dir():
-        raise XlsxError(f"missing part {name}")
+        raise XlsxError(f"missing part {name}", "missing_part")
     if info.file_size > max_size:
-        raise XlsxError(f"part {name} is too large (limit {max_size} bytes)")
+        raise XlsxError(
+            f"part {name} is too large (limit {max_size} bytes)", "too_large"
+        )
     try:
         data = zip_read_member(archive, name, max_size=max_size, strict=True)
     except ValueError as error:
         raise XlsxError(
-            f"part {name} is too large (limit {max_size} bytes)"
+            f"part {name} is too large (limit {max_size} bytes)", "too_large"
         ) from error
     except _READ_ERRORS as error:
-        raise XlsxError(f"part {name} is unreadable") from error
+        raise XlsxError(f"part {name} is unreadable", "unreadable") from error
     return data or b""
 
 
@@ -170,11 +173,12 @@ def parse_part(
     archive: zipfile.ZipFile, name: str, max_size: int
 ) -> ET.Element:
     """Parse one XML part into its root element (no DTD, bounded)."""
-    data = read_part(archive, name, max_size)
+    # Decoding and the DTD check first, so each refusal has its reason.
+    text = part_text(name, read_part(archive, name, max_size))
     try:
-        return xml_parse_safe(data, max_bytes=max_size)
+        return xml_parse_safe(text, max_bytes=max_size)
     except ValueError as error:
-        raise XlsxError(f"part {name}: {error}") from error
+        raise XlsxError(f"part {name}: {error}", "bad_xml") from error
 
 
 def part_text(name: str, data: bytes) -> str:
@@ -185,11 +189,14 @@ def part_text(name: str, data: bytes) -> str:
         else:
             text = data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
-        raise XlsxError(f"part {name}: XML is not UTF-8 or UTF-16") from error
+        raise XlsxError(
+            f"part {name}: XML is not UTF-8 or UTF-16", "encoding"
+        ) from error
     text = text.lstrip(chr(0xFEFF))
     if XML_DECLARATIONS.search(text):
         raise XlsxError(
-            f"part {name}: DTD and entity declarations are not allowed"
+            f"part {name}: DTD and entity declarations are not allowed",
+            "dtd",
         )
     return _XML_DECL.sub("", text, count=1)
 
