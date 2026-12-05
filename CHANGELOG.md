@@ -282,6 +282,14 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
   Linux when it is installed (unchanged elsewhere).
   `process_malloc_trim()` runs glibc's `malloc_trim(0)` and says
   whether it could.
+* net: `mime_is_json` is true for `application/json` and any `+json`
+  type, parameters and case ignored; `http_header_is_safe` refuses a
+  CR, LF or NUL in a header name or value (text or bytes);
+  `http_parse_etag` gives `(opaque, weak)` for one entity tag, with
+  one quote pair removed, or `None` for empty and unbalanced tags;
+  `email_parse_tag_list(value, *, remove_whitespace=False)` reads a
+  DKIM or DMARC `tag=value;` list (names lower-cased, first value
+  wins).
 
 ### 🐛 Bug Fixes
 

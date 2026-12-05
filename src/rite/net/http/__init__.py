@@ -36,12 +36,14 @@ from .http_bearer_token import http_bearer_token
 from .http_date_format import http_date_format
 from .http_date_parse import http_date_parse
 from .http_forwarded_client import http_forwarded_client
+from .http_header_is_safe import http_header_is_safe
 from .http_is_method import http_is_method, VALID_HTTP_METHODS
 from .http_is_retryable_status import (
     http_is_retryable_status,
     RETRYABLE_STATUSES,
 )
 from .http_parse_authorization import http_parse_authorization
+from .http_parse_etag import http_parse_etag
 from .http_parse_headers import http_parse_headers
 from .http_parse_range import http_parse_range
 from .http_parse_retry_after import http_parse_retry_after
@@ -63,9 +65,11 @@ __all__: list[str] = [
     "http_date_format",
     "http_date_parse",
     "http_forwarded_client",
+    "http_header_is_safe",
     "http_is_method",
     "http_is_retryable_status",
     "http_parse_authorization",
+    "http_parse_etag",
     "http_parse_headers",
     "http_parse_range",
     "http_parse_retry_after",

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 from .email_domain import email_domain
+from .email_parse_tag_list import email_parse_tag_list
 from .email_split import email_split
 
 # =============================================================================
@@ -36,5 +37,6 @@ from .email_split import email_split
 
 __all__: list[str] = [
     "email_domain",
+    "email_parse_tag_list",
     "email_split",
 ]

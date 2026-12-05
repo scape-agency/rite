@@ -32,6 +32,7 @@ from __future__ import annotations
 from .mime_essence import mime_essence
 from .mime_guess_extension import mime_guess_extension
 from .mime_guess_type import mime_guess_type
+from .mime_is_json import mime_is_json
 from .mime_parse import mime_parse
 
 # =============================================================================
@@ -42,5 +43,6 @@ __all__: list[str] = [
     "mime_essence",
     "mime_guess_extension",
     "mime_guess_type",
+    "mime_is_json",
     "mime_parse",
 ]

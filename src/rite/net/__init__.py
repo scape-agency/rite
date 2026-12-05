@@ -45,10 +45,7 @@ from __future__ import annotations
 
 # Import | Local Modules
 # Import | Email Utilities
-from .email import (
-    email_domain,
-    email_split,
-)
+from .email import email_domain, email_parse_tag_list, email_split
 
 # Import | HTTP Utilities
 from .http import (
@@ -57,9 +54,11 @@ from .http import (
     http_date_format,
     http_date_parse,
     http_forwarded_client,
+    http_header_is_safe,
     http_is_method,
     http_is_retryable_status,
     http_parse_authorization,
+    http_parse_etag,
     http_parse_headers,
     http_parse_range,
     http_parse_retry_after,
@@ -89,6 +88,7 @@ from .mime import (
     mime_essence,
     mime_guess_extension,
     mime_guess_type,
+    mime_is_json,
     mime_parse,
 )
 
@@ -148,15 +148,18 @@ __all__: list[str] = [
     "UnsafeAddressError",
     "VALID_HTTP_METHODS",
     "email_domain",
+    "email_parse_tag_list",
     "email_split",
     "http_accept_quality",
     "http_bearer_token",
     "http_date_format",
     "http_date_parse",
     "http_forwarded_client",
+    "http_header_is_safe",
     "http_is_method",
     "http_is_retryable_status",
     "http_parse_authorization",
+    "http_parse_etag",
     "http_parse_headers",
     "http_parse_range",
     "http_parse_retry_after",
@@ -172,6 +175,7 @@ __all__: list[str] = [
     "mime_essence",
     "mime_guess_extension",
     "mime_guess_type",
+    "mime_is_json",
     "mime_parse",
     "request_get",
     "request_open_public",
