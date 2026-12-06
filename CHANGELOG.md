@@ -28,6 +28,15 @@ All notable changes to this project will be documented in this file.
   its check digit, ASCII digits only and the whole text matched.
 * text: Add `text_truncate_middle(text, max_length, ellipsis="...")`,
   which keeps both ends and is never longer than `max_length`.
+* net: Add `sse_frame(event, data, *, id=None, retry=None)` and
+  `sse_lines(data)` in the new `rite.net.sse`: one
+  `text/event-stream` event with a `data:` line per line of data,
+  split on CRLF, CR and LF only (not U+2028 and the other
+  `splitlines` breaks); a line break in `event` or `id`, a NUL in
+  `id` or a negative `retry` raise `ValueError`.
+* net: Add `http_validators_from_stat(stat)`: a quoted ETag from size,
+  modification time and inode, and an aware `Last-Modified` in whole
+  seconds.
 
 ### 🐛 Bug Fixes
 

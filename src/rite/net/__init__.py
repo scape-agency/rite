@@ -65,6 +65,7 @@ from .http import (
     http_signature_timestamped_sign,
     http_signature_timestamped_verify,
     http_status_code,
+    http_validators_from_stat,
     RETRYABLE_STATUSES,
     VALID_HTTP_METHODS,
 )
@@ -103,6 +104,7 @@ from .request import (
 # Import | Servers (Legacy)
 from .servers.server_http import BaseHTTPServer
 from .servers.server_sqlite import SQLiteServer
+from .sse import sse_frame, sse_lines
 
 # Import | URL Utilities
 from .url import (
@@ -197,4 +199,7 @@ __all__: list[str] = [
     "validation_is_ipv6",
     "validation_is_port",
     "validation_is_url",
+    "http_validators_from_stat",
+    "sse_frame",
+    "sse_lines",
 ]

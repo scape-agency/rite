@@ -12,6 +12,7 @@ The full reference for each area is on the submodule pages.
 -   [URL](net/url.md): Parse and manipulate URLs.
 -   [HTTP](net/http.md): HTTP utilities and status codes.
 -   [Validation](net/validation.md): Validate network-related formats.
+-   [SSE](net/sse.md): Write server-sent events.
 
 ## Examples
 
