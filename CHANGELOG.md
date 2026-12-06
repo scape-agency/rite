@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.7.0](https://github.com/scape-agency/rite/compare/v0.6.0...v0.7.0) (2026-12-06)
 
 ### ✨ Features
 
@@ -202,7 +202,7 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 
 * **docker:** test and scan the image by its metadata tag, not the git ref ([ed14604](https://github.com/scape-agency/rite/commit/ed14604319511a35f5bc75528e33ddd9e9fa4340))
 
-## [Unreleased]
+## [0.7.0](https://github.com/scape-agency/rite/compare/v0.6.0...v0.7.0) (2026-12-06)
 
 ### ✨ Features
 
@@ -820,7 +820,7 @@ Stable release of 0.4.0-beta.1 and 0.4.0-beta.2: the changes are listed under th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0](https://github.com/scape-agency/rite/compare/v0.6.0...v0.7.0) (2026-12-06)
 
 ### Added
 
