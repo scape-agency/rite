@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### 🐛 Bug Fixes
+
+* filesystem: Make `path_exists`, `path_is_dir` and `path_is_file`
+  return `False` for a path that cannot be checked (a name too long
+  for the file system, a folder without permission, a NUL character)
+  instead of raising, as `os.path.exists` does; `Path.exists()` raises
+  `OSError` for those on Python 3.13 and older.
+
 ## [0.6.0](https://github.com/scape-agency/rite/compare/v0.5.0...v0.6.0) (2026-12-05)
 
 Stable release of 0.6.0-beta.1 and 0.6.0-beta.2: the changes are listed under those two betas below.
