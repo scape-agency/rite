@@ -6,9 +6,9 @@ name: Performance Benchmarks
 
 on:
   push:
-    branches: [main, dev]
+    branches: [pro, dev]
   pull_request:
-    branches: [main, dev]
+    branches: [pro, dev]
   workflow_dispatch:
 
 env:
@@ -50,7 +50,7 @@ jobs:
           echo "Found $BENCHMARK_COUNT benchmark(s)"
 
       - name: Store benchmark result
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.check_benchmarks.outputs.count != '0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/pro' && steps.check_benchmarks.outputs.count != '0'
         uses: benchmark-action/github-action-benchmark@v1
         with:
           tool: "pytest"

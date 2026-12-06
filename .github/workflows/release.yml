@@ -4,14 +4,14 @@
 # One workflow for every release path (replaces release.yml, publish.yml,
 # semantic-release.yml and deploy_docs.yml):
 #
-# - Push to main/dev: semantic-release reads the conventional commits and,
+# - Push to pro/dev: semantic-release reads the conventional commits and,
 #   when a release is due, sets the version (pyproject.toml, uv.lock,
 #   VERSION, src/rite/__version__.py), updates CHANGELOG.md, tags and
 #   creates the GitHub release. dev releases are betas (prereleases).
 # - Push of a version tag (v1.2.3, made by hand): build and publish that
 #   tag. The version in pyproject.toml must match the tag.
 #
-# A stable release (main, or a hand-made tag) is built with uv, attached to
+# A stable release (pro, or a hand-made tag) is built with uv, attached to
 # the GitHub release, published to PyPI and its docs are deployed. Betas
 # from dev stay on GitHub only.
 #
@@ -22,7 +22,7 @@ name: Release
 
 on:
   push:
-    branches: [main, dev]
+    branches: [pro, dev]
     tags: ["v*.*.*"]
   workflow_dispatch:
 
@@ -98,7 +98,7 @@ jobs:
     needs: semantic-release
     if: >-
       always() && (github.ref_type == 'tag' ||
-      (github.ref == 'refs/heads/main' &&
+      (github.ref == 'refs/heads/pro' &&
       needs.semantic-release.outputs.released == 'true'))
     runs-on: ubuntu-latest
     outputs:

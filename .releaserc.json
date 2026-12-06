@@ -1,6 +1,6 @@
 {
   "branches": [
-    "main",
+    "pro",
     {
       "name": "dev",
       "prerelease": "beta"

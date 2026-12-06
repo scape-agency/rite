@@ -6,11 +6,11 @@ name: Docker
 
 on:
   push:
-    branches: [main, dev]
+    branches: [pro, dev]
     tags:
       - "v*.*.*" # Trigger on version tags
   pull_request:
-    branches: [main]
+    branches: [dev]
   workflow_dispatch:
 
 env:

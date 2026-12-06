@@ -19,6 +19,6 @@
 >
 > _Pull requests that do not follow this template will be automatically rejected._
 >
-> _Please target your PR to `main` branch._
+> _Please target your PR to the `dev` branch._
 >
 > _Remember that this repository is maintained by community members who volunteer their time to help. Be courteous and patient._ > _(DELETE THIS SECTION AFTER READING)_
