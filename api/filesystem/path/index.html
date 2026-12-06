@@ -2528,7 +2528,72 @@ ValueError: '../etc/passwd' is outside the allowed roots</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if a filesystem path exists.</p>
+        <p>Return <code>True</code> if <code>path</code> exists.</p>
+<p><code>False</code> for a path that cannot be checked as well (a NUL
+character, a name too long for the file system, a folder without
+permission), as <code>os.path.exists</code> does. <code>Path.exists()</code> raises
+<code>OSError</code> for the last two on Python 3.13 and older, so a
+string that is a document rather than a path broke the check.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the path exists.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">path_exists</span><span class="p">(</span><span class="s2">"a</span><span class="se">\x00</span><span class="s2">b"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">False</span>
+</span></code></pre></div>
 
 
     </div>
@@ -2589,7 +2654,72 @@ ValueError: '../etc/passwd' is outside the allowed roots</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if a filesystem path is a directory.</p>
+        <p>Return <code>True</code> if <code>path</code> is a directory.</p>
+<p><code>False</code> for a path that cannot be checked as well (a NUL
+character, a name too long for the file system, a folder without
+permission), as <code>os.path.isdir</code> does. <code>Path.is_dir()</code> raises
+<code>OSError</code> for the last two on Python 3.13 and older, so a
+string that is a document rather than a path broke the check.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the path is a directory.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">path_is_dir</span><span class="p">(</span><span class="s2">"a</span><span class="se">\x00</span><span class="s2">b"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">False</span>
+</span></code></pre></div>
 
 
     </div>
@@ -2650,7 +2780,72 @@ ValueError: '../etc/passwd' is outside the allowed roots</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if a filesystem path is a regular file.</p>
+        <p>Return <code>True</code> if <code>path</code> is a regular file.</p>
+<p><code>False</code> for a path that cannot be checked as well (a NUL
+character, a name too long for the file system, a folder without
+permission), as <code>os.path.isfile</code> does. <code>Path.is_file()</code> raises
+<code>OSError</code> for the last two on Python 3.13 and older, so a
+string that is a document rather than a path broke the check.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the path is a regular file.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">path_is_file</span><span class="p">(</span><span class="s2">"a</span><span class="se">\x00</span><span class="s2">b"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">False</span>
+</span></code></pre></div>
 
 
     </div>

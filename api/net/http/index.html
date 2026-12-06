@@ -2193,6 +2193,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rite.net.http.http_validators_from_stat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        http_validators_from_stat
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4853,6 +4864,136 @@ text, <code>None</code>).</p>
   <summary>Notes</summary>
   <p>Uses http.HTTPStatus from standard library.</p>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.net.http.http_validators_from_stat" class="doc doc-heading">
+            <code>http_validators_from_stat</code>
+
+
+<a href="#rite.net.http.http_validators_from_stat" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.net.http.http_validators_from_stat--http-validators-from-stat">HTTP Validators From Stat<a class="headerlink" href="#rite.net.http.http_validators_from_stat--http-validators-from-stat" title="Permanent link">&para;</a></h4>
+<p>The <code>ETag</code> and <code>Last-Modified</code> of a file from its <code>stat</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.net.http.http_validators_from_stat-functions">Functions:<a href="#rite.net.http.http_validators_from_stat-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.net.http.http_validators_from_stat.http_validators_from_stat" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">http_validators_from_stat</span><span class="p">(</span><span class="n">stat</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">stat_result</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">datetime</span><span class="p">]</span></code>
+
+<a href="#rite.net.http.http_validators_from_stat.http_validators_from_stat" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the <code>(etag, last_modified)</code> of a <code>stat</code> or <code>fstat</code> result.</p>
+<p>The ETag is a quoted strong tag from a digest of the size, the
+modification time in nanoseconds and the inode, so it changes
+when the file does and says nothing about the server. The
+modification time is in whole seconds, UTC: HTTP dates have no
+fraction, so a <code>Last-Modified</code> with microseconds would never
+equal an <code>If-Modified-Since</code> and no request would get a 304.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>stat</code>
+            </td>
+            <td>
+                  <code><span title="os.stat_result">stat_result</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The result of <code>os.stat</code>, <code>os.fstat</code> or
+<code>Path.stat</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, <span title="datetime.datetime">datetime</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The ETag (with its quotes) and the aware modification time.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">etag</span><span class="p">,</span> <span class="n">modified</span> <span class="o">=</span> <span class="n">http_validators_from_stat</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">etag</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span> <span class="ow">and</span> <span class="n">modified</span><span class="o">.</span><span class="n">microsecond</span> <span class="o">==</span> <span class="mi">0</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">True</span>
+</span></code></pre></div>
+
 
     </div>
 

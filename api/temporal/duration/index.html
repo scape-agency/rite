@@ -2062,6 +2062,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.temporal.duration.duration_format_timestamp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        duration_format_timestamp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.temporal.duration.duration_from_days" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2110,6 +2121,17 @@
     <span class="md-ellipsis">
       
         duration_parse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.temporal.duration.duration_parse_rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        duration_parse_rate
       
     </span>
   </a>
@@ -2911,6 +2933,187 @@ in front (<code>"-1 h 5 min"</code>).</p>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">'0 min'</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_format_minutes</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">''</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.temporal.duration.duration_format_timestamp" class="doc doc-heading">
+            <code>duration_format_timestamp</code>
+
+
+<a href="#rite.temporal.duration.duration_format_timestamp" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.temporal.duration.duration_format_timestamp--duration-format-timestamp">Duration Format Timestamp<a class="headerlink" href="#rite.temporal.duration.duration_format_timestamp--duration-format-timestamp" title="Permanent link">&para;</a></h4>
+<p>Write seconds as a <code>hh:mm:ss.mmm</code> cue timestamp.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.temporal.duration.duration_format_timestamp-functions">Functions:<a href="#rite.temporal.duration.duration_format_timestamp-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.temporal.duration.duration_format_timestamp.duration_format_timestamp" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">duration_format_timestamp</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">separator</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'.'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#rite.temporal.duration.duration_format_timestamp.duration_format_timestamp" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>seconds</code> as <code>hh:mm:ss.mmm</code>.</p>
+<p>The cue timestamps of WebVTT (<code>separator="."</code>) and SubRip
+(<code>separator=","</code>), the inverse of
+:func:<code>duration_parse_timestamp</code>; <code>separator=""</code> leaves the
+milliseconds out (<code>hh:mm:ss</code>, rounded to whole seconds). Hours
+have at least two digits; milliseconds are rounded half to even.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>seconds</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The time in seconds (an <code>int</code>, <code>float</code>,
+<code>Decimal</code> or <code>Fraction</code>; not a <code>bool</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>separator</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"."</code>, <code>","</code> or <code>""</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;.&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The timestamp.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>seconds</code> is not a number.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a negative, NaN or infinite time, or another
+separator.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_format_timestamp</span><span class="p">(</span><span class="mf">62.5</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">'00:01:02.500'</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_format_timestamp</span><span class="p">(</span><span class="mf">3725.25</span><span class="p">,</span> <span class="n">separator</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">'01:02:05,250'</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_format_timestamp</span><span class="p">(</span><span class="mf">59.6</span><span class="p">,</span> <span class="n">separator</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">'00:01:00'</span>
 </span></code></pre></div>
 
 
@@ -3737,6 +3940,175 @@ digits without a unit as in <code>"1h30"</code>, <code>"1:90"</code>) when no
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="go">datetime.timedelta(seconds=5400)</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_parse</span><span class="p">(</span><span class="s2">"1h30"</span><span class="p">,</span> <span class="n">trailing_minutes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="go">datetime.timedelta(seconds=5400)</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.temporal.duration.duration_parse_rate" class="doc doc-heading">
+            <code>duration_parse_rate</code>
+
+
+<a href="#rite.temporal.duration.duration_parse_rate" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.temporal.duration.duration_parse_rate--duration-parse-rate">Duration Parse Rate<a class="headerlink" href="#rite.temporal.duration.duration_parse_rate--duration-parse-rate" title="Permanent link">&para;</a></h4>
+<p>Read a rate limit such as <code>"100/hour"</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.temporal.duration.duration_parse_rate-functions">Functions:<a href="#rite.temporal.duration.duration_parse_rate-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.temporal.duration.duration_parse_rate.duration_parse_rate" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">duration_parse_rate</span><span class="p">(</span><span class="n">rate</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#rite.temporal.duration.duration_parse_rate.duration_parse_rate" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return a <code>"&lt;count&gt;/&lt;period&gt;"</code> rate as <code>(count, seconds)</code>.</p>
+<p>The period is a name (<code>s</code>, <code>sec</code>, <code>second</code>, <code>m</code>, <code>min</code>,
+<code>minute</code>, <code>h</code>, <code>hr</code>, <code>hour</code>, <code>d</code>, <code>day</code>, plurals too,
+any case) or a whole number of seconds (<code>"100/30"</code>). The count
+may be <code>0</code> (deny everything, as Django REST framework reads
+it). Everything else raises: a typo must not switch a limit off
+or pick a period by its first letter. Only ASCII digits count
+(<code>"٥/h"</code> is refused), and the count and a numeric period have
+at most 18 digits.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>rate</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The rate; <code>None</code> or a blank string means no limit.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="int">int</span>, <span title="int">int</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(count, seconds)</code>, or <code>None</code> when no limit applies.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>rate</code> is not a string or <code>None</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For any other text, a negative count or a period
+of <code>0</code> seconds.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_parse_rate</span><span class="p">(</span><span class="s2">"100/hour"</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">(100, 3600)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_parse_rate</span><span class="p">(</span><span class="s2">"5 / M"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">(5, 60)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_parse_rate</span><span class="p">(</span><span class="s2">"10/30"</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">(10, 30)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">duration_parse_rate</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="go">True</span>
 </span></code></pre></div>
 
 

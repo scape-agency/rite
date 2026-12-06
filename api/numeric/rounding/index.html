@@ -2040,6 +2040,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rite.numeric.rounding.rounding_nice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rounding_nice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rite.numeric.rounding.rounding_nice_ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rounding_nice_ticks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rite.numeric.rounding.rounding_round" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2406,6 +2428,412 @@ rounding_floor(3.9)
   <summary>Notes</summary>
   <p>Rounds toward negative infinity.</p>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.numeric.rounding.rounding_nice" class="doc doc-heading">
+            <code>rounding_nice</code>
+
+
+<a href="#rite.numeric.rounding.rounding_nice" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.numeric.rounding.rounding_nice--rounding-nice">Rounding Nice<a class="headerlink" href="#rite.numeric.rounding.rounding_nice--rounding-nice" title="Permanent link">&para;</a></h4>
+<p>Round a number to a "nice" one: 1, 2, 2.5 or 5 times a power of ten.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.numeric.rounding.rounding_nice-functions">Functions:<a href="#rite.numeric.rounding.rounding_nice-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.numeric.rounding.rounding_nice.rounding_nice" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rounding_nice</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">NICE_STEPS</span><span class="p">,</span> <span class="n">down</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span></code>
+
+<a href="#rite.numeric.rounding.rounding_nice.rounding_nice" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the nice number at or above <code>value</code> (at or below: <code>down</code>).</p>
+<p>A nice number is a step times a power of ten: with the default
+steps 1, 2, 2.5 and 5, the numbers 0.25, 1, 50, 2000 and so on.
+Chart axes round their top up (<code>rounding_nice(87) == 100</code>),
+scale bars round their length down
+(<code>rounding_nice(870, steps=(1, 2, 5), down=True) == 500</code>). The
+power of ten is found exactly, not with a rounded <code>log10</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A positive, finite number.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>steps</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="float">float</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ascending mantissas, the first <code>1</code>, all below <code>10</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="rite.numeric.rounding.rounding_nice.NICE_STEPS">NICE_STEPS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>down</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Round down instead of up.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The nice number.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>value</code> is not a number (<code>float()</code> fails).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>value</code> is not positive and finite, or the
+steps are not ascending numbers from 1 to below 10.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="OverflowError">OverflowError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When the nice number above <code>value</code> is larger
+than the largest float.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rounding_nice</span><span class="p">(</span><span class="mi">87</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">100.0</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rounding_nice</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">0.5</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rounding_nice</span><span class="p">(</span><span class="mi">870</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">down</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="go">500.0</span>
+</span></code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="rite.numeric.rounding.rounding_nice_ticks" class="doc doc-heading">
+            <code>rounding_nice_ticks</code>
+
+
+<a href="#rite.numeric.rounding.rounding_nice_ticks" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <h4 id="rite.numeric.rounding.rounding_nice_ticks--rounding-nice-ticks">Rounding Nice Ticks<a class="headerlink" href="#rite.numeric.rounding.rounding_nice_ticks--rounding-nice-ticks" title="Permanent link">&para;</a></h4>
+<p>Round axis ticks for a chart: about <code>count</code> steps of a nice size.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h4 id="rite.numeric.rounding.rounding_nice_ticks-functions">Functions:<a href="#rite.numeric.rounding.rounding_nice_ticks-functions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="rite.numeric.rounding.rounding_nice_ticks.rounding_nice_ticks" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rounding_nice_ticks</span><span class="p">(</span><span class="n">low</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span></code>
+
+<a href="#rite.numeric.rounding.rounding_nice_ticks.rounding_nice_ticks" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return round ticks from at most <code>low</code> to at least <code>high</code>.</p>
+<p>The step is the nice number (1, 2, 2.5 or 5 times a power of ten,
+see :func:<code>rounding_nice</code>) at or above <code>(high - low) / count</code>,
+so there are about <code>count</code> steps; the first tick is the last
+multiple of the step at or below <code>low</code>, the last the first at
+or above <code>high</code>. Ticks are exact decimals (<code>0.3</code>, not
+<code>0.30000000000000004</code>). An empty range (<code>high &lt;= low</code>) is
+widened to one unit (or one float step, for huge values) above
+<code>low</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>low</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The smallest value to show (a finite number).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>high</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest value to show (a finite number).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>count</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>About how many steps (at least 1).</p>
+              </div>
+            </td>
+            <td>
+                  <code>5</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="list">list</span>[<span title="float">float</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The ticks, ascending.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>count</code> is not an <code>int</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When a bound is NaN or infinite, <code>count</code> is
+below 1, or the range is too wide or too narrow for a
+float step.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="language-pycon highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rounding_nice_ticks</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">87</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="go">[0.0, 20.0, 40.0, 60.0, 80.0, 100.0]</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rounding_nice_ticks</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="go">[0.1, 0.2, 0.3, 0.4]</span>
+</span></code></pre></div>
+
 
     </div>
 
