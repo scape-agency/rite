@@ -74,11 +74,13 @@ from .duration import (
     duration_format_clock,
     duration_format_compact,
     duration_format_minutes,
+    duration_format_timestamp,
     duration_from_days,
     duration_from_hours,
     duration_from_minutes,
     duration_from_seconds,
     duration_parse,
+    duration_parse_rate,
     duration_parse_timestamp,
     duration_to_seconds,
 )
@@ -162,4 +164,6 @@ __all__: list[str] = [
     "format_rfc3339",
     # Range
     "range_clamp_dates",
+    "duration_format_timestamp",
+    "duration_parse_rate",
 ]

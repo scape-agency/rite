@@ -52,6 +52,14 @@ All notable changes to this project will be documented in this file.
 * numeric: Add `vector_pack_f32(vector)` and `vector_unpack_f32(blob)`:
   little-endian float32 bytes; NaN, infinities and values beyond
   float32 raise `ValueError` both ways.
+* temporal: Add `duration_parse_rate(rate)`: `"100/hour"` gives
+  `(100, 3600)`; named periods (`s`, `sec`, `m`, `min`, `h`, `hr`, `d`,
+  `day`, long forms and plurals) or whole seconds, `None` for no rate,
+  `ValueError` for anything else (no first-letter guessing, ASCII
+  digits only).
+* temporal: Add `duration_format_timestamp(seconds, *, separator=".")`:
+  `hh:mm:ss.mmm` (WebVTT), `,` (SubRip) or without milliseconds;
+  negative, NaN and infinite times raise `ValueError`.
 
 ### 🐛 Bug Fixes
 
