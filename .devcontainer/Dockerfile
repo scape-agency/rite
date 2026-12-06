@@ -3,7 +3,7 @@
 # Python 3.12 Development Environment
 # =============================================================================
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 # Metadata
 LABEL maintainer="Scape Agency"
