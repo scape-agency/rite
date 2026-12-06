@@ -37,6 +37,21 @@ All notable changes to this project will be documented in this file.
 * net: Add `http_validators_from_stat(stat)`: a quoted ETag from size,
   modification time and inode, and an aware `Last-Modified` in whole
   seconds.
+* numeric: Add `coordinates_validate(lat, lon)`, which returns floats
+  and raises for NaN, infinities, booleans, strings and values out of
+  range.
+* numeric: Add `coordinates_wrap_degrees(value, *, signed=False)`: an
+  angle folded exactly into `[0, 360)` or `[-180, 180)`, never `360.0`
+  or `-0.0`.
+* numeric: Add `coordinates_utm_zone(*, lat, lon)` with the Norway and
+  Svalbard exceptions; keyword-only arguments.
+* numeric: Add `rounding_nice(value, *, steps=NICE_STEPS, down=False)`
+  (1, 2, 2.5 or 5 times a power of ten, exact near powers of ten) and
+  `rounding_nice_ticks(low, high, count=5)` (exact decimal ticks; NaN,
+  infinities and ranges no float step fits raise `ValueError`).
+* numeric: Add `vector_pack_f32(vector)` and `vector_unpack_f32(blob)`:
+  little-endian float32 bytes; NaN, infinities and values beyond
+  float32 raise `ValueError` both ways.
 
 ### 🐛 Bug Fixes
 

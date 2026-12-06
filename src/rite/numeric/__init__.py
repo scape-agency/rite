@@ -52,6 +52,9 @@ from .coordinates import (
     coordinates_from_degree_minute_second,
     coordinates_to_degree_minute,
     coordinates_to_degree_minute_second,
+    coordinates_utm_zone,
+    coordinates_validate,
+    coordinates_wrap_degrees,
 )
 
 # Import | Formatting Utilities
@@ -77,8 +80,11 @@ from .range import range_in_range, range_normalize, range_overlap, range_scale
 
 # Import | Rounding Utilities
 from .rounding import (
+    NICE_STEPS,
     rounding_ceil,
     rounding_floor,
+    rounding_nice,
+    rounding_nice_ticks,
     rounding_round,
     rounding_trunc,
 )
@@ -95,7 +101,7 @@ from .statistics import (
 )
 
 # Import | Vector Utilities
-from .vector import vector_normalize
+from .vector import vector_normalize, vector_pack_f32, vector_unpack_f32
 
 # =============================================================================
 # Exports
@@ -151,4 +157,12 @@ __all__: list[str] = [
     "geometry_point_in_polygon",
     # Vector Utilities
     "vector_normalize",
+    "coordinates_utm_zone",
+    "coordinates_validate",
+    "coordinates_wrap_degrees",
+    "NICE_STEPS",
+    "rounding_nice",
+    "rounding_nice_ticks",
+    "vector_pack_f32",
+    "vector_unpack_f32",
 ]

@@ -40,6 +40,9 @@ from .coordinates_to_degree_minute import coordinates_to_degree_minute
 from .coordinates_to_degree_minute_second import (
     coordinates_to_degree_minute_second,
 )
+from .coordinates_utm_zone import coordinates_utm_zone
+from .coordinates_validate import coordinates_validate
+from .coordinates_wrap_degrees import coordinates_wrap_degrees
 
 # =============================================================================
 # Exports
@@ -50,4 +53,7 @@ __all__: list[str] = [
     "coordinates_to_degree_minute_second",
     "coordinates_from_degree_minute_second",
     "coordinates_bearing",
+    "coordinates_utm_zone",
+    "coordinates_validate",
+    "coordinates_wrap_degrees",
 ]

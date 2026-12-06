@@ -34,6 +34,8 @@ from __future__ import annotations
 # Import | Local Modules
 from .rounding_ceil import rounding_ceil
 from .rounding_floor import rounding_floor
+from .rounding_nice import NICE_STEPS, rounding_nice
+from .rounding_nice_ticks import rounding_nice_ticks
 from .rounding_round import rounding_round
 from .rounding_trunc import rounding_trunc
 
@@ -46,4 +48,7 @@ __all__: list[str] = [
     "rounding_floor",
     "rounding_ceil",
     "rounding_trunc",
+    "NICE_STEPS",
+    "rounding_nice",
+    "rounding_nice_ticks",
 ]
