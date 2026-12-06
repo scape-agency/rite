@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Features
+
+* text: Add `sql_quote_identifier(name, *, dialect="ansi", max_bytes=None)`:
+  a double-quoted (MySQL: backticked) identifier with inner quotes
+  doubled; empty names, NUL, lone surrogates and names over `max_bytes`
+  (PostgreSQL: 63) raise `ValueError`.
+* text: Add `sql_quote_literal(value, *, dialect="ansi")`: `NULL`,
+  `TRUE`/`FALSE`, numbers (a negative one in parentheses, so `1-` plus
+  it cannot become a `--` comment) and single-quoted strings with
+  quotes doubled (MySQL: backslashes too); NaN, infinities and NUL
+  raise `ValueError`, other types `TypeError`.
+* text: Add `text_redact_emails(text, *, replacement=EMAIL_REDACTED)`,
+  which replaces every word with an inner `@` in linear time (the
+  regular expression it replaces took seconds on 40,000 characters).
+* text: Add `text_language_code(tag)`: the primary language subtag of
+  a BCP 47 or POSIX tag (`nl_NL.UTF-8@euro` gives `nl`), or `""` for
+  anything that is not two to eight ASCII letters (`C`, `POSIX`,
+  paths, markup).
+* text: Add `text_similarity(a, b, *, max_length=None)`: one minus the
+  Levenshtein distance over the longer length.
+* text: Add `text_is_isbn(value)`: ISBN-10 or ISBN-13 (978/979) with
+  its check digit, ASCII digits only and the whole text matched.
+* text: Add `text_truncate_middle(text, max_length, ellipsis="...")`,
+  which keeps both ends and is never longer than `max_length`.
+
 ### 🐛 Bug Fixes
 
 * filesystem: Make `path_exists`, `path_is_dir` and `path_is_file`

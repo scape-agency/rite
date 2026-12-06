@@ -43,6 +43,7 @@ from .analysis import (
     is_palindrome,
     longest_word,
     text_levenshtein,
+    text_similarity,
     word_count,
 )
 from .case import (
@@ -67,16 +68,19 @@ from .manipulation import (
     text_split_values,
     text_truncate,
     text_truncate_bytes,
+    text_truncate_middle,
     text_wrap,
 )
 from .morse import morse_decode, morse_encode
 from .normalize import (
     text_fold,
+    text_language_code,
     text_normalise_header,
     text_strip_accents,
 )
 from .random import random_alphanumeric, random_hex, random_string
 from .sanitize import (
+    EMAIL_REDACTED,
     ensure_str,
     has_nul,
     is_secret_name,
@@ -84,9 +88,12 @@ from .sanitize import (
     redact_secrets,
     sanitize,
     sql_like_escape,
+    sql_quote_identifier,
+    sql_quote_literal,
     strip_nul,
     strip_unprintable,
     text_mask,
+    text_redact_emails,
 )
 from .search import (
     text_contains,
@@ -107,6 +114,7 @@ from .slug import (
 from .validation import (
     text_is_alpha,
     text_is_alphanumeric,
+    text_is_isbn,
     text_is_numeric,
     text_require_identifier,
 )
@@ -175,4 +183,12 @@ __all__: list[str] = [
     "to_upper_case",
     "unique_slug",
     "word_count",
+    "EMAIL_REDACTED",
+    "sql_quote_identifier",
+    "sql_quote_literal",
+    "text_redact_emails",
+    "text_language_code",
+    "text_similarity",
+    "text_is_isbn",
+    "text_truncate_middle",
 ]

@@ -37,6 +37,7 @@ from .text_pad_right import text_pad_right
 from .text_split_values import text_split_values
 from .text_truncate import text_truncate
 from .text_truncate_bytes import text_truncate_bytes
+from .text_truncate_middle import text_truncate_middle
 from .text_wrap import text_wrap
 
 # =============================================================================
@@ -52,4 +53,5 @@ __all__: list[str] = [
     "text_truncate",
     "text_truncate_bytes",
     "text_wrap",
+    "text_truncate_middle",
 ]
