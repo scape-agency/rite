@@ -69,6 +69,32 @@ members: - ini_read - ini_write - ini_get - ini_set
 show_source: false
 heading_level: 3
 
+### ISO BMFF
+
+Walk the boxes of MP4, MOV, HEIF and AVIF files.
+
+::: rite.serialization.isobmff
+options:
+members: - isobmff_boxes
+show_source: false
+heading_level: 3
+
+### PNG and RIFF chunks
+
+Build a PNG chunk (with its CRC) or a RIFF chunk (WebP, WAV).
+
+::: rite.serialization.png
+options:
+members: - png_chunk
+show_source: false
+heading_level: 3
+
+::: rite.serialization.riff
+options:
+members: - riff_chunk
+show_source: false
+heading_level: 3
+
 ## Examples
 
 ### JSON Operations

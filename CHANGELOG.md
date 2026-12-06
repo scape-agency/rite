@@ -62,6 +62,16 @@ All notable changes to this project will be documented in this file.
   negative, NaN and infinite times raise `ValueError`.
 * filesystem: Add `file_age_seconds(path)`: seconds since the last
   modification (at least `0.0`), `None` when the path cannot be read.
+* serialization: Add `json_depth_exceeds(value, limit)`, which walks
+  with its own stack (no `RecursionError`, a self-containing list is
+  too deep).
+* serialization: Add `isobmff_boxes(data, start=0, end=None, *, strict=True)`
+  in the new `rite.serialization.isobmff`: `(type, start, body, end)`
+  per box with 64-bit sizes, `uuid` user types and size 0; a
+  truncated or undersized box raises `ValueError` (or ends the walk).
+* serialization: Add `riff_chunk(fourcc, body)` in the new
+  `rite.serialization.riff`: FourCC, little-endian size and data padded
+  to an even length.
 
 ### 🐛 Bug Fixes
 

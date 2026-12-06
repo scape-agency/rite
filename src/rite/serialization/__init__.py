@@ -32,9 +32,11 @@ from .csv import (
     csv_write,
 )
 from .ini import ini_get, ini_read, ini_set, ini_write
+from .isobmff import isobmff_boxes
 from .json import (
     json_canonical,
     json_canonical_hash,
+    json_depth_exceeds,
     json_dump,
     json_dumps,
     json_equal,
@@ -51,6 +53,7 @@ from .json import (
 )
 from .pickle import pickle_dump, pickle_dumps, pickle_load, pickle_loads
 from .png import png_chunk
+from .riff import riff_chunk
 from .toml import toml_load, toml_loads
 from .xlsx import (
     xlsx_column_index,
@@ -110,4 +113,7 @@ __all__: list[str] = [
     "xlsx_read_rows",
     "xlsx_sheet_name",
     "xlsx_sheet_names",
+    "json_depth_exceeds",
+    "isobmff_boxes",
+    "riff_chunk",
 ]

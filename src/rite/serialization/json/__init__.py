@@ -20,6 +20,7 @@ from __future__ import annotations
 # Import | Local Modules
 from .json_canonical import json_canonical
 from .json_canonical_hash import json_canonical_hash
+from .json_depth_exceeds import json_depth_exceeds
 from .json_dump import json_dump
 from .json_dumps import json_dumps
 from .json_encoder import JsonEncoder
@@ -54,4 +55,5 @@ __all__: list[str] = [
     "json_validate",
     "jsonl_read",
     "jsonl_write",
+    "json_depth_exceeds",
 ]
