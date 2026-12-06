@@ -72,6 +72,9 @@ All notable changes to this project will be documented in this file.
 * serialization: Add `riff_chunk(fourcc, body)` in the new
   `rite.serialization.riff`: FourCC, little-endian size and data padded
   to an even length.
+* conversion: Add `types_to_hashable(value, *, max_depth=100)`: tagged,
+  sorted tuples for dicts, lists and sets; every NaN is `("nan",)` and
+  `True` is `("bool", True)`; deeper nesting raises `ValueError`.
 
 ### 🐛 Bug Fixes
 

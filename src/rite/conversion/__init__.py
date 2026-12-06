@@ -84,6 +84,7 @@ from .types import (
     types_to_dict,
     types_to_finite_float,
     types_to_float,
+    types_to_hashable,
     types_to_id,
     types_to_int,
     types_to_list,
@@ -205,4 +206,5 @@ __all__: list[str] = [
     "units_days_to_seconds",
     "units_minutes_to_hours",
     "units_hours_to_minutes",
+    "types_to_hashable",
 ]

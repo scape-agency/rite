@@ -43,6 +43,7 @@ from .types_to_bounded_int import types_to_bounded_int
 from .types_to_dict import types_to_dict
 from .types_to_finite_float import types_to_finite_float
 from .types_to_float import types_to_float
+from .types_to_hashable import types_to_hashable
 from .types_to_id import INT64_MAX, types_to_id
 from .types_to_int import types_to_int
 from .types_to_list import types_to_list
@@ -80,4 +81,5 @@ __all__: list[str] = [
     "types_to_set",
     "types_to_tuple",
     "types_int_to_bytes",
+    "types_to_hashable",
 ]
