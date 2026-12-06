@@ -60,6 +60,8 @@ All notable changes to this project will be documented in this file.
 * temporal: Add `duration_format_timestamp(seconds, *, separator=".")`:
   `hh:mm:ss.mmm` (WebVTT), `,` (SubRip) or without milliseconds;
   negative, NaN and infinite times raise `ValueError`.
+* filesystem: Add `file_age_seconds(path)`: seconds since the last
+  modification (at least `0.0`), `None` when the path cannot be read.
 
 ### 🐛 Bug Fixes
 

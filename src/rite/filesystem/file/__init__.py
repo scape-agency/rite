@@ -18,6 +18,7 @@ File-level helpers for the filesystem package.
 from __future__ import annotations
 
 # Import | Local Modules
+from .file_age_seconds import file_age_seconds
 from .file_copy import copy_file
 from .file_copy_multiple import copy_files
 from .file_delete import delete_file
@@ -48,4 +49,5 @@ __all__: list[str] = [
     "file_write_text",
     "move_file",
     "rename_file",
+    "file_age_seconds",
 ]

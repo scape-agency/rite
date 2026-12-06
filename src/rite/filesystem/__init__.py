@@ -57,6 +57,7 @@ from .file import (
     copy_files,
     create_spooled_temporary_file,
     delete_file,
+    file_age_seconds,
     file_handle_size,
     file_read_bytes,
     file_read_text,
@@ -173,4 +174,5 @@ __all__: list[str] = [
     "zip_read_all",
     "zip_read_member",
     "zlib_inflate_bounded",
+    "file_age_seconds",
 ]
