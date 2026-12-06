@@ -31,7 +31,7 @@ def isobmff_boxes(
     *,
     strict: bool = True,
 ) -> list[tuple[bytes, int, int, int]]:
-    """
+    r"""
     Return the boxes between ``start`` and ``end`` of ``data``.
 
     Each box is ``(type, start, body, end)``: its four-byte type, the
@@ -60,7 +60,7 @@ def isobmff_boxes(
             hold, or (``strict``) for a broken box.
 
     Examples:
-        >>> isobmff_boxes(b"\\x00\\x00\\x00\\x08free\\x00\\x00\\x00\\x0aftyp..")
+        >>> isobmff_boxes(b"\x00\x00\x00\x08free\x00\x00\x00\x0aftyp..")
         [(b'free', 0, 8, 8), (b'ftyp', 8, 16, 18)]
     """
     view = memoryview(data).cast("B")

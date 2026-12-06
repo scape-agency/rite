@@ -34,7 +34,7 @@ _MAX_LENGTH = 2**32 - 1
 
 
 def riff_chunk(fourcc: bytes, body: bytes | bytearray | memoryview) -> bytes:
-    """
+    r"""
     Return a RIFF chunk of type ``fourcc`` holding ``body``.
 
     A chunk is the four-character code, the data size (4 bytes,
@@ -58,7 +58,7 @@ def riff_chunk(fourcc: bytes, body: bytes | bytearray | memoryview) -> bytes:
         >>> riff_chunk(b"EXIF", b"abc").hex()
         '455849460300000061626300'
         >>> riff_chunk(b"XMP ", b"ab")
-        b'XMP \\x02\\x00\\x00\\x00ab'
+        b'XMP \x02\x00\x00\x00ab'
     """
     if (
         not isinstance(fourcc, bytes)

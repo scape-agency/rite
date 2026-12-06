@@ -43,14 +43,14 @@ def text_redact_emails(
     *,
     replacement: str = EMAIL_REDACTED,
 ) -> str:
-    """
+    r"""
     Return ``text`` with every address-like word replaced.
 
     A word is a run of characters between white space, ``<``, ``>``,
     quotes, ``,``, ``;``, ``:`` and parentheses; a word with an ``@``
     that has a character on both sides is replaced whole, so
     ``bob@x.org`` and ``user@host`` go but a lone ``@`` stays. This
-    is what ``[^\\s<>"',;:()]+@[^\\s<>"',;:()]+`` replaces, without
+    is what ``[^\s<>"',;:()]+@[^\s<>"',;:()]+`` replaces, without
     the quadratic backtracking that regular expression shows on long
     text without an ``@`` (40,000 characters took seconds): the text
     is split once and each word checked once.

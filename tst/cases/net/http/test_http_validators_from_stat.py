@@ -47,7 +47,8 @@ def test_http_validators_from_stat_changes_with_file(tmp_path: Path) -> None:
     path.write_text("hello!")
     os.utime(path, ns=(0, 1_000_000_000))
     second, _ = http_validators_from_stat(path.stat())
-    os.utime(path, ns=(0, 1_000_000_001))
+    # One microsecond: NTFS keeps times in 100 ns steps, so 1 ns is lost.
+    os.utime(path, ns=(0, 1_000_001_000))
     third, _ = http_validators_from_stat(path.stat())
     assert len({first, second, third}) == 3
 

@@ -34,7 +34,7 @@ _LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
 
 def sse_lines(data: str) -> list[str]:
-    """
+    r"""
     Split ``data`` on CRLF, CR and LF only.
 
     Each part becomes one ``data:`` line of an event. Not
@@ -53,10 +53,10 @@ def sse_lines(data: str) -> list[str]:
         TypeError: When ``data`` is not a string.
 
     Examples:
-        >>> sse_lines("a\\r\\nb\\rc\\nd")
+        >>> sse_lines("a\r\nb\rc\nd")
         ['a', 'b', 'c', 'd']
-        >>> sse_lines("x\\u2028y")
-        ['x\\u2028y']
+        >>> sse_lines("x\u2028y")
+        ['x\u2028y']
     """
     if not isinstance(data, str):
         raise TypeError(f"SSE data is a string, not {type(data).__name__}")

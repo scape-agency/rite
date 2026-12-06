@@ -27,9 +27,7 @@ from rite.net.sse.sse_lines import sse_lines
 
 
 def _field(name: str, value: str) -> str:
-    """
-    Return the ``name: value`` line, refusing a value that is not one line.
-    """
+    """Return the ``name: value`` line; a value of two lines raises."""
     if not isinstance(value, str):
         raise TypeError(f"SSE {name} is a string, not {value!r}")
     if "\r" in value or "\n" in value:
@@ -46,7 +44,7 @@ def sse_frame(
     id: str | None = None,
     retry: int | None = None,
 ) -> str:
-    """
+    r"""
     Return one event of a ``text/event-stream`` response.
 
     The ``id``, ``event`` and ``retry`` fields come first, then one
@@ -65,7 +63,7 @@ def sse_frame(
         retry: The reconnection delay in milliseconds.
 
     Returns:
-        The event text, ending in ``"\\n\\n"``.
+        The event text, ending in ``"\n\n"``.
 
     Raises:
         TypeError: For a field of the wrong type (``retry`` must be an
@@ -75,9 +73,9 @@ def sse_frame(
 
     Examples:
         >>> sse_frame("delta", '{"text": "hi"}')
-        'event: delta\\ndata: {"text": "hi"}\\n\\n'
-        >>> sse_frame(None, "a\\nb", id="7")
-        'id: 7\\ndata: a\\ndata: b\\n\\n'
+        'event: delta\ndata: {"text": "hi"}\n\n'
+        >>> sse_frame(None, "a\nb", id="7")
+        'id: 7\ndata: a\ndata: b\n\n'
     """
     lines: list[str] = []
     if id is not None:

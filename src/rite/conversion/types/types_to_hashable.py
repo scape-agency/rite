@@ -63,9 +63,7 @@ def types_to_hashable(value: Any, *, max_depth: int = 100) -> Any:
 
 
 def _freeze(value: Any, depth: int) -> Any:
-    """
-    Return the stand-in of ``value``, with ``depth`` levels left.
-    """
+    """Return the stand-in of ``value``, with ``depth`` levels left."""
     if isinstance(value, bool):
         return ("bool", value)
     if isinstance(value, float) and math.isnan(value):

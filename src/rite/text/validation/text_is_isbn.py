@@ -44,13 +44,13 @@ _MAX_LENGTH = 64
 
 
 def text_is_isbn(value: Any) -> bool:
-    """
+    r"""
     Return whether ``value`` is a valid ISBN-10 or ISBN-13.
 
     Hyphens and spaces between the groups and white space around
     the number are ignored; the ISBN-10 check digit may be ``X`` or
     ``x``. Only ASCII digits count (``re.ASCII``-style ``[0-9]``,
-    not ``\\d``, which takes Arabic-Indic and other digits), the
+    not ``\d``, which takes Arabic-Indic and other digits), the
     whole text must match (no trailing newline), an ISBN-13 starts
     with 978 or 979, and the check digit must be right.
 
